@@ -1,5 +1,46 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 2 (part 1): schema, migrations, seed, auth
+### Database
+- Full Prisma schema (24 models): users (patient+staff), staff roles/permissions,
+  specialties, services, doctors, per-doctor service durations, weekly schedules,
+  schedule exceptions, replacement shifts, appointments, booking requests,
+  waitlist, notifications, email log, audit log, clinic settings + opening hours,
+  testimonials, FAQ, refresh + password-reset tokens
+- Initial migration applied to `carevia_dev`
+- SQL migration `overlap_guard`: btree_gist exclusion constraint prevents
+  overlapping active appointments per doctor (half-open ranges; CANCELLED/REJECTED
+  release slots). Verified: overlap rejected, back-to-back allowed, different
+  doctors parallel OK, cancellation frees slot
+- Idempotent synthetic seed (`pnpm seed`): 4 doctors, 4 specialties, 6 services,
+  3 system roles, 4 staff + 2 patient accounts, 5 demo appointments (incl. guest
+  booking + cooldown-respecting pair), booking request, waitlist entry,
+  testimonials, FAQ, clinic settings + opening hours. Demo password documented.
+
+### Auth (tasks 2.4 + guards of 2.5)
+- `@nestjs/jwt` access tokens (15 min) + opaque rotating refresh tokens in
+  httpOnly cookie (`carevia_refresh`, path-scoped `/api/auth`), sha256-stored,
+  reuse detection revokes the token family
+- argon2id password hashing; timing-equalized login (dummy hash)
+- Endpoints: patient register/login, staff login, refresh, logout,
+  forgot/reset password (single-use 1h tokens, sessions revoked on reset),
+  GET/PATCH `/auth/me`
+- Zod v4 request validation via Nest 12 `StandardSchemaValidationPipe`
+- `@nestjs/throttler`: 120/min global; 5/min on credential endpoints (verified 429)
+- Global guards: Throttler → JwtAuth (reloads user per request) → Authz
+  (permission/role/user-type metadata, fail-closed)
+- Patient cannot use staff login and vice versa (403) — verified
+- Minimal MailService: dev capture mode stores emails in `EmailMessage`
+  (CAPTURED) — never pretends delivery; SMTP arrives in Phase 5
+
+### Verified (observed)
+- Unit tests 14/14 (health 2, auth 12); e2e 1/1; builds green
+- Curl-verified: register, both logins, type separation 403, 401 without token,
+  refresh rotation + reuse rejection, forgot→captured email→reset→reuse rejected,
+  session revocation after reset, rate limiting 429
+
+## 2026-12-15 — Phase 1: Project foundation
+
 ## 2026-12-15 — Phase 1: Project foundation
 ### Backend (`backend/`)
 - Scaffolded NestJS 12.0.1 (ESM, TypeScript strict, Vitest, oxlint) via @nestjs/cli

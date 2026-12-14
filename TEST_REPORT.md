@@ -2,6 +2,43 @@
 
 Results below were actually run and observed. Updated per phase.
 
+## 2026-12-15 — Phase 2 (part 1): schema, seed, auth
+
+### Automated tests
+| Suite | Command | Result |
+|---|---|---|
+| Backend unit | `pnpm test` | ✅ 14/14 (health 2, auth 12: rotate/reuse/expiry, login ok/wrong/type-separation, forgot known/unknown, reset expired/used/valid) |
+| Backend e2e | `pnpm run test:e2e` | ✅ 1/1 (`/health` ok, DB up) |
+| Build | `pnpm build` | ✅ exit 0 |
+| Seed idempotency | `pnpm seed` ×2 | ✅ identical counts (6 users, 4 doctors, 6 services, 5 appointments) |
+
+### DB-level constraint verification (psql)
+| Scenario | Expected | Observed |
+|---|---|---|
+| Overlapping same-doctor booking | rejected | ✅ exclusion constraint `Appointment_no_overlap` |
+| Back-to-back same doctor | allowed | ✅ |
+| Same time, different doctor | allowed | ✅ |
+| Overlap with CANCELLED appointment | allowed | ✅ |
+
+### Auth flow verification (curl against running API)
+| Step | Result |
+|---|---|
+| Patient register → user + accessToken + refresh cookie | ✅ |
+| Patient login (seeded) | ✅ |
+| Patient creds on staff login | ✅ 403 |
+| Staff login (admin) → role + permissions | ✅ |
+| `/auth/me` without token | ✅ 401 |
+| Refresh rotation | ✅ 200, new cookie |
+| Reuse of rotated cookie | ✅ 401 + family revoked |
+| Forgot password | ✅ 202, email CAPTURED in DB with token |
+| Reset password with token | ✅ 200 |
+| Reset token reuse | ✅ 401 (single-use) |
+| Session refresh after reset | ✅ 401 (revoked) |
+| Rate limit (credential endpoints) | ✅ 429 after 5/min |
+
+Note: login attempts during the rate-limit window returned 429 (working as
+designed); E2E suites in Phase 6 will raise limits via test config.
+
 ## 2026-12-15 — Phase 1 verification
 
 ### Environment checks

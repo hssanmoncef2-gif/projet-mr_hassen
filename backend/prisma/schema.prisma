@@ -1,7 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Carevia — Prisma schema (Phase 2)
+// Conventions: see DECISIONS.md. Local dev DB: PostgreSQL 18 on 127.0.0.1:5433.
 
 generator client {
   provider = "prisma-client"
@@ -10,4 +8,548 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserType {
+  PATIENT
+  STAFF
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  REJECTED
+  NO_SHOW
+}
+
+enum ScheduleExceptionType {
+  HOLIDAY // clinic-wide or doctor day off (no working hours that day)
+  UNAVAILABLE // doctor absent (all day)
+  BLOCK // within-day block: emergency / meeting
+  TEMP_CHANGE // doctor works different hours for a date range
+}
+
+enum BookingRequestStatus {
+  OPEN
+  OFFERED
+  FULFILLED
+  CLOSED
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  CLAIMED
+  EXPIRED
+  FULFILLED
+}
+
+enum EmailStatus {
+  SENT
+  CAPTURED // dev mode: stored for inspection, never sent
+  FAILED
+}
+
+enum Permission {
+  APPOINTMENTS_MANAGE
+  PATIENTS_MANAGE
+  DOCTORS_MANAGE
+  SCHEDULES_MANAGE
+  SERVICES_MANAGE
+  SETTINGS_MANAGE
+  STAFF_MANAGE
+  ROLES_MANAGE
+  LANDING_MANAGE
+  ANALYTICS_VIEW
+  REQUESTS_MANAGE
+  WAITLIST_MANAGE
+  AUDIT_VIEW
+}
+
+// ---------------------------------------------------------------------------
+// Users, staff roles, permissions
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  type         UserType
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  dateOfBirth  DateTime? @db.Date
+  language     String   @default("fr") // "fr" | "en"
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Optional additional patient information (spec §17)
+  additionalInfoEnabled Boolean  @default(false)
+  address               String?
+  emergencyContact      String?
+  patientNotes          String?
+
+  staffProfile        StaffProfile?
+  appointments        Appointment[]       @relation("PatientAppointments")
+  refreshTokens       RefreshToken[]
+  passwordResets      PasswordResetToken[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]          @relation("AuditActor")
+  bookingRequests     BookingRequest[]
+  waitlistEntries     WaitlistEntry[]
+
+  @@index([type])
+}
+
+model StaffProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctorId  String?  @unique
+  doctor    Doctor?  @relation("StaffDoctor", fields: [doctorId], references: [id])
+  roleId    String
+  role      StaffRole @relation(fields: [roleId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([roleId])
+}
+
+model StaffRole {
+  id           String       @id @default(cuid())
+  name         String       @unique
+  description  String?
+  isSystem     Boolean      @default(false) // system roles cannot be deleted
+  permissions  StaffRolePermission[]
+  staffProfiles StaffProfile[]
+  createdAt    DateTime     @default(now())
+}
+
+model StaffRolePermission {
+  roleId     String
+  role       StaffRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission
+  createdAt  DateTime  @default(now())
+
+  @@id([roleId, permission])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Clinic catalog: specialties, services, doctors
+// ---------------------------------------------------------------------------
+
+model Specialty {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameFr        String
+  nameEn        String
+  descriptionFr String?
+  descriptionEn String?
+  icon          String?
+  imageUrl      String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  services Service[]
+  doctors  Doctor[]  // implicit m-n
+}
+
+model Service {
+  id                 String   @id @default(cuid())
+  specialtyId        String
+  specialty          Specialty @relation(fields: [specialtyId], references: [id])
+  slug               String   @unique
+  nameFr             String
+  nameEn             String
+  descriptionFr      String?
+  descriptionEn      String?
+  defaultDurationMin Int      @default(30)
+  autoConfirm        Boolean  @default(false) // true => instant confirmation (spec §8)
+  imageUrl           String?
+  isActive           Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  doctorDurations DoctorServiceDuration[]
+  appointments    Appointment[]
+  bookingRequests BookingRequest[]
+  waitlistEntries WaitlistEntry[]
+
+  @@index([specialtyId])
+}
+
+model Doctor {
+  id        String   @id @default(cuid())
+  userId    String?  @unique // optional staff login for the doctor
+  firstName String
+  lastName  String
+  email     String?
+  phone     String?
+  photoUrl  String?
+  bioFr     String?
+  bioEn     String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  staffProfile       StaffProfile?              @relation("StaffDoctor")
+  specialties        Specialty[]                // implicit m-n
+  durations          DoctorServiceDuration[]
+  weeklySchedules    WeeklySchedule[]
+  scheduleExceptions ScheduleException[]
+  appointments       Appointment[]
+  bookingRequests    BookingRequest[]
+  waitlistEntries    WaitlistEntry[]
+  replacementsFor    ReplacementShift[]         @relation("ReplacedDoctor")
+  replacementOf      ReplacementShift[]         @relation("ReplacementDoctor")
+
+  @@index([isActive])
+}
+
+// Per-doctor, per-service appointment duration (spec §9/§10)
+model DoctorServiceDuration {
+  id          String   @id @default(cuid())
+  doctorId    String
+  doctor      Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  serviceId   String
+  service     Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  durationMin Int
+  createdAt   DateTime @default(now())
+
+  @@unique([doctorId, serviceId])
+  @@index([serviceId])
+}
+
+// ---------------------------------------------------------------------------
+// Doctor schedules (spec §10)
+// ---------------------------------------------------------------------------
+
+// Recurring weekly working hours; dayOfWeek: 0=Sun .. 6=Sat (JS convention).
+// Minutes are minutes-from-midnight in clinic local time.
+model WeeklySchedule {
+  id                String  @id @default(cuid())
+  doctorId          String
+  doctor            Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek         Int
+  startMinute       Int
+  endMinute         Int
+  breakStartMinute  Int?
+  breakEndMinute    Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([doctorId, dayOfWeek])
+}
+
+// Holidays, unavailable days, within-day blocks, temporary hour changes.
+// doctorId == null => clinic-wide (e.g. public holiday).
+model ScheduleException {
+  id        String                @id @default(cuid())
+  doctorId  String?
+  doctor    Doctor?               @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  type      ScheduleExceptionType
+  startDate DateTime              @db.Date
+  endDate   DateTime              @db.Date
+  startMinute Int? // within-day windows (BLOCK, TEMP_CHANGE)
+  endMinute   Int?
+  note      String?
+  createdById String? // staff user who created it
+  createdAt DateTime              @default(now())
+
+  @@index([doctorId, startDate, endDate])
+  @@index([startDate, endDate])
+}
+
+// Doctor B covers for doctor A on a date (replacement shift).
+model ReplacementShift {
+  id                  String   @id @default(cuid())
+  date                DateTime @db.Date
+  replacedDoctorId    String
+  replacedDoctor      Doctor   @relation("ReplacedDoctor", fields: [replacedDoctorId], references: [id], onDelete: Cascade)
+  replacementDoctorId String
+  replacementDoctor   Doctor   @relation("ReplacementDoctor", fields: [replacementDoctorId], references: [id], onDelete: Cascade)
+  startMinute         Int? // optional hour override; defaults to replaced doctor's schedule
+  endMinute           Int?
+  note                String?
+  createdAt           DateTime @default(now())
+
+  @@unique([date, replacedDoctorId])
+  @@index([replacementDoctorId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Appointments
+// ---------------------------------------------------------------------------
+
+model Appointment {
+  id          String   @id @default(cuid())
+  reference   String   @unique // public booking reference (guest + status lookup)
+  patientId   String?
+  patient     User?    @relation("PatientAppointments", fields: [patientId], references: [id])
+
+  // Guest booking fields (spec §8) — null for registered patients
+  guestFullName String?
+  guestEmail    String?
+  guestPhone    String?
+
+  doctorId String
+  doctor   Doctor  @relation(fields: [doctorId], references: [id])
+  serviceId String
+  service  Service @relation(fields: [serviceId], references: [id])
+
+  startsAt DateTime
+  endsAt   DateTime
+  status   AppointmentStatus @default(PENDING)
+
+  // Snapshot of optional additional info at booking time (spec §17)
+  additionalInfoEnabled Boolean @default(false)
+  address               String?
+  emergencyContact      String?
+  extraNotes            String?
+
+  cancellationReason String?
+  rejectionReason    String?
+
+  createdByStaffId String? // staff user id when staff-created (walk-in)
+  createdByGuest   Boolean @default(false)
+  rescheduledFromId String? // previous appointment id after a reschedule
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  notifications Notification[]
+  auditLogs     AuditLog[]     @relation("AppointmentAudit")
+  waitlistMatches WaitlistEntry[] @relation("WaitlistMatch")
+
+  @@index([doctorId, startsAt])
+  @@index([patientId, startsAt])
+  @@index([status])
+  @@index([guestEmail])
+  @@index([serviceId])
+  // Overlap prevention per doctor is enforced at DB level by an exclusion
+  // constraint added in a SQL migration (btree_gist) — see prisma/migrations.
+}
+
+// ---------------------------------------------------------------------------
+// No-slot requests and waitlist (spec §13/§14)
+// ---------------------------------------------------------------------------
+
+model BookingRequest {
+  id        String   @id @default(cuid())
+  patientId String?
+  patient   User?    @relation(fields: [patientId], references: [id])
+  guestFullName String?
+  guestEmail    String?
+  guestPhone    String?
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+  doctorId  String? // optional preferred doctor
+  doctor    Doctor? @relation(fields: [doctorId], references: [id])
+
+  preferredDates DateTime[] // midnight timestamps
+  preferredTimes String[]   // "HH:MM" strings
+  message        String?
+
+  status          BookingRequestStatus @default(OPEN)
+  staffNote       String?
+  handledByStaffId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([serviceId])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  patientId String?
+  patient   User?    @relation(fields: [patientId], references: [id])
+  guestFullName String?
+  guestEmail    String?
+  guestPhone    String?
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id])
+  doctorId  String?
+  doctor    Doctor?  @relation(fields: [doctorId], references: [id])
+
+  preferredDates DateTime[]
+  preferredTimes String[]
+
+  status        WaitlistStatus @default(WAITING)
+  notifiedAt    DateTime?
+  claimToken    String?  @unique
+  claimExpiresAt DateTime?
+  matchedAppointmentId String?
+  matchedAppointment Appointment? @relation("WaitlistMatch", fields: [matchedAppointmentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([doctorId, status])
+  @@index([serviceId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications and email log (spec §18)
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String? // in-app recipient (account holders)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestEmail String? // guest notifications are email-only
+  appointmentId String?
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+  type      String // e.g. "appointment.confirmed", "waitlist.slot_available"
+  data      Json // payload (appointment id, references, locale hints)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+  @@index([appointmentId])
+  @@index([createdAt])
+}
+
+model EmailMessage {
+  id       String    @id @default(cuid())
+  to       String
+  subject  String
+  textBody String
+  htmlBody String?
+  status   EmailStatus
+  error    String?
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Audit trail (spec §11/§15)
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String? // staff user who acted
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id])
+  actorLabel String? // "system", "guest", "patient:<id>" when no staff actor
+  action    String // e.g. "appointment.status_changed", "appointment.created"
+  entityType String
+  entityId  String?
+  appointmentId String?
+  appointment Appointment? @relation("AppointmentAudit", fields: [appointmentId], references: [id])
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([appointmentId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Clinic configuration and landing content (spec §7/§21)
+// ---------------------------------------------------------------------------
+
+model ClinicSettings {
+  id        String   @id @default("clinic") // singleton row
+  clinicName String  @default("Carevia Clinic")
+  taglineFr String?
+  taglineEn String?
+  introFr   String?
+  introEn   String?
+  address   String?
+  city      String?
+  phone     String?
+  email     String?
+  website   String?
+  logoUrl   String?
+
+  // Booking and cancellation rules (admin-configurable)
+  cooldownMinutes           Int     @default(10)
+  cancellationDeadlineHours Int     @default(24)
+  rescheduleDeadlineHours   Int     @default(24)
+  waitlistClaimExpiryMinutes Int    @default(60)
+  allowGuestBooking         Boolean @default(true)
+  maxAdvanceBookingDays     Int     @default(60)
+
+  // Notification settings (spec §18)
+  notifyOnConfirm   Boolean @default(true)
+  notifyOnChange    Boolean @default(true)
+  notifyOnCancel    Boolean @default(true)
+  notifyReminders   Boolean @default(true)
+  reminderLeadHours Int     @default(24)
+
+  openingHours ClinicOpeningHour[]
+  updatedAt    DateTime @updatedAt
+}
+
+model ClinicOpeningHour {
+  id         String         @id @default(cuid())
+  settingsId String         @default("clinic")
+  settings   ClinicSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int // 0=Sun .. 6=Sat
+  isOpen     Boolean        @default(true)
+  openMinute Int?
+  closeMinute Int?
+
+  @@unique([settingsId, dayOfWeek])
+}
+
+model Testimonial {
+  id             String  @id @default(cuid())
+  authorName     String
+  authorLocation String?
+  quoteFr        String
+  quoteEn        String
+  rating         Int     @default(5)
+  isActive       Boolean @default(true)
+  sortOrder      Int     @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model FaqItem {
+  id         String  @id @default(cuid())
+  questionFr String
+  questionEn String
+  answerFr   String
+  answerEn   String
+  isActive   Boolean @default(true)
+  sortOrder  Int     @default(0)
+  createdAt  DateTime @default(now())
 }

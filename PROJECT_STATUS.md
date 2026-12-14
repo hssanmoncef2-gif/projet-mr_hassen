@@ -3,7 +3,7 @@
 Last updated: 2026-12-15 (Phase 1 complete)
 
 ## Current phase
-Phase 1 — Project foundation: **DONE**. Next: Phase 2 — Database and backend domain.
+Phase 2 — Database and backend domain: **IN PROGRESS** (tasks 2.1–2.5 done; 2.6–2.8 next).
 
 ## Environment (verified 2026-12-15)
 - Node v24.22.3, pnpm 12.21.0, git 2.53.0, PostgreSQL 18.7
@@ -19,10 +19,12 @@ Phase 1 — Project foundation: **DONE**. Next: Phase 2 — Database and backend
 ## Completed
 - [x] Phase 0: inspection, planning, DB provisioning, progress files, git init
 - [x] Phase 1 tasks 1.1–1.7 (see IMPLEMENTATION_PLAN.md)
-- [x] Tests: backend unit 2/2, e2e 1/1; frontend build green; runtime wiring verified
+- [x] Phase 2 tasks 2.1–2.5: full schema, overlap exclusion constraint (verified),
+      idempotent seed, auth (JWT + rotating refresh + reset), RBAC guards, rate limiting
+- [x] Tests: backend unit 14/14, e2e 1/1; frontend build green; runtime wiring verified
 
 ## Remaining
-- [ ] Phase 2 — Prisma schema, migrations, seed, auth, core APIs
+- [ ] Phase 2 (rest) — CRUD modules (2.6), audit service (2.7), Swagger (2.8)
 - [ ] Phase 3 — scheduling engine + race-condition tests
 - [ ] Phase 4 — frontend UI (landing, booking, dashboards, calendar, admin)
 - [ ] Phase 5 — email, i18n FR/EN, themes, integrations

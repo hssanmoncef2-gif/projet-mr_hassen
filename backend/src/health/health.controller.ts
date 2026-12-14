@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
+import { Public } from '../common/decorators/auth.decorators.js';
 import { DatabaseHealthIndicator } from './database.health.js';
 
 @Controller()
@@ -9,6 +10,7 @@ export class HealthController {
     private readonly database: DatabaseHealthIndicator,
   ) {}
 
+  @Public()
   @Get('health')
   @HealthCheck()
   check() {
