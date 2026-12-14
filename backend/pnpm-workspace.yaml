@@ -1,0 +1,8 @@
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  esbuild: true
+  prisma: true
+# pnpm 12 settings (package.json "pnpm" field is ignored)
+# Only these packages may run install scripts. @scarf/scarf intentionally
+# excluded (install-time telemetry).

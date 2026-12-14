@@ -33,3 +33,5 @@ blob-report/
 next-env.d.ts
 .cache/
 .tmp/
+# prisma generated client (regenerate with: pnpm prisma:generate)
+backend/src/generated/

@@ -1,29 +1,28 @@
 # Carevia — Project Status
 
-Last updated: 2026-12-15 (Phase 0 complete)
+Last updated: 2026-12-15 (Phase 1 complete)
 
 ## Current phase
-Phase 0 — Inspect and plan: **DONE**. Next: Phase 1 — Project foundation.
+Phase 1 — Project foundation: **DONE**. Next: Phase 2 — Database and backend domain.
 
 ## Environment (verified 2026-12-15)
-- Node v24.22.3, npm 11.19.1, pnpm 12.21.0, git 2.53.0
-- PostgreSQL 18.7 installed (system cluster on :5432, not manageable without sudo)
-- **Carevia dev DB**: user-managed PG18 cluster, 127.0.0.1:5433, user `carevia`,
-  DBs `carevia_dev` + `carevia_test`, data dir `~/.local/share/carevia-pgdata`
-- npm registry reachable; no Docker access (not needed)
-- No paid services used
+- Node v24.22.3, pnpm 12.21.0, git 2.53.0, PostgreSQL 18.7
+- **Carevia dev DB**: user-managed PG cluster, 127.0.0.1:5433, user `carevia`,
+  DBs `carevia_dev` + `carevia_test`, data `~/.local/share/carevia-pgdata`
+  (start with `scripts/start-db.sh`)
+- Backend scaffold: NestJS 12.0.1 (ESM, Vitest, oxlint) + Prisma 7.10.1 (driver
+  adapter `@prisma/adapter-pg`) + @nestjs/config/swagger/terminus
+- Frontend scaffold: Next.js 16.5.1 (App Router, Cache Components, Tailwind 4.3)
+- Both apps verified running: API :4000 (health + Swagger), web :3000 (branded
+  shell + live API status chip)
 
 ## Completed
-- [x] Workspace inspected (was empty)
-- [x] Toolchain verified (Node, pnpm, git, PostgreSQL 18)
-- [x] Local PostgreSQL provisioned (user cluster, port 5433)
-- [x] Package versions checked against npm registry (see DECISIONS.md)
-- [x] Project plan + progress files created
-- [x] Git repository initialized
+- [x] Phase 0: inspection, planning, DB provisioning, progress files, git init
+- [x] Phase 1 tasks 1.1–1.7 (see IMPLEMENTATION_PLAN.md)
+- [x] Tests: backend unit 2/2, e2e 1/1; frontend build green; runtime wiring verified
 
 ## Remaining
-- [ ] Phase 1 — frontend/backend scaffolds, Prisma, env, health checks
-- [ ] Phase 2 — schema, migrations, seed, auth, core APIs
+- [ ] Phase 2 — Prisma schema, migrations, seed, auth, core APIs
 - [ ] Phase 3 — scheduling engine + race-condition tests
 - [ ] Phase 4 — frontend UI (landing, booking, dashboards, calendar, admin)
 - [ ] Phase 5 — email, i18n FR/EN, themes, integrations
@@ -32,4 +31,12 @@ Phase 0 — Inspect and plan: **DONE**. Next: Phase 1 — Project foundation.
 - [ ] Phase 8 — deployment prep (requires user approval before deploying)
 
 ## Blockers
-None. (Docker unavailable — irrelevant; PostgreSQL provisioned locally.)
+None.
+
+## Notes for later phases
+- E2E tests currently run against `carevia_dev`; isolate to `carevia_test` in Phase 6.
+- pnpm 12 build-script approvals live in `backend/pnpm-workspace.yaml` (`allowBuilds`).
+- Next.js 16 Cache Components: uncached fetch components must be wrapped in
+  `<Suspense>`; docs at `frontend/node_modules/next/dist/docs/`.
+- NestJS 12: ESM-only (`.js` import suffixes), Vitest (`vi.fn()`), Terminus 12 is
+  function-based health indicators. Docs: https://docs.nestjs.com/llms.txt
