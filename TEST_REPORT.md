@@ -2,6 +2,28 @@
 
 Results below were actually run and observed. Updated per phase.
 
+## 2026-12-15 — Phase 2 (part 2): domain APIs
+
+### Automated tests
+| Suite | Result |
+|---|---|
+| Backend unit `pnpm test` | ✅ 14/14 |
+| Backend e2e `pnpm run test:e2e` | ✅ 1/1 |
+| Build | ✅ exit 0 |
+
+### Endpoint verification (curl, running API)
+| Check | Result |
+|---|---|
+| `GET /clinic/public` without auth | ✅ 200; internal rules (cooldown etc.) NOT leaked |
+| `GET /landing` without auth | ✅ 3 testimonials, 5 FAQ |
+| `GET /patients` as patient | ✅ 403 |
+| `GET /patients` as admin | ✅ 200 (total 3) |
+| `GET /staff`, `GET /roles` as admin | ✅ roles: Administrateur(13), Médecin(2), Réception(5) |
+| `GET /doctors/:id/schedule` | ✅ 6 weekly entries, 3 durations |
+| `POST /schedule-exceptions` as admin | ✅ 201 |
+| Audit trail after mutations | ✅ rows for specialty.created, schedule.exception_created |
+| Smoke-test rows cleaned afterwards | ✅ DB back to seed baseline |
+
 ## 2026-12-15 — Phase 2 (part 1): schema, seed, auth
 
 ### Automated tests

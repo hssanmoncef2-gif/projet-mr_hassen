@@ -3,7 +3,7 @@
 Last updated: 2026-12-15 (Phase 1 complete)
 
 ## Current phase
-Phase 2 — Database and backend domain: **IN PROGRESS** (tasks 2.1–2.5 done; 2.6–2.8 next).
+Phase 2 — Database and backend domain: **DONE** (2.1–2.8). Next: Phase 3 — scheduling engine.
 
 ## Environment (verified 2026-12-15)
 - Node v24.22.3, pnpm 12.21.0, git 2.53.0, PostgreSQL 18.7
@@ -21,10 +21,11 @@ Phase 2 — Database and backend domain: **IN PROGRESS** (tasks 2.1–2.5 done; 
 - [x] Phase 1 tasks 1.1–1.7 (see IMPLEMENTATION_PLAN.md)
 - [x] Phase 2 tasks 2.1–2.5: full schema, overlap exclusion constraint (verified),
       idempotent seed, auth (JWT + rotating refresh + reset), RBAC guards, rate limiting
+- [x] Phase 2 tasks 2.6–2.8: audit module, catalog/schedules/people/clinic APIs,
+      Swagger annotations — all curl-verified incl. permission matrix
 - [x] Tests: backend unit 14/14, e2e 1/1; frontend build green; runtime wiring verified
 
 ## Remaining
-- [ ] Phase 2 (rest) — CRUD modules (2.6), audit service (2.7), Swagger (2.8)
 - [ ] Phase 3 — scheduling engine + race-condition tests
 - [ ] Phase 4 — frontend UI (landing, booking, dashboards, calendar, admin)
 - [ ] Phase 5 — email, i18n FR/EN, themes, integrations

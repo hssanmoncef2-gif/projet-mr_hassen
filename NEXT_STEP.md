@@ -1,30 +1,37 @@
 # NEXT_STEP
 
-**Phase 2 (part 2) — CRUD modules, audit, Swagger** (tasks 2.6–2.8).
+**Phase 3 — Scheduling engine** (the core business logic). Start with task 3.1.
 
-Done so far in Phase 2: schema (2.1), overlap exclusion constraint (2.2, verified),
-idempotent seed (2.3), auth + refresh/reset + rate limiting + guards (2.4, 2.5 partial).
+Phase 2 is COMPLETE (schema, migrations, seed, auth, RBAC, catalog, schedules,
+people, clinic, audit — all curl-verified, unit 14/14 + e2e 1/1).
 
-Next tasks, in order:
-1. **2.7 AuditService first** (append-only audit log) — CRUD modules will use it.
-2. **2.6 CRUD modules** (each with integration tests):
-   - `doctors` (list public + admin CRUD, schedule assignment)
-   - `specialties` + `services` (public read, admin CRUD)
-   - `schedules` (weekly + exceptions + replacement shifts, SCHEDULES_MANAGE)
-   - `patients` (staff-managed patient directory, PATIENTS_MANAGE)
-   - `staff` (admin creates staff accounts, assigns roles; ROLES_MANAGE/STAFF_MANAGE)
-   - `settings` (clinic settings, opening hours, rules; SETTINGS_MANAGE)
-   - `landing` (content, testimonials, FAQ; LANDING_MANAGE)
-3. **2.8** Swagger annotations across modules (`@ApiTags`, `@ApiOperation`, DTO schemas).
-4. Wire AuditService into all mutations.
-5. Commit milestone "phase 2: backend domain APIs".
+Phase 3 tasks, in order (see IMPLEMENTATION_PLAN.md):
+1. **3.1 AvailabilityService** — generate bookable slots for a doctor+service+date:
+   weekly schedule − breaks − exceptions (holiday/unavailable/block/temp-change)
+   − replacement shifts − booked appointments; duration from DoctorServiceDuration
+   or Service.defaultDurationMin; respect maxAdvanceBookingDays + clinic opening
+   hours. Unit-test heavily (edge cases: break splits, temp changes, Sat/Sun).
+2. **3.2 BookingService** — create appointment inside a transaction with a
+   per-doctor PostgreSQL advisory lock (`pg_advisory_xact_lock(hashtext(doctorId))`);
+   re-validate overlap + cooldown (ClinicSettings.cooldownMinutes, default 10)
+   server-side; status = autoConfirm ? CONFIRMED : PENDING; generate unique
+   `reference` (crypto, ≥96 bits); guest vs patient paths; audit + notification hooks.
+3. **3.3 Concurrency test** — N parallel bookings for one slot → exactly 1 wins
+   (exclusion constraint is the last line of defense; advisory lock prevents waste).
+4. **3.4 Status transitions** — approve/reject/complete/cancel/no-show + reschedule
+   (validates target slot, links rescheduledFromId) + deadline rules
+   (cancellationDeadlineHours / rescheduleDeadlineHours from settings).
+5. **3.5 Exceptions admin** — already exposed (Phase 2 schedules module); add
+   availability-aware checks where needed.
+6. **3.6 Booking requests** — create/list/offer/close queue (REQUESTS_MANAGE);
+   never reserves slots.
+7. **3.7 Waitlist** — join; on cancellation find WAITING matches (doctor/service/
+   date proximity); notify; claim via transaction + lock with claimToken +
+   claimExpiresAt (settings.waitlistClaimExpiryMinutes); release expired;
+   double-claim race test.
 
-Conventions to follow:
-- Guards: `@RequirePermissions(...)`, `@RequireUserType('STAFF')`, `@Public()` for
-  public read endpoints (specialties/services/doctors list, health).
-- Validation: Zod schemas + `@Body({ schema })` (see `src/auth/schemas.ts`).
-- Never return `passwordHash`; use `toPublicUser` from `src/common/auth-user.ts`.
-- Tests: unit specs beside code; integration via supertest against the app
-  (DB: carevia_dev for now; carevia_test isolation in Phase 6).
+Conventions: reuse `mapPrismaError`, audit.log on mutations, Zod schemas,
+`@RequirePermissions`, unit specs beside code. Appointments module will live in
+`src/appointments/`.
 
-Prereqs: DB running (`scripts/start-db.sh`). API dev: `cd backend && pnpm start:dev`.
+Prereqs: DB running; API dev server optional (tests run standalone).

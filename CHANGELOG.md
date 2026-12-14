@@ -1,5 +1,34 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 2 (part 2): domain APIs, audit, Swagger basics
+### Modules (all with Zod validation, audit hooks, Swagger tags/summaries)
+- `audit`: global AuditService (append-only, best-effort writes) +
+  `GET /audit-logs` (AUDIT_VIEW; filters + pagination)
+- `catalog`: specialties/services/doctors — public reads (@Public) +
+  admin CRUD with referential-integrity guards (409 when services/appointments
+  exist), Prisma error mapping (P2025→404, P2002→409, P2003→400)
+- `schedules` (SCHEDULES_MANAGE): full doctor schedule view, weekly schedule
+  replace (transactional), exceptions CRUD (holiday/unavailable/block/temp-change
+  with minute-window validation), replacement shifts CRUD (self-replacement
+  rejected, duplicate date+doctor → 409)
+- `people`: patients search/detail/create/edit (PATIENTS_MANAGE, no hashes in
+  responses), staff accounts create/update incl. role + doctor-login linking and
+  password reset with session revocation (STAFF_MANAGE, self-deactivation
+  blocked), custom roles CRUD (ROLES_MANAGE; system roles immutable)
+- `clinic`: `GET /clinic/public` (landing info, internal rules NOT leaked),
+  settings + 7-day opening hours (SETTINGS_MANAGE), landing content +
+  testimonials + FAQ (LANDING_MANAGE), public `GET /landing`
+### Verified (observed)
+- Unit 14/14, e2e 1/1, builds green
+- Curl matrix: public endpoints 200 without auth; patient→staff routes 403;
+  admin CRUD 200/201; audit rows written for mutations; clinic/public leaks no
+  internal rule fields
+### Fixes along the way
+- Zod v4: `.partial()` incompatible with refined schemas (exception update)
+- pnpm 12 DI: PeopleModule must import AuthModule for TokensService
+
+## 2026-12-15 — Phase 2 (part 1): schema, migrations, seed, auth
+
 ## 2026-12-15 — Phase 2 (part 1): schema, migrations, seed, auth
 ### Database
 - Full Prisma schema (24 models): users (patient+staff), staff roles/permissions,
