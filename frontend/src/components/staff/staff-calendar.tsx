@@ -130,6 +130,7 @@ export function StaffCalendar({
   const locale = useLocale();
   const isMobile = useIsMobile();
   const [doctorFilter, setDoctorFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [reloadN, setReloadN] = useState(0);
   const [selected, setSelected] = useState<DetailAppointment | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -144,12 +145,16 @@ export function StaffCalendar({
     [doctors],
   );
 
-  /** Rich chip: time, patient, and a doctor-accented meta line. */
+  /**
+   * Rich chip: time + patient (+ status word when tall), and for tall
+   * timeGrid events a second meta line with doctor · service (.cal-chip-col).
+   */
   const renderEvent = useCallback(
     (arg: EventDisplayInfo) => {
       const p = arg.event.extendedProps as Record<string, string | null>;
       const dot = p.doctorId ? docColor(p.doctorId) : undefined;
       const isList = arg.view.type.startsWith("list");
+      const isMonth = arg.view.type.startsWith("dayGrid");
       const status = String(p.status ?? "");
       // Show the status word when the block is tall enough to stay readable;
       // it is always exposed via title for assistive tech / hover.
@@ -159,20 +164,40 @@ export function StaffCalendar({
         startMs !== undefined && endMs !== undefined
           ? Math.round((endMs - startMs) / 60_000)
           : 0;
-      const showStatus = minutes >= 60;
-      return (
-        <div
-          className="cal-chip"
-          title={`${tStatus(STATUS_I18N[status] ?? "pending")} · ${p.doctorName ?? ""} · ${p.serviceName ?? ""}`}
-        >
+      const tall = minutes >= 60;
+      // Two-line layout only where there is vertical room (timeGrid, ≥60min);
+      // month bars and agenda rows stay single-line. Line 1 = time + patient;
+      // line 2 = status · doctor · service (status first so it never truncates
+      // away — color alone must not carry status).
+      const twoLine = tall && !isList && !isMonth;
+      const statusLabel = tStatus(STATUS_I18N[status] ?? "pending");
+      const title = `${statusLabel} · ${p.doctorName ?? ""} · ${p.serviceName ?? ""}`;
+      const line1 = (
+        <>
           {dot && (
             <span className="cal-dot h-1.5 w-1.5" style={{ background: dot }} />
           )}
           {!isList && <span className="cal-chip-time">{arg.timeText}</span>}
           <span className="cal-chip-name">{p.patientName}</span>
-          {showStatus && (
-            <span className="cal-chip-status">{tStatus(STATUS_I18N[status] ?? "pending")}</span>
+          {!twoLine && tall && (
+            <span className="cal-chip-status">{statusLabel}</span>
           )}
+        </>
+      );
+      if (twoLine) {
+        const meta = [statusLabel, p.doctorName, p.serviceName]
+          .filter(Boolean)
+          .join(" · ");
+        return (
+          <div className="cal-chip cal-chip-col" title={title}>
+            <span className="flex min-w-0 items-center gap-1.5">{line1}</span>
+            <span className="cal-chip-meta">{meta}</span>
+          </div>
+        );
+      }
+      return (
+        <div className="cal-chip" title={title}>
+          {line1}
         </div>
       );
     },
@@ -193,6 +218,7 @@ export function StaffCalendar({
       });
       const filterId = lockedDoctorId || doctorFilter;
       if (filterId) params.set("doctorId", filterId);
+      if (statusFilter) params.set("status", statusFilter);
       const res = await apiFetch<{ items: ApiAppointment[] }>(
         `/api/appointments?${params.toString()}`,
         { headers: authHeaders() },
@@ -216,7 +242,7 @@ export function StaffCalendar({
         };
       });
     },
-    [doctorFilter, locale, lockedDoctorId],
+    [doctorFilter, locale, lockedDoctorId, statusFilter],
   );
 
   const eventsSource = useCallback(
@@ -269,31 +295,74 @@ export function StaffCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        {!lockedDoctorId && (
-        <div className="w-64">
-          <Select
-            value={doctorFilter || "all"}
-            onValueChange={(v) => {
-              setDoctorFilter(v === "all" ? "" : String(v ?? ""));
-              bump();
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={t("allDoctors")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("allDoctors")}</SelectItem>
-              {doctors.map((d) => (
-                <SelectItem key={d.id} value={d.id}>
-                  Dr. {d.firstName} {d.lastName}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      {!lockedDoctorId && (
+        <div
+          className="flex flex-wrap items-end gap-x-4 gap-y-2"
+          role="group"
+          aria-label={t("filters")}
+        >
+          <div className="flex flex-col gap-1">
+            <span
+              id="cal-filter-doctor"
+              className="text-xs font-medium text-[var(--muted-foreground)]"
+            >
+              {t("filterDoctor")}
+            </span>
+            <Select
+              value={doctorFilter || "all"}
+              onValueChange={(v) => {
+                setDoctorFilter(v === "all" ? "" : String(v ?? ""));
+                bump();
+              }}
+            >
+              <SelectTrigger
+                className="w-56"
+                aria-labelledby="cal-filter-doctor"
+              >
+                <SelectValue placeholder={t("allDoctors")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("allDoctors")}</SelectItem>
+                {doctors.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    Dr. {d.firstName} {d.lastName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span
+              id="cal-filter-status"
+              className="text-xs font-medium text-[var(--muted-foreground)]"
+            >
+              {t("filterStatus")}
+            </span>
+            <Select
+              value={statusFilter || "all"}
+              onValueChange={(v) => {
+                setStatusFilter(v === "all" ? "" : String(v ?? ""));
+                bump();
+              }}
+            >
+              <SelectTrigger
+                className="w-44"
+                aria-labelledby="cal-filter-status"
+              >
+                <SelectValue placeholder={t("allStatuses")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("allStatuses")}</SelectItem>
+                {Object.keys(CAL_CLASS).map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {tStatus(STATUS_I18N[s])}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        )}
-      </div>
+      )}
 
       <div className="carevia-calendar surface-card rounded-2xl p-3 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
@@ -322,7 +391,7 @@ export function StaffCalendar({
           )}
         </div>
         <FullCalendar
-          key={`${lockedDoctorId ?? doctorFilter}|${reloadN}|${isMobile ? "m" : "d"}`}
+          key={`${lockedDoctorId ?? doctorFilter}|${statusFilter}|${reloadN}|${isMobile ? "m" : "d"}`}
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
           initialView={isMobile ? "listWeek" : "timeGridWeek"}
           locale={locale === "en" ? undefined : frLocale}

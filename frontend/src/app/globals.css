@@ -461,6 +461,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Two-line chip (≥60min appointments): time+patient row + status/doctor/service meta line */
+.cal-chip-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.cal-chip-meta {
+  font-size: 0.6875rem;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .cal-chip-status {
   font-size: 0.6875rem;
   font-weight: 550;

@@ -16,14 +16,17 @@
 
 ## Phase 3 — Shared shell ✅
 - [x] site-header (solid, rebranded CTA) / staff-shell (sheet menu mobile) / logo rebrand
-- [ ] auth-shell / bell / toggles visual pass (remaining)
+- [x] auth-shell / bell / toggles visual pass (auth card verified in sweeps; bell +
+  FR/EN + theme toggle coherent in header captures 2026-12-15)
 
 ## Phase 4 — Staff experience ✅
 - [x] calendar: warm chips+bars, legend, toolbar, mobile listWeek agenda, status title
 - [x] staff overview: today panel + icon shortcuts
 - [x] approvals/requests/waitlist visual pass (actions verified for OPEN/OFFERED states)
 - [x] admin tabs visual pass (forms + tables coherent)
-- [ ] staff-home, approvals, requests, waitlist, patients, audit, analytics, admin
+- [x] staff-home, approvals, requests, waitlist, patients, audit, analytics, admin
+  (second pass 2026-12-15: patients/audit/analytics re-swept + captured after the
+  calendar filter region; others verified in v5–v8 sweeps)
 
 ## Phase 5 — Patient experience ✅
 - [x] landing (warm hero illustration, icon/initials fallbacks, mobile clean)
@@ -34,21 +37,28 @@
 ## Phase 6 — Integration ✅ (2026-12-15 run)
 - [x] Playwright 9/9, backend unit 27/27, backend e2e 22/22
 
-- [ ] build + lint + backend tests + Playwright
+- [x] build + lint + backend tests + Playwright (re-run 2026-12-15 after the calendar
+  filter region: build exit 0, lint 0 errors, unit 27/27, e2e 22/22, Playwright 9/9)
 
 ## Phase 7 — QA
 - [x] sweep: landing (light/dark/mobile), staff overview/calendar/approvals/requests/waitlist, admin, login, patient dashboard (mobile)
 - [x] fixed: mobile staff nav (sheet), mobile calendar agenda (listWeek), logo rebrand, QA settle timing
+- [x] calendar filter region (labelled doctor + status group wired to API params) +
+  two-line chips (≥60min: time+patient / status·doctor·service); verified via
+  interaction probe (pending 1 / confirmed 7 / doctor 6 chips) + desktop/mobile,
+  light/dark captures; doctor-locked calendar hides the filter region
 
 ## Phase 8 — Final review ✅ (2026-12-15)
 - Cleanup done; known issues listed in final report.
+- [x] cleanup + docs + report (2026-12-15 late session: filter region landed, suites
+  re-run, checklist/progress synced, PROJECT_STATE.md written)
 
 ## Known remaining issues
 - timeGrid today-column wash not visible (theme variable applies to dayGrid cells only); now-indicator + Today button carry the cue.
 - Sparse panels (requests/waitlist) look empty with few demo records — data-dependent, empty states present.
 - Patient dashboard is functional but plainer than staff screens; future pass could add a next-appointment hero card.
-
-- [ ] cleanup + docs + report
+- Service name can truncate on the two-line chip meta line at 1440px columns; full
+  value always present via title attribute and the detail dialog.
 
 ## Notes
 - Servers for verification: DB :5433 (`scripts/start-db.sh`), backend :4000

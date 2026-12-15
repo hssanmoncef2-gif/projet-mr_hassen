@@ -38,3 +38,13 @@ awaits explicit user approval. Project complete pending deploy approval.
 (glass-panel v2, glass-deep, btn-liquid, text-liquid-gradient, rise,
 aurora orbs), header overlap fixed via screenshot review, build+lint+9/9
 Playwright green. Screenshots in docs/design-screenshots/. Committed.
+
+2026-12-15 (late): Redesign finish-out DONE. Calendar filter region wired
+(labelled Doctor+Status group → API doctorId/status params; i18n filters keys),
+two-line chips ≥60min (time+patient / status·doctor·service) using the
+previously orphaned .cal-chip-col CSS; doctor-locked /doctor hides filters.
+Verified: build+lint clean, unit 27/27, e2e 22/22, Playwright 9/9, filter
+interaction probe, captures in test-results/qa-final (gitignored). route-checklist
+all ✅, progress.md all boxes, CHANGELOG v3 entry added, PROJECT_STATE.md written.
+Temp QA appointment reverted in dev DB. Redesign COMPLETE; only Phase 8 deploy
+awaits user approval.

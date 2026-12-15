@@ -1,0 +1,66 @@
+# PROJECT_STATE — Carevia
+
+Verified against the actual files on 2026-12-15 (session resume after context loss).
+Supersedes nothing; complements `PROJECT_STATUS.md`, `NEXT_STEP.md`, `docs/redesign/*`.
+
+## What this is
+Carevia — healthcare appointment platform (FR/EN). Monorepo, pnpm workspaces, Node 24.
+
+| Piece | Stack | Notes |
+|---|---|---|
+| `backend/` | NestJS 12, Prisma 7, PostgreSQL, JWT auth, Vitest | :4000, Swagger `/docs` |
+| `frontend/` | Next.js 16.5.1 (App Router, src/), Tailwind 4.3, next-intl 4, FullCalendar 7 (free core), shadcn/ui, Sonner | :3000, `messages/en.json` + `fr.json` |
+| DB | PG 18 user cluster 127.0.0.1:5433 (`scripts/start-db.sh`), `carevia_dev` / `carevia_test` | synthetic demo data + seed |
+
+Design system: "warm editorial healthcare" v3 (tokens in `frontend/src/app/globals.css`),
+per `docs/redesign/reference-pack/` (user re-uploaded the same pack as a zip; verified
+byte-identical to the extracted copy — no new instructions beyond what's already tracked).
+
+## Verified done (git history + docs + code)
+- Phases 0–7 of the build complete and verified: auth (patient/staff, RBAC), booking
+  wizard (guest+patient), patient dashboard, staff shell/calendar/ops queues, doctor
+  calendar, admin, analytics, SMTP capture + reminder cron + bell, tests
+  (backend 27 unit + 22 e2e, Playwright 9/9), README/TEST_REPORT. See `PROJECT_STATUS.md`.
+- Redesign v3 ("warm editorial") committed through `209c7db`: design tokens, shell,
+  landing, auth, book, patient dashboard, staff overview, calendar chips/legend/mobile
+  agenda, approvals/requests/waitlist/admin visual pass, header wrap fix.
+  Phase-by-phase record: `docs/redesign/progress.md`, route status: `docs/redesign/route-checklist.md` (untracked).
+
+## Completed this session (2026-12-15 late) — redesign finish-out
+- **Staff calendar filter region implemented** (`frontend/src/components/staff/
+  staff-calendar.tsx`): labelled `role="group"` region with Doctor + Status selects
+  (visible labels, `aria-labelledby`), status wired to the existing backend
+  `status` query param on `GET /api/appointments` (no backend change); FullCalendar
+  remount key includes the filter. i18n `calendar.filters|filterDoctor|filterStatus|
+  allStatuses` in en+fr.
+- **Two-line chips** for ≥60min timeGrid events using the previously orphaned
+  `.cal-chip-col`/`.cal-chip-meta` CSS: line 1 = dot+time+patient, line 2 =
+  status·doctor·service (status first so it never truncates away). Month bars and
+  agenda rows stay single-line. Doctor-locked `/doctor` hides the filter region.
+- **Verified**: build exit 0, lint 0 errors (fixed pre-existing unused-var warning in
+  `qa-shots.mjs`), backend unit 27/27, e2e 22/22, Playwright 9/9; filter interaction
+  probe (pending 1 / confirmed 7 / doctor-confirmed 6 chips, two-line chip present);
+  captures for calendar desktop light/dark + mobile, landing, patients, audit,
+  analytics, doctor (all in gitignored `frontend/test-results/qa-final/`).
+- **Docs synced**: `docs/redesign/route-checklist.md` (all 🔧 → ✅),
+  `docs/redesign/progress.md` (all boxes checked), this file.
+- Temporary QA data (one appointment extended to 75min) reverted in dev DB.
+
+## Remaining (all non-blocking)
+1. Phase 8 deployment — **requires explicit user approval**; not started.
+2. Cosmetic follow-ups in `docs/redesign/progress.md` "Known remaining issues"
+   (timeGrid today-column wash, sparse-panel emptiness, patient-dashboard plainness,
+   service-name truncation on the chip meta line at 1440px).
+3. `NEXT_STEP.md` follow-ups: `dateOfBirth` not collected in booking schemas;
+   "any available doctor" probe endpoint; reminder cron is single-instance.
+
+## Known follow-ups (documented, non-blocking — `NEXT_STEP.md`)
+- `dateOfBirth` not collected in booking schemas; "any available doctor" probe missing;
+  reminder cron runs only while backend process is up (single instance).
+- Phase 8 deployment (Vercel/Render) **awaits explicit user approval** — do not deploy.
+
+## Next steps
+1. None pending for the redesign — it is complete and verified; commit this session's
+   work (calendar filter region + docs + reference pack).
+2. If the user wants more design polish: the cosmetic follow-ups above.
+3. Phase 8 deployment only with explicit user approval.

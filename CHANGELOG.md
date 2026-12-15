@@ -1,5 +1,25 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Design direction v3: warm editorial (complete)
+- Replaced the Liquid Glass palette with the "warm editorial healthcare"
+  system per `docs/redesign/reference-pack/` (DESIGN_BRIEF): warm canvas,
+  forest primary, sage support, charcoal text, restrained terracotta accent;
+  Source Sans 3; tokens + utilities in `globals.css`
+- Shared shell: solid site header with rebranded CTA, staff shell with mobile
+  sheet menu, logo rebrand; public header wraps on narrow viewports
+- Staff calendar flagship rebuild: grouped legend, clinic-hours density,
+  mobile listWeek agenda, and (late session) a labelled filter region —
+  Doctor + Status selects wired to the existing `GET /api/appointments`
+  `doctorId`/`status` params (no backend change) — plus two-line chips for
+  ≥60min events (time+patient / status·doctor·service); doctor-locked
+  `/doctor` hides the filters
+- Patient/public: warm landing hero + varied service cards, auth-card shell,
+  booking wizard stepper, patient dashboard sections + status chips
+- QA: route checklist in `docs/redesign/route-checklist.md` (all routes ✅),
+  screenshots in gitignored `frontend/test-results/qa-final/`; suites re-run
+  green — backend unit 27/27, e2e 22/22, Playwright 9/9, build+lint clean
+- No backend, API, schema, auth, or permission changes
+
 ## 2026-12-15 — Design direction v2: Liquid Glass
 - New design system ("Liquid Glass"): violet/indigo primary with cyan
   accents, pastel aurora background (pure-CSS drifting orbs, global

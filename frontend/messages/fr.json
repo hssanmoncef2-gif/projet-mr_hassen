@@ -240,7 +240,11 @@
     "updated": "Statut mis à jour.",
     "actionFailed": "Action impossible.",
     "walkIn": "Nouveau rendez-vous",
-    "noAppointments": "Aucun rendez-vous sur cette période."
+    "noAppointments": "Aucun rendez-vous sur cette période.",
+    "filterDoctor": "Médecin",
+    "filterStatus": "Statut",
+    "allStatuses": "Tous les statuts",
+    "filters": "Filtres"
   },
   "ops": {
     "noPending": "Aucune demande en attente.",

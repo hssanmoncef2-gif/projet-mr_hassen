@@ -240,7 +240,11 @@
     "updated": "Status updated.",
     "actionFailed": "Action failed.",
     "walkIn": "New appointment",
-    "noAppointments": "No appointments in this period."
+    "noAppointments": "No appointments in this period.",
+    "filterDoctor": "Doctor",
+    "filterStatus": "Status",
+    "allStatuses": "All statuses",
+    "filters": "Filters"
   },
   "ops": {
     "noPending": "No pending approvals.",

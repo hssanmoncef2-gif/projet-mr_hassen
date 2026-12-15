@@ -1,7 +1,7 @@
 # Carevia — HANDOFF (memory pointer)
-Root-level `HANDOFF.md` is the active handoff for the pending design-
-refinement session (user sends design examples tomorrow). Phases 0–7
-complete; Phase 8 deploy awaits user approval. Current design system:
-"Liquid Glass" v2 in frontend/src/app/globals.css (commit 6ce4c03);
-screenshots in docs/design-screenshots/. Run/test commands + demo logins:
-see root HANDOFF.md §2. Resume checklist: root HANDOFF.md §1.
+Active state doc: root `PROJECT_STATE.md` (verified 2026-12-15 late session).
+Build phases 0–7 complete; redesign ("warm editorial" v3, incl. staff calendar
+filter region + two-line chips) complete and verified. Phase 8 deploy awaits
+explicit user approval — do not deploy. Run/test commands + demo logins: root
+`README.md`. Design docs: `docs/redesign/` (route-checklist.md = per-route
+status; progress.md = phase record; reference-pack/ = user-supplied brief).

@@ -26,7 +26,7 @@ if (role === "public") {
   await page.goto(base + route, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1200); // let entrance animations settle
 } else {
-  const [email, home] = creds[role];
+  const [email] = creds[role];
   const loginPath = role === "patient" ? "/login" : "/staff/login";
   await page.goto(base + loginPath);
   await page.waitForSelector('input[type="email"]');
