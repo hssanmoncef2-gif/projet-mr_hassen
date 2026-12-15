@@ -42,6 +42,13 @@ byte-identical to the extracted copy — no new instructions beyond what's alrea
   probe (pending 1 / confirmed 7 / doctor-confirmed 6 chips, two-line chip present);
   captures for calendar desktop light/dark + mobile, landing, patients, audit,
   analytics, doctor (all in gitignored `frontend/test-results/qa-final/`).
+- **Full logged-in route sweep** (20 routes × 5 identities: public, patient,
+  reception, admin, doctor — one login per role, every route opened individually
+  and screenshotted into gitignored `frontend/test-results/qa-sweep/`): all rendered
+  with correct role-scoped headings; `/reset-password` opened with a real token from
+  the dev-mail capture (form rendered; token not submitted). Only console noise: the
+  intentional anonymous `/api/auth/refresh` session-restore probe (expected 401 when
+  no refresh cookie; client catches it).
 - **Docs synced**: `docs/redesign/route-checklist.md` (all 🔧 → ✅),
   `docs/redesign/progress.md` (all boxes checked), this file.
 - Temporary QA data (one appointment extended to 75min) reverted in dev DB.
