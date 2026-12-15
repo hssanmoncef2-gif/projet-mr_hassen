@@ -23,7 +23,8 @@ if (dark) {
   });
 }
 if (role === "public") {
-  await page.goto(base + route, { waitUntil: "networkidle" });
+  await page.goto(base + route, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(1200); // let entrance animations settle
 } else {
   const [email, home] = creds[role];
   const loginPath = role === "patient" ? "/login" : "/staff/login";
@@ -37,8 +38,8 @@ if (role === "public") {
     timeout: 30000,
   });
   await page.waitForTimeout(600);
-  await page.goto(base + route, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1500);
+  await page.goto(base + route, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(3000);
 }
 await page.screenshot({ path: out, fullPage: true });
 await browser.close();
