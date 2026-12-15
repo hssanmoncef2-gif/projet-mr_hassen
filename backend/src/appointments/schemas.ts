@@ -25,6 +25,17 @@ export const lookupSchema = z.object({
 });
 export type LookupDto = z.infer<typeof lookupSchema>;
 
+export const patientBookingSchema = z.object({
+  doctorId: z.string().min(1),
+  serviceId: z.string().min(1),
+  startsAt: isoDateTime,
+  additionalInfoEnabled: z.boolean().optional(),
+  address: z.string().max(300).optional(),
+  emergencyContact: z.string().max(200).optional(),
+  extraNotes: z.string().max(1000).optional(),
+});
+export type PatientBookingDto = z.infer<typeof patientBookingSchema>;
+
 export const staffBookingSchema = z.object({
   doctorId: z.string().min(1),
   serviceId: z.string().min(1),

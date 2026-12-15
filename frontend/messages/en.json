@@ -141,7 +141,18 @@
     "closedDay": "Closed on this day.",
     "coveredBy": "Covered by {name}",
     "joinWaitlist": "Join the waitlist",
-    "requestAppointment": "Request an appointment"
+    "requestAppointment": "Request an appointment",
+    "reference": "Booking reference",
+    "keepReference": "Keep this reference to check your appointment status.",
+    "createAccountHint": "Create an account to manage your appointments online.",
+    "bookAnother": "Book another appointment",
+    "signedInAs": "Signed in as {email}",
+    "reasonBreak": "Break",
+    "reasonBooked": "Booked",
+    "reasonCooldown": "Cooldown",
+    "pickService": "Select a service to continue.",
+    "pickDoctor": "Select a doctor to continue.",
+    "pickDate": "Pick a date to see available slots."
   },
   "appointments": {
     "title": "My appointments",

@@ -1,32 +1,29 @@
 # NEXT_STEP
 
-**Phase 4 — Frontend.** 4.1–4.4 DONE and committed (2026-12-15): design
-system, i18n FR/EN, landing page, patient/staff auth UI. Build + lint green;
-auth flows verified against the real backend with synthetic data (see
-TEST_REPORT.md). `/appointments`, `/staff`, `/doctor`, `/admin` are temporary
+**Phase 4 — Frontend.** 4.1–4.5 DONE and committed (2026-12-15): design
+system, i18n FR/EN, landing page, patient/staff auth UI, booking wizard
+(`/book`, guest + patient paths; backend `POST /api/appointments/book`
+added). `/appointments`, `/staff`, `/doctor`, `/admin` are temporary
 `ComingSoon` placeholders — replace incrementally.
 
-## Next task: 4.5 Booking wizard
+## Next task: 4.6 Patient dashboard
 
-Route: create `/book` (linked from header/footer CTA `nav.book` /
-`common.bookNow`). Steps (spec §8):
+Replace the `/appointments` ComingSoon placeholder with the real patient
+dashboard (spec §12):
 
-1. Choose specialty/service (`GET /api/services`, `/api/specialties`)
-2. Choose doctor or "any available" (`GET /api/doctors`)
-3. Choose date
-4. View available slots (`GET /api/availability` — returns slots with
-   `available`/reason flags; show only genuinely available, disable rest)
-5. Select slot
-6. Patient info form — for guests: name/phone/email/DOB + optional
-   "Enable additional information" checkbox (address, emergency contact,
-   notes); for logged-in patients: prefill from `/api/auth/me`
-7. Submit (`POST /api/appointments` guest path vs authenticated path)
-8. Confirmation vs pending-approval message (per-service
-   autoConfirm config); guests get a booking reference; offer "create
-   account after guest booking"
+- `GET /api/appointments/me` — upcoming/past lists with StatusBadge
+  (PENDING/CONFIRMED/COMPLETED/CANCELLED/REJECTED/NO_SHOW colors exist)
+- Cancel when permitted: `POST /api/appointments/:id/cancel` — surface
+  deadline/reason errors from the API
+- Reschedule when permitted: `PATCH /api/appointments/:id/reschedule`
+  (pick new slot via GET /api/availability)
+- Waitlist: join from cancellation flow / no-slot (`POST /api/waitlist/mine`
+  — check backend waitlist controller for exact routes)
+- Auth-gated: redirect guests to /login; FR/EN via existing locale setup
+- Keep `export const instant = false`; API through `src/lib/api.ts`
 
-Backend contract reference: `backend/src/appointments/` (schemas.ts for
-DTOs), Swagger at :4000/docs. Guest booking must not require login.
+Deferred follow-ups (from 4.5): dateOfBirth in booking schemas (Patient
+column exists), "any available doctor" probe endpoint.
 
 ## Conventions (unchanged)
 - All API calls through `frontend/src/lib/api.ts` (apiFetch handles errors).

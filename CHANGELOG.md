@@ -1,5 +1,35 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 4.5: booking wizard
+### Backend (additive)
+- `POST /api/appointments/book` — authenticated patient booking (new
+  `patientBookingSchema`; `@RequireUserType('PATIENT')`, throttled). Same
+  race-safe `createBooking` engine as the guest path. Guest `POST
+  /api/appointments` unchanged.
+### Frontend
+- `/book` wizard (`src/app/book/page.tsx` +
+  `src/components/booking/booking-wizard.tsx`): service → doctor → date →
+  slot → info → result. Guest path posts guest fields; signed-in patients
+  post via `/book` and see their account summary. Optional "additional
+  information" block (address / emergency contact / notes). `?service=` /
+  `?doctor=` query preselect (landing CTA already links to `/book?service=…`).
+- Slots formatted from UTC parts (times are clinic-local stored UTC-naive);
+  unavailable slots disabled with break/booked/cooldown reasons; closed days
+  and empty days message; 409 (slot taken) → back to grid + automatic
+  refetch; success panel shows reference + lookup/register links.
+- i18n: 11 new `booking.*` keys (fr + en).
+### Deferred (documented)
+- `dateOfBirth` collection: Patient model has the column but the booking
+  engine schemas don't accept it — wire in Phase 5/6 with engine test updates.
+- "Any available doctor" option: backend requires a concrete `doctorId`;
+  needs an availability-probe endpoint before UI support.
+### Verification (all observed)
+- `pnpm build` + `pnpm lint` clean; backend `pnpm test` 24/24
+- `/book` and `/book?service=…` → 200, FR title rendered
+- Patient `POST /api/appointments/book` → 201 CONFIRMED + reference
+  (staff token → 403); guest `POST /api/appointments` with additional info
+  → 201 CONFIRMED + reference
+
 ## 2026-12-15 — Phase 4.3–4.4: landing page + patient/staff auth UI (resumed session)
 ### Recovery
 - Resumed after DSH crash mid-Phase-4.4; frontend build was failing.

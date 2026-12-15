@@ -141,7 +141,18 @@
     "closedDay": "Fermé ce jour-là.",
     "coveredBy": "Sera assuré par {name}",
     "joinWaitlist": "Rejoindre la liste d'attente",
-    "requestAppointment": "Demander un rendez-vous"
+    "requestAppointment": "Demander un rendez-vous",
+    "reference": "Référence du rendez-vous",
+    "keepReference": "Conservez cette référence pour consulter le statut de votre rendez-vous.",
+    "createAccountHint": "Créez un compte pour gérer vos rendez-vous en ligne.",
+    "bookAnother": "Prendre un autre rendez-vous",
+    "signedInAs": "Connecté en tant que {email}",
+    "reasonBreak": "Pause",
+    "reasonBooked": "Réservé",
+    "reasonCooldown": "Délai requis",
+    "pickService": "Sélectionnez un service pour continuer.",
+    "pickDoctor": "Sélectionnez un médecin pour continuer.",
+    "pickDate": "Choisissez une date pour voir les créneaux."
   },
   "appointments": {
     "title": "Mes rendez-vous",

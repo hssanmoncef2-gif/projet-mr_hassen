@@ -23,12 +23,14 @@ import { AppointmentsService } from './appointments.service.js';
 import {
   guestBookingSchema,
   lookupSchema,
+  patientBookingSchema,
   patientCancelSchema,
   rescheduleSchema,
   staffBookingSchema,
   statusChangeSchema,
   type GuestBookingDto,
   type LookupDto,
+  type PatientBookingDto,
   type PatientCancelDto,
   type RescheduleDto,
   type StaffBookingDto,
@@ -77,6 +79,34 @@ export class AppointmentsController {
         result.status === 'CONFIRMED'
           ? 'confirmed'
           : 'pending_approval',
+    };
+  }
+
+  @RequireUserType('PATIENT')
+  @Throttle(STRICT)
+  @Post('book')
+  @ApiOperation({ summary: 'Authenticated patient booking' })
+  async patientBook(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: patientBookingSchema }) body: PatientBookingDto,
+  ) {
+    const result = await this.appointments.createBooking({
+      doctorId: body.doctorId,
+      serviceId: body.serviceId,
+      startsAt: body.startsAt,
+      patientId: user.id,
+      additionalInfoEnabled: body.additionalInfoEnabled,
+      address: body.address,
+      emergencyContact: body.emergencyContact,
+      extraNotes: body.extraNotes,
+    });
+    return {
+      reference: result.reference,
+      status: result.status,
+      startsAt: result.startsAt,
+      endsAt: result.endsAt,
+      message:
+        result.status === 'CONFIRMED' ? 'confirmed' : 'pending_approval',
     };
   }
 

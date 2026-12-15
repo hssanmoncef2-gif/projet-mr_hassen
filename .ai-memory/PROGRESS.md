@@ -8,3 +8,11 @@ API (register/me/refresh/logout/forgot/reset+reuse-401/staff-login/patient-
 blocked-403/lookup-found:false). Committed 4.3+4.4. NOT done: booking wizard,
 dashboards, calendar, admin, analytics, Phase 5–8. Placeholders /appointments
 /staff /doctor /admin are ComingSoon only.
+
+2026-12-15 (later): 4.5 booking wizard DONE. Backend additive endpoint
+POST /api/appointments/book (patient, RBAC-tested 403 for staff). /book
+wizard: service→doctor→date→slots→info→result, guest+patient paths, ?service
+preselect, 409 race refetch, UTC-part slot formatting. Build/lint clean,
+backend unit 24/24, guest+patient bookings 201 via curl. Deferred:
+dateOfBirth wiring, any-doctor probe. Next: 4.6 patient dashboard
+(/appointments placeholder).

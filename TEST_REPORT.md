@@ -173,3 +173,17 @@ namespace + `t.raw` fixes. FR content verified in HTML.
 ### Notes
 - SMTP not configured → dev capture mode; no email delivery claimed.
 - Backend untouched this session; previous unit 24/24 + e2e 16/16 stand.
+
+## 2026-12-15 — Phase 4.5 booking wizard
+
+| Check | Command/Method | Result |
+|---|---|---|
+| Backend build + unit tests | `pnpm build`, `pnpm test` | ✅ 24/24 (new endpoint additive) |
+| Frontend build + lint | `pnpm build`, `pnpm lint` | ✅ clean |
+| `/book`, `/book?service=…` | `curl :3000` | ✅ 200, FR title rendered |
+| Patient booking | `POST /api/appointments/book` (seeded patient) | ✅ 201 CONFIRMED + reference |
+| Staff token on /book | same endpoint, staff JWT | ✅ 403 (RBAC) |
+| Guest booking + additional info | `POST /api/appointments` | ✅ 201 CONFIRMED + reference |
+
+Browser-level wizard walkthrough deferred to Phase 6 Playwright suite;
+API contract + page render verified via curl.
