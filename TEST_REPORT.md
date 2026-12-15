@@ -187,3 +187,34 @@ namespace + `t.raw` fixes. FR content verified in HTML.
 
 Browser-level wizard walkthrough deferred to Phase 6 Playwright suite;
 API contract + page render verified via curl.
+
+## 2026-12-15 — Phase 5/6: full test pass (all observed)
+
+### Backend
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `pnpm test` | ✅ 27/27 (incl. 3 reminder-window tests) |
+| E2E (HTTP) | `pnpm run test:e2e` | ✅ 22/22 — app 1, booking 11, waitlist 4, RBAC matrix 6 |
+
+RBAC matrix covers: unauthenticated 401s; patient own-data 200 / staff
+data 403; reception ops 200 / audit+settings 403 / patient routes 403;
+doctor own appointments 200 / patients+settings+staff 403; admin full 200.
+
+### Frontend browser (Playwright, chromium headless)
+| Spec | Result |
+|---|---|
+| guest-booking: wizard → reference | ✅ |
+| journeys: patient login → dashboard + bell | ✅ |
+| journeys: signed-out gate prompt | ✅ |
+| journeys: language toggle FR→EN | ✅ |
+| journeys: admin staff login → /admin | ✅ |
+| journeys: 404 page | ✅ |
+| mobile-smoke @375px: landing / book / login | ✅ 3 |
+
+Total: 9/9 (`pnpm test:e2e` in `frontend/`).
+
+### Bug fixes validated by tests
+- Login forms didn't update AuthProvider session state (found by browser
+  e2e) — fixed via `setSession`; re-verified green.
+- SMTP not configured → dev capture remains the only local mail behavior;
+  no delivery is claimed.

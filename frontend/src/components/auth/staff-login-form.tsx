@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { postAndStoreSession, type SessionUser } from "@/lib/auth-client";
-import { ApiError } from "@/lib/api";
+import { useAuth, type SessionUser } from "@/lib/auth-client";
+import { ApiError, apiFetch } from "@/lib/api";
 
 /** Role-aware redirect target after staff sign-in. */
 function staffDestination(user: SessionUser): string {
@@ -24,6 +24,7 @@ function staffDestination(user: SessionUser): string {
 }
 
 export function StaffLoginForm() {
+  const { setSession } = useAuth();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tNav = useTranslations("nav");
@@ -38,10 +39,12 @@ export function StaffLoginForm() {
     setError(null);
     setBusy(true);
     try {
-      const user = await postAndStoreSession("/api/auth/staff/login", {
-        email,
-        password,
-      });
+      const data = await apiFetch<{ user: SessionUser; accessToken: string }>(
+        "/api/auth/staff/login",
+        { method: "POST", body: JSON.stringify({ email, password }) },
+      );
+      setSession(data.user, data.accessToken);
+      const user = data.user;
       router.push(staffDestination(user));
       router.refresh();
     } catch (err) {

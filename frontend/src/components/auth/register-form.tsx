@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { postAndStoreSession } from "@/lib/auth-client";
-import { ApiError } from "@/lib/api";
+import { useAuth, type SessionUser } from "@/lib/auth-client";
+import { ApiError, apiFetch } from "@/lib/api";
 
 export function RegisterForm() {
+  const { setSession } = useAuth();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tBooking = useTranslations("booking");
@@ -42,14 +43,21 @@ export function RegisterForm() {
     }
     setBusy(true);
     try {
-      await postAndStoreSession("/api/auth/patient/register", {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        ...(form.phone ? { phone: form.phone } : {}),
-        ...(form.dateOfBirth ? { dateOfBirth: form.dateOfBirth } : {}),
-        password: form.password,
-      });
+      const data = await apiFetch<{ user: SessionUser; accessToken: string }>(
+        "/api/auth/patient/register",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            firstName: form.firstName,
+            lastName: form.lastName,
+            email: form.email,
+            ...(form.phone ? { phone: form.phone } : {}),
+            ...(form.dateOfBirth ? { dateOfBirth: form.dateOfBirth } : {}),
+            password: form.password,
+          }),
+        },
+      );
+      setSession(data.user, data.accessToken);
       router.push("/appointments");
       router.refresh();
     } catch (err) {

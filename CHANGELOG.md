@@ -1,5 +1,27 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 5 (part 1) + Phase 6: notifications, SMTP, reminders, tests
+### Phase 5 — integrations
+- MailService: real SMTP delivery (nodemailer) when SMTP_HOST is set —
+  SENT/FAILED recorded in EmailMessage; dev capture mode unchanged (no
+  faked delivery)
+- RemindersService: cron (*/15 min) appointment reminders at the
+  admin-configurable lead (default 24h), deduplicated, notifyReminders
+  toggle, FR/EN text; ScheduleModule registered
+- NotificationsBell (public header + staff shell): unread badge, fr/en
+  type labels, mark-read / mark-all-read
+- Bug fix found by e2e: login/register/staff forms stored the token but
+  never updated AuthProvider state (dashboards stayed gated until reload)
+  — forms now use `setSession`; `postAndStoreSession` removed
+### Phase 6 — testing
+- Backend e2e `test/rbac.e2e-spec.ts`: full RBAC matrix over HTTP for
+  patient/reception/doctor/admin + unauthenticated (401/403/200 per role)
+- Frontend Playwright suite (`frontend/e2e/`, `pnpm test:e2e`):
+  guest booking through the real wizard (reference issued), patient login
+  → dashboard + bell, FR→EN toggle, admin staff login → /admin, 404 page,
+  mobile (375px) smoke for landing/book/login
+- Results: backend unit 27/27, backend e2e 22/22, frontend browser 9/9
+
 ## 2026-12-15 — Phase 4.6: patient dashboard
 - `/appointments` placeholder replaced with the real patient dashboard
   (spec §12): upcoming/past appointment lists with StatusBadge, cancel with

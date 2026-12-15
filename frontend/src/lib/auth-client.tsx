@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { ACCESS_TOKEN_KEY } from "@/i18n/config";
-import { ApiError, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 export interface SessionUser {
   id: string;
@@ -125,18 +125,3 @@ export function authHeaders(): Record<string, string> {
       : null;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
-
-/** POST helper that stores a session from { user, accessToken } responses. */
-export async function postAndStoreSession(
-  path: string,
-  body: unknown,
-): Promise<SessionUser> {
-  const data = await apiFetch<{ user: SessionUser; accessToken: string }>(
-    path,
-    { method: "POST", body: JSON.stringify(body) },
-  );
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
-  return data.user;
-}
-
-export { ApiError };

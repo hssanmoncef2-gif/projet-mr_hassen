@@ -3,10 +3,13 @@
 Last updated: 2026-12-15 (Phase 1 complete)
 
 ## Current phase
-Phase 4 — Frontend: 4.1–4.6 **DONE** (design system, i18n, landing page,
-auth UI, booking wizard, patient dashboard). Next: 4.7 staff layout →
-4.8/4.9 staff calendar + ops, 4.10 doctor calendar, 4.11 admin, 4.12
-analytics. `/appointments`, `/staff`, `/doctor`,
+Phases 0–6 **DONE**: backend (API, scheduling engine, auth/RBAC), full
+frontend (landing, auth, booking wizard, patient dashboard, staff calendar
++ ops queues, doctor calendar, admin dashboard, analytics), notifications
+(SMTP delivery, reminders, in-app bell), test suite (backend 27 unit +
+22 e2e incl. RBAC matrix; frontend 9 Playwright browser tests).
+Next: Phase 7 final local verification, then Phase 8 deployment prep
+(deployment itself requires explicit user approval). `/appointments`, `/staff`, `/doctor`,
 `/admin` are temporary ComingSoon placeholders, NOT finished dashboards.
 
 ## Environment (verified 2026-12-15)
@@ -33,10 +36,11 @@ analytics. `/appointments`, `/staff`, `/doctor`,
 - [x] Tests: backend unit 24/24, e2e 16/16; frontend build green; runtime wiring verified
 
 ## Remaining
-- [ ] Phase 4 — frontend UI (landing, booking, dashboards, calendar, admin)
-- [ ] Phase 5 — email, i18n FR/EN, themes, integrations
-- [ ] Phase 6 — full test suite + fixes
-- [ ] Phase 7 — final local verification
+- [x] Phase 4 — frontend UI (all page groups; placeholders replaced)
+- [x] Phase 5 — email (SMTP + dev capture), reminders, in-app notifications,
+      i18n FR/EN, themes, image fallbacks
+- [x] Phase 6 — unit + e2e + RBAC + Playwright browser tests, all green
+- [ ] Phase 7 — final local verification (clean-start procedure, journeys)
 - [ ] Phase 8 — deployment prep (requires user approval before deploying)
 
 ## Blockers

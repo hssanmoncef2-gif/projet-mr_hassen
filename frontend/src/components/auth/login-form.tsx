@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { postAndStoreSession } from "@/lib/auth-client";
-import { ApiError } from "@/lib/api";
+import { useAuth, type SessionUser } from "@/lib/auth-client";
+import { ApiError, apiFetch } from "@/lib/api";
 
 export function LoginForm() {
+  const { setSession } = useAuth();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tNav = useTranslations("nav");
@@ -24,7 +25,11 @@ export function LoginForm() {
     setError(null);
     setBusy(true);
     try {
-      await postAndStoreSession("/api/auth/patient/login", { email, password });
+      const data = await apiFetch<{ user: SessionUser; accessToken: string }>(
+        "/api/auth/patient/login",
+        { method: "POST", body: JSON.stringify({ email, password }) },
+      );
+      setSession(data.user, data.accessToken);
       router.push("/appointments");
       router.refresh();
     } catch (err) {
