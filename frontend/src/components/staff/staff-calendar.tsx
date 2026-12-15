@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import FullCalendar from "@fullcalendar/react";
 import type {
   EventClickInfo,
+  EventDisplayInfo,
   EventDropInfo,
   EventInput,
   EventSourceFuncInfo,
@@ -51,14 +52,40 @@ interface ApiAppointment {
   guestEmail: string | null;
 }
 
-const STATUS_STYLE: Record<string, { bg: string; fg: string }> = {
-  PENDING: { bg: "var(--status-pending-bg)", fg: "var(--status-pending)" },
-  CONFIRMED: { bg: "var(--status-confirmed-bg)", fg: "var(--status-confirmed)" },
-  COMPLETED: { bg: "var(--status-completed-bg)", fg: "var(--status-completed)" },
-  CANCELLED: { bg: "var(--status-cancelled-bg)", fg: "var(--status-cancelled)" },
-  REJECTED: { bg: "var(--status-rejected-bg)", fg: "var(--status-rejected)" },
-  NO_SHOW: { bg: "var(--status-noshow-bg)", fg: "var(--status-noshow)" },
+/** Vivid gradient chip per status (see .cal-ev-* in globals.css). */
+const CAL_CLASS: Record<string, string> = {
+  PENDING: "cal-ev-pending",
+  CONFIRMED: "cal-ev-confirmed",
+  COMPLETED: "cal-ev-completed",
+  CANCELLED: "cal-ev-cancelled",
+  REJECTED: "cal-ev-rejected",
+  NO_SHOW: "cal-ev-noshow",
 };
+
+const STATUS_I18N: Record<string, string> = {
+  PENDING: "pending",
+  CONFIRMED: "confirmed",
+  COMPLETED: "completed",
+  CANCELLED: "cancelled",
+  REJECTED: "rejected",
+  NO_SHOW: "noShow",
+};
+
+/** Doctor accent dots — stable per position in the doctors list. */
+const DOC_HUES = [
+  "#6d5ff0",
+  "#0891b2",
+  "#c084fc",
+  "#f472b6",
+  "#34d399",
+  "#0ea5e9",
+  "#f59e0b",
+  "#e11d48",
+];
+
+function calClass(status: string): string {
+  return `cal-ev ${CAL_CLASS[status] ?? CAL_CLASS.PENDING}`;
+}
 
 function patientLabel(a: ApiAppointment): string {
   return a.patient
@@ -76,6 +103,7 @@ export function StaffCalendar({
 }) {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
+  const tStatus = useTranslations("status");
   const locale = useLocale();
   const [doctorFilter, setDoctorFilter] = useState("");
   const [reloadN, setReloadN] = useState(0);
@@ -83,6 +111,35 @@ export function StaffCalendar({
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const bump = useCallback(() => setReloadN((n) => n + 1), []);
+
+  const docColor = useCallback(
+    (id: string) => {
+      const i = doctors.findIndex((d) => d.id === id);
+      return DOC_HUES[(i < 0 ? 0 : i) % DOC_HUES.length];
+    },
+    [doctors],
+  );
+
+  /** Rich chip: time, patient, and a doctor-accented meta line. */
+  const renderEvent = useCallback(
+    (arg: EventDisplayInfo) => {
+      const p = arg.event.extendedProps as Record<string, string | null>;
+      const dot = p.doctorId ? docColor(p.doctorId) : undefined;
+      return (
+        <div
+          className="cal-chip"
+          title={`${p.doctorName ?? ""} · ${p.serviceName ?? ""}`}
+        >
+          {dot && (
+            <span className="cal-dot h-1.5 w-1.5" style={{ background: dot }} />
+          )}
+          <span className="cal-chip-time">{arg.timeText}</span>
+          <span className="cal-chip-name">{p.patientName}</span>
+        </div>
+      );
+    },
+    [docColor],
+  );
 
   const fetchEvents = useCallback(
     async (info: EventSourceFuncInfo): Promise<EventInput[]> => {
@@ -103,16 +160,14 @@ export function StaffCalendar({
         { headers: authHeaders() },
       );
       return res.items.map((a) => {
-        const style = STATUS_STYLE[a.status] ?? STATUS_STYLE.PENDING;
         return {
           id: a.id,
           title: patientLabel(a),
           start: a.startsAt,
           end: a.endsAt,
-          backgroundColor: style.bg,
-          borderColor: style.fg,
-          textColor: style.fg,
+          className: calClass(a.status),
           extendedProps: {
+            doctorId: a.doctor.id,
             status: a.status,
             reference: a.reference,
             doctorName: `Dr. ${a.doctor.firstName} ${a.doctor.lastName}`,
@@ -200,12 +255,31 @@ export function StaffCalendar({
           </Select>
         </div>
         )}
-        <p className="text-xs text-[var(--muted-foreground)]">
-          {t("noAppointments")}
-        </p>
       </div>
 
-      <div className="glass-panel rounded-2xl p-3 sm:p-4">
+      <div className="carevia-calendar glass-panel rounded-2xl p-3 sm:p-4">
+        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
+          {Object.keys(CAL_CLASS).map((s) => (
+            <span key={s} className="inline-flex items-center gap-1.5">
+              <span className={`cal-dot h-2.5 w-2.5 ${calClass(s)}`} />
+              {tStatus(STATUS_I18N[s])}
+            </span>
+          ))}
+          {!lockedDoctorId && doctors.length > 0 && (
+            <>
+              <span className="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block" />
+              {doctors.map((d, i) => (
+                <span key={d.id} className="inline-flex items-center gap-1.5">
+                  <span
+                    className="cal-dot h-2.5 w-2.5"
+                    style={{ background: DOC_HUES[i % DOC_HUES.length] }}
+                  />
+                  Dr. {d.firstName} {d.lastName}
+                </span>
+              ))}
+            </>
+          )}
+        </div>
         <FullCalendar
           key={`${lockedDoctorId ?? doctorFilter}|${reloadN}`}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -223,7 +297,8 @@ export function StaffCalendar({
           eventDrop={onEventDrop}
           eventClick={onEventClick}
           events={eventsSource}
-          eventClass="cursor-pointer !text-xs"
+          eventClass="cursor-pointer"
+          eventContent={renderEvent}
           slotMinTime="06:00:00"
           slotMaxTime="22:00:00"
         />
