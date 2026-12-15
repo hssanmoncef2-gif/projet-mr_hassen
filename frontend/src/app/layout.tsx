@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/lib/auth-client";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
             <AuthProvider>{children}</AuthProvider>
+            <Toaster richColors position="top-right" />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

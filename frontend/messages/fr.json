@@ -215,5 +215,26 @@
     "admin": "Administration",
     "signInRequired": "Connectez-vous à l'espace personnel.",
     "overviewText": "Choisissez un espace de travail ci-dessous selon vos permissions."
+  },
+  "calendar": {
+    "title": "Agenda",
+    "allDoctors": "Tous les médecins",
+    "perDoctor": "Vue par médecin",
+    "weekView": "Semaine",
+    "details": "Détails du rendez-vous",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "complete": "Terminer",
+    "noShow": "No-show",
+    "cancel": "Annuler le RDV",
+    "reason": "Motif (optionnel)",
+    "rescheduled": "Rendez-vous replaniéré.",
+    "rescheduleError": "Créneau non disponible — changement annulé.",
+    "loadError": "Impossible de charger les rendez-vous.",
+    "pickDate": "Date",
+    "updated": "Statut mis à jour.",
+    "actionFailed": "Action impossible.",
+    "walkIn": "Nouveau rendez-vous",
+    "noAppointments": "Aucun rendez-vous sur cette période."
   }
 }

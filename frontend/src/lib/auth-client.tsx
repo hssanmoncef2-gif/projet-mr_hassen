@@ -117,6 +117,15 @@ export function useAuth(): AuthState {
   return ctx;
 }
 
+/** Authorization header for staff/patient API calls (access token in storage). */
+export function authHeaders(): Record<string, string> {
+  const token =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem(ACCESS_TOKEN_KEY)
+      : null;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 /** POST helper that stores a session from { user, accessToken } responses. */
 export async function postAndStoreSession(
   path: string,
