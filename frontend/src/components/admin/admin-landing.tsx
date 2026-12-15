@@ -237,7 +237,7 @@ export function AdminLanding() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={saveContent} className="glass-panel space-y-4 rounded-3xl p-6">
+      <form onSubmit={saveContent} className="surface-card space-y-4 rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{t("content")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -263,7 +263,7 @@ export function AdminLanding() {
       </form>
 
       {/* --------------------------------------------------- testimonials */}
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{t("testimonials")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setTForm({ ...emptyTestimonial }); setTEditId(null); }}>
@@ -329,7 +329,7 @@ export function AdminLanding() {
       </section>
 
       {/* ------------------------------------------------------------- FAQ */}
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{t("faqs")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setFForm({ ...emptyFaq }); setFEditId(null); }}>

@@ -167,7 +167,7 @@ export function AnalyticsPanel() {
             [t("noShows"), stats.byStatus.NO_SHOW, "var(--status-noshow)"],
           ] as const
         ).map(([label, value, color]) => (
-          <div key={label} className="glass-panel rounded-2xl p-4">
+          <div key={label} className="surface-card rounded-2xl p-4">
             <p className="text-2xl font-semibold" style={{ color }}>
               {value}
             </p>
@@ -178,7 +178,7 @@ export function AnalyticsPanel() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* daily bars */}
-        <section className="glass-panel rounded-3xl p-6">
+        <section className="surface-card rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{t("byDay")}</h2>
           <ul className="mt-4 space-y-1.5">
             {stats.days.map(([day, count]) => (
@@ -192,7 +192,7 @@ export function AnalyticsPanel() {
         </section>
 
         {/* week + month */}
-        <section className="glass-panel rounded-3xl p-6">
+        <section className="surface-card rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{t("byWeek")} · {t("byMonth")}</h2>
           <div className="mt-4 grid grid-cols-2 gap-6 text-sm">
             <ul className="space-y-1">
@@ -215,7 +215,7 @@ export function AnalyticsPanel() {
         </section>
 
         {/* doctor workload */}
-        <section className="glass-panel rounded-3xl p-6">
+        <section className="surface-card rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{t("byDoctor")}</h2>
           <ul className="mt-4 space-y-1.5 text-sm">
             {stats.doctors.map(([name, count]) => (
@@ -228,7 +228,7 @@ export function AnalyticsPanel() {
         </section>
 
         {/* popular services + patient growth */}
-        <section className="glass-panel rounded-3xl p-6">
+        <section className="surface-card rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{t("byService")}</h2>
           <ul className="mt-4 space-y-1.5 text-sm">
             {stats.services.slice(0, 6).map(([name, count]) => (

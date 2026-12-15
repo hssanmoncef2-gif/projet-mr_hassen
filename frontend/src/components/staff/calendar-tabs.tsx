@@ -15,7 +15,7 @@ export function CalendarTabs({ doctors }: { doctors: Doctor[] }) {
     <div className="space-y-4">
       <div
         role="tablist"
-        className="glass-panel inline-flex items-center gap-0.5 rounded-full p-0.5 text-sm font-medium"
+        className="surface-card inline-flex items-center gap-0.5 rounded-full p-0.5 text-sm font-medium"
       >
         {(
           [

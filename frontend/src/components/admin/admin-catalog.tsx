@@ -209,7 +209,7 @@ export function AdminCatalog({ specialties }: { specialties: Specialty[] }) {
   return (
     <div className="space-y-6">
       {/* ------------------------------------------------------- services */}
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{tCommon("services")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setSForm({ ...emptyService, specialtyId: specialties[0]?.id ?? "" }); setSEditId(null); }}>
@@ -301,7 +301,7 @@ export function AdminCatalog({ specialties }: { specialties: Specialty[] }) {
       </section>
 
       {/* ---------------------------------------------------- specialties */}
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{t("specialties")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setPForm({ ...emptySpecialty }); setPEditId(null); }}>

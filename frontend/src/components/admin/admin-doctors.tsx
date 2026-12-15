@@ -265,7 +265,7 @@ export function AdminDoctors({ specialties }: { specialties: Specialty[] }) {
       </div>
 
       {form && (
-        <form onSubmit={save} className="glass-panel space-y-3 rounded-3xl p-6">
+        <form onSubmit={save} className="surface-card space-y-3 rounded-3xl p-6">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="dr-first">{tCommon("firstName")}</Label>

@@ -1,21 +1,36 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Baby, HeartPulse, Stethoscope } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { HeroIllustration } from "@/components/hero-illustration";
 import { Reveal } from "@/components/reveal";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import {
   apiGetSafe,
-  doctorImage,
   formatMinutes,
   pick,
-  specialtyImage,
   type ClinicPublic,
   type Doctor,
   type Faq,
   type Service,
   type Testimonial,
 } from "@/lib/content";
+
+const SPECIALTY_ICONS: Record<string, typeof Stethoscope> = {
+  cardiology: HeartPulse,
+  pediatrics: Baby,
+};
+
+/** Warm icon panel shown when a service has no uploaded image. */
+function SpecialtyIcon({ slug }: { slug: string }) {
+  const Icon = SPECIALTY_ICONS[slug] ?? Stethoscope;
+  return (
+    <div className="flex h-full items-center justify-center bg-[var(--primary-soft)] text-[var(--primary)]">
+      <Icon className="size-10" aria-hidden />
+    </div>
+  );
+}
 
 /**
  * Clinic landing page (spec §7): introduction, services, doctors, opening
@@ -53,7 +68,7 @@ export default async function LandingPage() {
         <section className="relative overflow-hidden">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
             <Reveal>
-              <p className="glass-panel inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)]">
+              <p className="surface-card inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)]">
                 <span
                   aria-hidden
                   className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"
@@ -61,7 +76,7 @@ export default async function LandingPage() {
                 {clinic?.clinicName ?? t("common.appName")}
               </p>
               <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-                <span className="text-liquid-gradient">
+                <span className="text-brand">
                   {t("landing.heroTitle")}
                 </span>
               </h1>
@@ -75,33 +90,21 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/book"
-                  className="btn-liquid rounded-full px-6 py-3 text-sm font-semibold"
+                  className="btn-primary rounded-lg px-6 py-3 text-sm font-semibold"
                 >
                   {t("landing.bookCta")}
                 </Link>
                 <Link
                   href="/lookup"
-                  className="glass-panel rounded-full px-6 py-3 text-sm font-semibold transition-colors hover:text-[var(--primary)]"
+                  className="surface-card rounded-lg px-6 py-3 text-sm font-semibold transition-colors hover:text-[var(--primary)]"
                 >
                   {t("auth.checkStatus")}
                 </Link>
               </div>
             </Reveal>
-            <Reveal delay={0.15} className="relative">
-              <div
-                aria-hidden
-                className="absolute -inset-8 -z-10 rounded-[3rem] opacity-80 blur-2xl"
-                style={{ background: "var(--grad-soft)" }}
-              />
-              <div className="glass-panel overflow-hidden rounded-3xl p-2">
-                <Image
-                  src="/images/hero/clinic-hero.jpg"
-                  alt={clinic?.clinicName ?? t("common.appName")}
-                  width={1600}
-                  height={900}
-                  className="rounded-2xl object-cover"
-                  priority
-                />
+            <Reveal delay={0.15}>
+              <div className="surface-card overflow-hidden rounded-2xl">
+                <HeroIllustration className="h-72 w-full sm:h-80 lg:h-96" />
               </div>
             </Reveal>
           </div>
@@ -122,15 +125,19 @@ export default async function LandingPage() {
               <Reveal key={service.id} delay={i * 0.05}>
                 <Link
                   href={`/book?service=${service.id}`}
-                  className="glass-panel group block overflow-hidden rounded-2xl transition-transform hover:-translate-y-1"
+                  className="surface-card group block overflow-hidden rounded-2xl transition-transform hover:-translate-y-1"
                 >
                   <div className="relative h-36 overflow-hidden">
-                    <Image
-                      src={service.imageUrl || specialtyImage(service.specialty.slug)}
-                      alt=""
-                      fill
-                      className="object-cover transition-transform group-hover:scale-105"
-                    />
+                    {service.imageUrl ? (
+                      <Image
+                        src={service.imageUrl}
+                        alt=""
+                        fill
+                        className="object-cover transition-transform group-hover:scale-105"
+                      />
+                    ) : (
+                      <SpecialtyIcon slug={service.specialty.slug} />
+                    )}
                   </div>
                   <div className="p-5">
                     <p className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
@@ -183,14 +190,25 @@ export default async function LandingPage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {(doctors ?? []).map((doctor, i) => (
               <Reveal key={doctor.id} delay={i * 0.05}>
-                <div className="glass-panel overflow-hidden rounded-2xl">
+                <div className="surface-card overflow-hidden rounded-2xl">
                   <div className="relative h-52 overflow-hidden">
-                    <Image
-                      src={doctorImage(doctor.photoUrl, i)}
-                      alt={`Dr ${doctor.firstName} ${doctor.lastName}`}
-                      fill
-                      className="object-cover"
-                    />
+                    {doctor.photoUrl &&
+                    !doctor.photoUrl.startsWith("/images/doctors/") ? (
+                      <Image
+                        src={doctor.photoUrl}
+                        alt={`Dr ${doctor.firstName} ${doctor.lastName}`}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden
+                        className="flex h-full items-center justify-center bg-[var(--primary-soft)] text-3xl font-semibold text-[var(--primary)]"
+                      >
+                        {doctor.firstName[0]}
+                        {doctor.lastName[0]}
+                      </div>
+                    )}
                   </div>
                   <div className="p-5">
                     <h3 className="font-semibold">
@@ -222,7 +240,7 @@ export default async function LandingPage() {
         <section id="hours" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2">
             <Reveal>
-              <div className="glass-panel h-full rounded-2xl p-7">
+              <div className="surface-card h-full rounded-2xl p-7">
                 <h2 className="text-2xl font-semibold tracking-tight">
                   {t("common.openingHours")}
                 </h2>
@@ -252,7 +270,7 @@ export default async function LandingPage() {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="glass-panel flex h-full flex-col rounded-2xl p-7">
+              <div className="surface-card flex h-full flex-col rounded-2xl p-7">
                 <h2 className="text-2xl font-semibold tracking-tight">
                   {t("landing.infoTitle")}
                 </h2>
@@ -282,7 +300,7 @@ export default async function LandingPage() {
                 <div className="mt-auto pt-6">
                   <Link
                     href="/book"
-                    className="inline-block w-full rounded-full bg-[var(--primary)] px-6 py-3 text-center text-sm font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+                    className="btn-primary inline-block w-full rounded-lg px-6 py-3 text-center text-sm font-semibold"
                   >
                     {t("landing.bookCta")}
                   </Link>
@@ -303,8 +321,8 @@ export default async function LandingPage() {
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {testimonials.map((tm, i) => (
                 <Reveal key={tm.id} delay={i * 0.05}>
-                  <figure className="glass-panel h-full rounded-2xl p-6">
-                    <div className="text-sm text-amber-500" aria-label={`${tm.rating}/5`}>
+                  <figure className="surface-card h-full rounded-2xl p-6">
+                    <div className="text-sm text-[var(--warning)]" aria-label={`${tm.rating}/5`}>
                       {"★".repeat(tm.rating)}
                       <span className="text-[var(--border)]">{"★".repeat(5 - tm.rating)}</span>
                     </div>
@@ -338,7 +356,7 @@ export default async function LandingPage() {
             <div className="mt-8 space-y-3">
               {faqs.map((faq, i) => (
                 <Reveal key={faq.id} delay={i * 0.04}>
-                  <details className="glass-panel group rounded-2xl px-6 py-4">
+                  <details className="surface-card group rounded-2xl px-6 py-4">
                     <summary className="cursor-pointer list-none font-medium marker:content-none [&::-webkit-details-marker]:hidden">
                       <span className="flex items-center justify-between gap-4">
                         {locale === "fr" ? faq.questionFr : faq.questionEn}

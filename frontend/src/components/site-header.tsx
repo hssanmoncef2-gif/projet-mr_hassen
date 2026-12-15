@@ -12,7 +12,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export async function SiteHeader({ clinicName }: { clinicName?: string | null }) {
   const t = await getTranslations();
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--glass-border)] bg-[var(--glass)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--card)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image src="/logos/logo.svg" alt="" width={34} height={34} priority />
@@ -48,7 +48,7 @@ export async function SiteHeader({ clinicName }: { clinicName?: string | null })
           </Link>
           <Link
             href="/book"
-            className="btn-liquid whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium"
+            className="btn-primary whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium"
           >
             {t("common.bookNow")}
           </Link>

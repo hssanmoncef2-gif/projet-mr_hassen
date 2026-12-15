@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import FullCalendar from "@fullcalendar/react";
@@ -13,6 +13,7 @@ import type {
 } from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
+import listPlugin from "@fullcalendar/react/list";
 import interactionPlugin from "@fullcalendar/react/interaction";
 import frLocale from "@fullcalendar/react/locales/fr";
 import "@fullcalendar/react/skeleton.css";
@@ -87,6 +88,28 @@ function calClass(status: string): string {
   return `cal-ev ${CAL_CLASS[status] ?? CAL_CLASS.PENDING}`;
 }
 
+/** True below md breakpoint — drives the mobile agenda view. */
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return mobile;
+}
+
+const STATUS_BAR: Record<string, string> = {
+  PENDING: "var(--status-pending-bar)",
+  CONFIRMED: "var(--status-confirmed-bar)",
+  COMPLETED: "var(--status-completed-bar)",
+  CANCELLED: "var(--status-cancelled-bar)",
+  REJECTED: "var(--status-rejected-bar)",
+  NO_SHOW: "var(--status-noshow-bar)",
+};
+
 function patientLabel(a: ApiAppointment): string {
   return a.patient
     ? `${a.patient.firstName} ${a.patient.lastName}`
@@ -105,6 +128,7 @@ export function StaffCalendar({
   const tCommon = useTranslations("common");
   const tStatus = useTranslations("status");
   const locale = useLocale();
+  const isMobile = useIsMobile();
   const [doctorFilter, setDoctorFilter] = useState("");
   const [reloadN, setReloadN] = useState(0);
   const [selected, setSelected] = useState<DetailAppointment | null>(null);
@@ -125,20 +149,34 @@ export function StaffCalendar({
     (arg: EventDisplayInfo) => {
       const p = arg.event.extendedProps as Record<string, string | null>;
       const dot = p.doctorId ? docColor(p.doctorId) : undefined;
+      const isList = arg.view.type.startsWith("list");
+      const status = String(p.status ?? "");
+      // Show the status word when the block is tall enough to stay readable;
+      // it is always exposed via title for assistive tech / hover.
+      const startMs = arg.event.start?.getTime();
+      const endMs = arg.event.end?.getTime();
+      const minutes =
+        startMs !== undefined && endMs !== undefined
+          ? Math.round((endMs - startMs) / 60_000)
+          : 0;
+      const showStatus = minutes >= 60;
       return (
         <div
           className="cal-chip"
-          title={`${p.doctorName ?? ""} · ${p.serviceName ?? ""}`}
+          title={`${tStatus(STATUS_I18N[status] ?? "pending")} · ${p.doctorName ?? ""} · ${p.serviceName ?? ""}`}
         >
           {dot && (
             <span className="cal-dot h-1.5 w-1.5" style={{ background: dot }} />
           )}
-          <span className="cal-chip-time">{arg.timeText}</span>
+          {!isList && <span className="cal-chip-time">{arg.timeText}</span>}
           <span className="cal-chip-name">{p.patientName}</span>
+          {showStatus && (
+            <span className="cal-chip-status">{tStatus(STATUS_I18N[status] ?? "pending")}</span>
+          )}
         </div>
       );
     },
-    [docColor],
+    [docColor, tStatus],
   );
 
   const fetchEvents = useCallback(
@@ -257,11 +295,14 @@ export function StaffCalendar({
         )}
       </div>
 
-      <div className="carevia-calendar glass-panel rounded-2xl p-3 sm:p-4">
+      <div className="carevia-calendar surface-card rounded-2xl p-3 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
           {Object.keys(CAL_CLASS).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
-              <span className={`cal-dot h-2.5 w-2.5 ${calClass(s)}`} />
+              <span
+                className="cal-dot h-2.5 w-2.5"
+                style={{ background: STATUS_BAR[s] }}
+              />
               {tStatus(STATUS_I18N[s])}
             </span>
           ))}
@@ -281,15 +322,15 @@ export function StaffCalendar({
           )}
         </div>
         <FullCalendar
-          key={`${lockedDoctorId ?? doctorFilter}|${reloadN}`}
-          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-          initialView="timeGridWeek"
+          key={`${lockedDoctorId ?? doctorFilter}|${reloadN}|${isMobile ? "m" : "d"}`}
+          plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
+          initialView={isMobile ? "listWeek" : "timeGridWeek"}
           locale={locale === "en" ? undefined : frLocale}
           timeZone="UTC"
           headerToolbar={{
             left: "prev,next,today",
             center: "title",
-            right: "dayGridMonth,timeGridWeek,timeGridDay",
+            right: isMobile ? "" : "dayGridMonth,timeGridWeek,timeGridDay",
           }}
           height="auto"
           nowIndicator

@@ -152,7 +152,7 @@ export function AdminClinic() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={saveSettings} className="glass-panel space-y-5 rounded-3xl p-6">
+      <form onSubmit={saveSettings} className="surface-card space-y-5 rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{t("settings")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -255,7 +255,7 @@ export function AdminClinic() {
         <Button type="submit" disabled={busy}>{tCommon("save")}</Button>
       </form>
 
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{t("openingHours")}</h2>
         <ul className="space-y-2">
           {hours.map((h, i) => (

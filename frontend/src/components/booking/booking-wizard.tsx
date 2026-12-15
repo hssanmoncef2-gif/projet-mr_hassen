@@ -230,7 +230,7 @@ export function BookingWizard({
   // ------------------------------------------------------------------ done
   if (step === "done" && result) {
     return (
-      <div className="glass-panel rounded-3xl p-8 text-center">
+      <div className="surface-card rounded-3xl p-8 text-center">
         <p
           className={`text-2xl font-semibold ${
             result.message === "confirmed"
@@ -289,7 +289,7 @@ export function BookingWizard({
   const stepIndex = STEP_ORDER.indexOf(step);
 
   return (
-    <div className="glass-panel rise rounded-3xl p-6 sm:p-8">
+    <div className="surface-card rise rounded-3xl p-6 sm:p-8">
       {/* progress */}
       <ol className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium">
         {STEP_ORDER.map((s, i) => (

@@ -1,10 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -62,6 +70,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const { user, loading, logout, hasPermission } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (loading) {
     return (
@@ -76,7 +85,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   if (!user || user.type !== "STAFF" || !user.staff) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
-        <div className="glass-panel rounded-3xl p-8 text-center">
+        <div className="surface-card rounded-3xl p-8 text-center">
           <p className="text-[var(--muted-foreground)]">{t("signInRequired")}</p>
           <Link
             href="/staff/login"
@@ -93,6 +102,17 @@ export function StaffShell({ children }: { children: ReactNode }) {
     (item) => !item.perms || item.perms.some((p) => hasPermission(p)),
   );
 
+  const navLinkClass = (active: boolean) =>
+    `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+      active
+        ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+        : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+    }`;
+  const isActive = (item: NavItem) =>
+    item.href === "/staff"
+      ? pathname === "/staff"
+      : pathname.startsWith(item.href);
+
   async function onLogout() {
     await logout();
     router.push("/");
@@ -102,7 +122,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen">
       {/* sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-[var(--glass-border)] bg-[var(--glass)] p-4 backdrop-blur-xl md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--card)] p-4 md:flex">
         <Link href="/staff" className="mb-6 flex items-center gap-2 px-2">
           <span className="text-lg font-semibold tracking-tight text-[var(--foreground)]">
             Carevia
@@ -132,7 +152,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-4 space-y-1 border-t border-[var(--glass-border)] px-2 pt-3 text-xs text-[var(--muted-foreground)]">
+        <div className="mt-4 space-y-1 border-t border-[var(--border)] px-2 pt-3 text-xs text-[var(--muted-foreground)]">
           <p className="font-medium text-[var(--foreground)]">
             {user.firstName} {user.lastName}
           </p>
@@ -142,24 +162,47 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
       {/* main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--glass-border)] bg-[var(--glass)] px-4 py-3 backdrop-blur-xl sm:px-6">
-          {/* mobile nav */}
-          <nav className="flex gap-1 overflow-x-auto md:hidden">
-            {visible.slice(0, 6).map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
-                  pathname.startsWith(item.href) &&
-                  (item.href === "/staff" ? pathname === "/staff" : true)
-                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "text-[var(--muted-foreground)]"
-                }`}
-              >
-                {t(item.labelKey)}
-              </Link>
-            ))}
-          </nav>
+        <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3 sm:px-6">
+          {/* mobile nav — sheet menu */}
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              aria-label={tCommon("menu")}
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu aria-hidden />
+            </Button>
+            <SheetContent side="left" className="w-72 p-4">
+              <SheetHeader>
+                <SheetTitle className="text-left text-base font-semibold">
+                  Carevia
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="mt-4 space-y-1" aria-label={tCommon("menu")}>
+                {visible.map((item) => (
+                  <SheetClose
+                    key={item.href}
+                    render={
+                      <Link
+                        href={item.href}
+                        className={navLinkClass(isActive(item))}
+                      />
+                    }
+                  >
+                    {t(item.labelKey)}
+                  </SheetClose>
+                ))}
+              </nav>
+              <div className="mt-4 space-y-0.5 border-t border-[var(--border)] px-3 pt-3 text-xs text-[var(--muted-foreground)]">
+                <p className="font-medium text-[var(--foreground)]">
+                  {user.firstName} {user.lastName}
+                </p>
+                <p>{user.staff.roleName}</p>
+              </div>
+            </SheetContent>
+          </Sheet>
           <div className="hidden text-sm font-medium text-[var(--muted-foreground)] md:block">
             {user.staff.roleName}
           </div>

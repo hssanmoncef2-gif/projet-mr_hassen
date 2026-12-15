@@ -183,7 +183,7 @@ export function PatientsPanel() {
         </Button>
       </div>
 
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="surface-card rounded-3xl p-6">
         {rows === null ? (
           <p className="text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
         ) : rows.length === 0 ? (

@@ -5,164 +5,173 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Carevia design system v2 — "Liquid Glass".
- * Apple-inspired frosted glass: layered translucent surfaces, ambient
- * lighting, violet/blue/cyan pastel accents, elegant lightweight motion.
- * shadcn/ui variable structure preserved; surfaces map on top.
+ * Carevia design system v3 — "Warm Editorial Healthcare".
+ * Calm, warm, trustworthy: ivory surfaces, forest green primary, sage and
+ * terracotta accents, warm charcoal type. Restrained shadows and borders,
+ * moderate radii, no glassmorphism, no gradients-as-decoration.
+ * Semantic tokens drive light AND dark themes; status is never color-only.
  */
 
 :root {
-  /* Brand — indigo-violet with cyan accent */
-  --primary: #6d5ff0;
-  --primary-foreground: #ffffff;
-  --primary-strong: #5847e0;
-  --primary-soft: #e6e2fc;
-
-  /* Gradients */
-  --grad-primary: linear-gradient(135deg, #22d3ee 0%, #6d5ff0 55%, #a855f7 100%);
-  --grad-accent: linear-gradient(120deg, #0891b2 0%, #6d5ff0 50%, #a855f7 100%);
-  --grad-soft: linear-gradient(
-    135deg,
-    rgba(34, 211, 238, 0.16) 0%,
-    rgba(129, 140, 248, 0.16) 50%,
-    rgba(192, 132, 252, 0.16) 100%
-  );
+  /* Brand */
+  --primary: #234c3d;
+  --primary-foreground: #fbfaf6;
+  --primary-strong: #1b3b2f;
+  --primary-soft: #e7ede5;
 
   /* Surfaces */
-  --background: #f4f3fa;
-  --foreground: #211d42;
-  --card: rgba(255, 255, 255, 0.72);
-  --card-foreground: #211d42;
-  --popover: rgba(255, 255, 255, 0.92);
-  --popover-foreground: #211d42;
+  --background: #f7f5ef;
+  --foreground: #292e2a;
+  --card: #ffffff;
+  --card-foreground: #292e2a;
+  --popover: #ffffff;
+  --popover-foreground: #292e2a;
+  --surface-2: #fbfaf5;
 
-  /* Neutral + accent */
-  --secondary: #eceafb;
-  --secondary-foreground: #2a2650;
-  --muted: #efedfa;
-  --muted-foreground: #6b6890;
-  --accent: #e8e5fc;
-  --accent-foreground: #211d42;
+  /* Neutrals */
+  --secondary: #efebe0;
+  --secondary-foreground: #292e2a;
+  --muted: #f1eee6;
+  --muted-foreground: #687066;
+  --accent: #e7ede5;
+  --accent-foreground: #234c3d;
+  --border: #e5e1d6;
+  --input: #d9d4c6;
+  --ring: #234c3d;
+
+  /* Accents */
+  --terracotta: #c47c61;
+  --sage: #a8b9a2;
 
   /* Feedback */
-  --destructive: #e11d48;
-  --border: #e3e0f2;
-  --input: #ddd9f0;
-  --ring: #8b7cf8;
-  --overlay: rgba(33, 29, 66, 0.38);
+  --destructive: #a93b2a;
+  --destructive-foreground: #fbfaf6;
+  --success: #2f6b4e;
+  --warning: #b07d2a;
+  --info: #3e6c8e;
+  --overlay: rgba(41, 46, 42, 0.42);
 
-  /* Charts (violet/cyan family) */
-  --chart-1: #6d5ff0;
-  --chart-2: #22d3ee;
-  --chart-3: #c084fc;
-  --chart-4: #818cf8;
-  --chart-5: #67e8f9;
+  /* Charts (earthy, from tokens) */
+  --chart-1: #234c3d;
+  --chart-2: #c47c61;
+  --chart-3: #a8b9a2;
+  --chart-4: #3e6c8e;
+  --chart-5: #b07d2a;
 
-  /* Liquid glass surfaces */
-  --glass: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-shadow:
-    0 24px 70px -28px rgba(76, 63, 181, 0.35),
-    0 2px 8px rgba(76, 63, 181, 0.06);
-  --glass-blur: 22px;
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(41, 46, 42, 0.05), 0 1px 3px rgba(41, 46, 42, 0.07);
+  --shadow-raised: 0 2px 4px rgba(41, 46, 42, 0.06), 0 8px 24px -12px rgba(41, 46, 42, 0.18);
 
-  /* Appointment status colors (spec §11 — semantic, kept readable) */
-  --status-pending: #b45309;
-  --status-pending-bg: #fef3c7;
-  --status-confirmed: #0f766e;
-  --status-confirmed-bg: #ccfbf1;
-  --status-completed: #475569;
-  --status-completed-bg: #e2e8f0;
-  --status-cancelled: #64748b;
-  --status-cancelled-bg: #f1f5f9;
-  --status-rejected: #be123c;
-  --status-rejected-bg: #ffe4e6;
-  --status-noshow: #c2410c;
-  --status-noshow-bg: #ffedd5;
+  /* Appointment status (tint / text / bar) — spec §11 */
+  --status-pending: #7a5312;
+  --status-pending-bg: #fbf3e1;
+  --status-pending-bar: #b07d2a;
+  --status-confirmed: #234c3d;
+  --status-confirmed-bg: #e4efe7;
+  --status-confirmed-bar: #2f6b4e;
+  --status-completed: #565d54;
+  --status-completed-bg: #eceae3;
+  --status-completed-bar: #6b7269;
+  --status-cancelled: #6e736b;
+  --status-cancelled-bg: #f0efea;
+  --status-cancelled-bar: #9aa096;
+  --status-rejected: #8c2f1f;
+  --status-rejected-bg: #f7e7e2;
+  --status-rejected-bar: #a93b2a;
+  --status-noshow: #7c4a16;
+  --status-noshow-bg: #f7ebdd;
+  --status-noshow-bar: #9a5b22;
 
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #211d42;
-  --sidebar-primary: #6d5ff0;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eceafb;
-  --sidebar-accent-foreground: #211d42;
-  --sidebar-border: rgba(255, 255, 255, 0.72);
-  --sidebar-ring: #8b7cf8;
+  --sidebar: #fbfaf5;
+  --sidebar-foreground: #292e2a;
+  --sidebar-primary: #234c3d;
+  --sidebar-primary-foreground: #fbfaf6;
+  --sidebar-accent: #e7ede5;
+  --sidebar-accent-foreground: #234c3d;
+  --sidebar-border: #e5e1d6;
+  --sidebar-ring: #234c3d;
 }
 
 .dark {
-  --primary: #a5b4fc;
-  --primary-foreground: #17133a;
-  --primary-strong: #c7d2fe;
-  --primary-soft: #312e81;
+  /* Brand — soft sage-green on deep warm charcoal */
+  --primary: #8fbfa3;
+  --primary-foreground: #14231b;
+  --primary-strong: #a5cfb6;
+  --primary-soft: #25392e;
 
-  --grad-primary: linear-gradient(135deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%);
-  --grad-accent: linear-gradient(120deg, #67e8f9 0%, #a5b4fc 50%, #e879f9 100%);
-  --grad-soft: linear-gradient(
-    135deg,
-    rgba(34, 211, 238, 0.1) 0%,
-    rgba(129, 140, 248, 0.12) 50%,
-    rgba(192, 132, 252, 0.1) 100%
-  );
+  /* Surfaces */
+  --background: #161a16;
+  --foreground: #eceae1;
+  --card: #20261f;
+  --card-foreground: #eceae1;
+  --popover: #262d25;
+  --popover-foreground: #eceae1;
+  --surface-2: #242a23;
 
-  --background: #0d0b22;
-  --foreground: #eceafb;
-  --card: rgba(26, 22, 56, 0.72);
-  --card-foreground: #eceafb;
-  --popover: rgba(24, 20, 52, 0.92);
-  --popover-foreground: #eceafb;
+  /* Neutrals */
+  --secondary: #2a312a;
+  --secondary-foreground: #eceae1;
+  --muted: #262c25;
+  --muted-foreground: #a6aea1;
+  --accent: #2a3a2e;
+  --accent-foreground: #cfe3d6;
+  --border: #343a32;
+  --input: #414840;
+  --ring: #8fbfa3;
 
-  --secondary: #1d1a3e;
-  --secondary-foreground: #eceafb;
-  --muted: #1d1a3e;
-  --muted-foreground: #a5a1c8;
-  --accent: #262254;
-  --accent-foreground: #eceafb;
+  /* Accents */
+  --terracotta: #d99a80;
+  --sage: #6f8570;
 
-  --destructive: #fb7185;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.14);
-  --ring: #8b7cf8;
-  --overlay: rgba(5, 4, 16, 0.62);
+  /* Feedback */
+  --destructive: #e08b79;
+  --destructive-foreground: #2a1512;
+  --success: #7fbf8e;
+  --warning: #d9a441;
+  --info: #8fb8d4;
+  --overlay: rgba(8, 10, 8, 0.62);
 
-  --chart-1: #a5b4fc;
-  --chart-2: #67e8f9;
-  --chart-3: #e879f9;
-  --chart-4: #818cf8;
-  --chart-5: #22d3ee;
+  /* Charts */
+  --chart-1: #8fbfa3;
+  --chart-2: #d99a80;
+  --chart-3: #a8b9a2;
+  --chart-4: #8fb8d4;
+  --chart-5: #d9a441;
 
-  --glass: rgba(26, 22, 56, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.13);
-  --glass-highlight: rgba(255, 255, 255, 0.16);
-  --glass-shadow:
-    0 24px 70px -28px rgba(0, 0, 0, 0.65),
-    0 2px 8px rgba(0, 0, 0, 0.3);
-  --glass-blur: 22px;
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.5);
 
-  --status-pending: #fbbf24;
-  --status-pending-bg: rgba(180, 83, 9, 0.25);
-  --status-confirmed: #2dd4bf;
-  --status-confirmed-bg: rgba(15, 118, 110, 0.3);
-  --status-completed: #94a3b8;
-  --status-completed-bg: rgba(71, 85, 105, 0.3);
-  --status-cancelled: #94a3b8;
-  --status-cancelled-bg: rgba(100, 116, 139, 0.25);
-  --status-rejected: #fb7185;
-  --status-rejected-bg: rgba(190, 18, 60, 0.25);
-  --status-noshow: #fb923c;
-  --status-noshow-bg: rgba(194, 65, 12, 0.25);
+  /* Status */
+  --status-pending: #e0b25f;
+  --status-pending-bg: rgba(176, 125, 42, 0.2);
+  --status-pending-bar: #c99a45;
+  --status-confirmed: #9ed4b4;
+  --status-confirmed-bg: rgba(127, 191, 142, 0.18);
+  --status-confirmed-bar: #7fbf8e;
+  --status-completed: #bcc4b9;
+  --status-completed-bg: rgba(150, 160, 148, 0.18);
+  --status-completed-bar: #9aa79a;
+  --status-cancelled: #aeb5aa;
+  --status-cancelled-bg: rgba(154, 160, 150, 0.15);
+  --status-cancelled-bar: #8d958b;
+  --status-rejected: #eba493;
+  --status-rejected-bg: rgba(224, 139, 121, 0.18);
+  --status-rejected-bar: #d98873;
+  --status-noshow: #e4b39a;
+  --status-noshow-bg: rgba(217, 154, 128, 0.18);
+  --status-noshow-bar: #d99a80;
 
-  --sidebar: rgba(20, 17, 46, 0.6);
-  --sidebar-foreground: #eceafb;
-  --sidebar-primary: #a5b4fc;
-  --sidebar-primary-foreground: #17133a;
-  --sidebar-accent: #1d1a3e;
-  --sidebar-accent-foreground: #eceafb;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #8b7cf8;
+  --sidebar: #1b201a;
+  --sidebar-foreground: #eceae1;
+  --sidebar-primary: #8fbfa3;
+  --sidebar-primary-foreground: #14231b;
+  --sidebar-accent: #25392e;
+  --sidebar-accent-foreground: #cfe3d6;
+  --sidebar-border: #343a32;
+  --sidebar-ring: #8fbfa3;
 }
 
 @theme inline {
@@ -174,7 +183,7 @@
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -213,283 +222,103 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
   }
   body {
     @apply bg-background text-foreground;
-    /* Static fallback mesh under the animated aurora layer */
-    background:
-      radial-gradient(1100px 600px at 85% -10%, rgba(196, 181, 253, 0.35) 0%, transparent 60%),
-      radial-gradient(900px 550px at -10% 110%, rgba(165, 243, 252, 0.3) 0%, transparent 55%),
-      var(--background);
-    background-attachment: fixed;
-  }
-  .dark body {
-    background:
-      radial-gradient(1100px 600px at 85% -10%, rgba(109, 95, 240, 0.22) 0%, transparent 60%),
-      radial-gradient(900px 550px at -10% 110%, rgba(34, 211, 238, 0.12) 0%, transparent 55%),
-      var(--background);
-    background-attachment: fixed;
+    background: var(--background);
   }
   html {
     @apply font-sans;
-  }
-  ::selection {
-    background: color-mix(in oklab, var(--primary) 25%, transparent);
+    font-size: 16px;
   }
   h1, h2, h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Liquid glass utilities                                              */
+/* Surface + button utilities (v3 — flat, warm, restrained)            */
 /* ------------------------------------------------------------------ */
 
-/* Frosted translucent panel with specular highlight + ambient shadow */
-@utility glass-panel {
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 0 var(--glass-highlight);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+/* Default panel: white surface, hairline border, level-1 shadow */
+@utility surface-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
 }
 
-/* Stronger frost for overlays / floating layers */
-@utility glass-deep {
-  background: color-mix(in oklab, var(--glass) 80%, white 8%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    0 32px 90px -30px rgba(40, 30, 120, 0.45),
-    inset 0 1px 0 0 var(--glass-highlight);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+/* Elevated surface: dialogs, popovers, floating panels */
+@utility surface-raised {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-raised);
 }
 
-/* Gradient CTA button surface */
-@utility btn-liquid {
-  background-image: var(--grad-primary);
-  color: #ffffff;
-  box-shadow:
-    0 10px 30px -10px rgba(109, 95, 240, 0.55),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
-  transition:
-    transform 0.2s cubic-bezier(0.22, 0.61, 0.36, 1),
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
-  &:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
-    box-shadow:
-      0 16px 40px -12px rgba(109, 95, 240, 0.65),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
-  }
-  &:active {
-    transform: translateY(0) scale(0.98);
-  }
-  &:disabled {
-    filter: grayscale(0.3);
-    opacity: 0.6;
-    transform: none;
-  }
+/* Sunken / nested surface: table headers, wells, subtle sections */
+@utility surface-sunken {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
 
-/* Gradient display text (hero signature) */
-@utility text-liquid-gradient {
-  background-image: var(--grad-accent);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Soft gradient wash surface */
-@utility glass-soft {
-  background: var(--grad-soft);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-}
-
-/* ------------------------------------------------------------------ */
-/* Calendar — Liquid Glass skin over FullCalendar's classic theme       */
-/* ------------------------------------------------------------------ */
-
-.carevia-calendar {
-  /* FullCalendar 7 themes through these CSS variables (class names are
-     build-hashed, so selectors on .fc-* are unreliable). */
-  --fc-classic-background: transparent;
-  --fc-classic-foreground: var(--foreground);
-  --fc-classic-muted: color-mix(in oklab, var(--primary) 5%, transparent);
-  --fc-classic-faint: color-mix(in oklab, var(--muted) 55%, transparent);
-  --fc-classic-strong: color-mix(in oklab, var(--primary) 10%, var(--glass));
-  --fc-classic-today: color-mix(in oklab, var(--primary) 7%, transparent);
-  --fc-classic-highlight: color-mix(in oklab, var(--primary) 16%, transparent);
-  --fc-classic-now: #a855f7;
-  --fc-classic-primary: var(--primary);
-  --fc-classic-button: var(--glass);
-  --fc-classic-button-border: var(--glass-border);
-  --fc-classic-button-foreground: var(--foreground);
-  --fc-classic-button-strong: color-mix(in oklab, var(--primary) 10%, var(--glass));
-  --fc-classic-button-strong-border: var(--glass-border);
-  --fc-classic-button-outline: var(--ring);
-}
-
-/* Toolbar — glass pills; the active view gets the brand gradient.
-   Stable hooks: buttons (only FC lives in this wrapper) and role=tab. */
-.carevia-calendar [role="heading"] {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.carevia-calendar button {
-  border-radius: 999px;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+/* Primary action button: solid forest, subtle lift on hover */
+@utility btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 1px 2px rgba(41, 46, 42, 0.12);
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
-}
-.carevia-calendar [role="tab"][aria-selected="true"] {
-  background-image: var(--grad-primary);
-  background-color: transparent;
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow:
-    0 8px 22px -10px rgba(109, 95, 240, 0.65),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
-}
-
-/* Toolbar layout — the bundled theme's flex rules do not survive this
-   build's hashed class names, so arrange the three sections ourselves. */
-.carevia-calendar > div > div:has([role="tablist"]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.carevia-calendar > div > div:has([role="tablist"]) > div {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+  &:hover {
+    background: var(--primary-strong);
+    box-shadow: 0 2px 6px rgba(41, 46, 42, 0.18);
+  }
+  &:active {
+    transform: translateY(0.5px);
+  }
+  &:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+  }
 }
 
-/* Event chips — saturated status gradients, vivid and readable.
-   Two-class specificity so the theme's hashed rules cannot override. */
-.carevia-calendar .cal-ev {
-  border: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  color: #ffffff;
-  box-shadow:
-    0 8px 20px -10px rgba(76, 63, 181, 0.55),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
-}
-.carevia-calendar .cal-ev-pending {
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-  color: #451a03;
-}
-.carevia-calendar .cal-ev-confirmed {
-  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
-}
-.carevia-calendar .cal-ev-completed {
-  background: linear-gradient(135deg, #475569 0%, #64748b 100%);
-}
-.carevia-calendar .cal-ev-cancelled {
-  background: linear-gradient(135deg, #94a3b8 0%, #cbd5e1 100%);
-  color: #334155;
-}
-.carevia-calendar .cal-ev-rejected {
-  background: linear-gradient(135deg, #be123c 0%, #f43f5e 100%);
-}
-.carevia-calendar .cal-ev-noshow {
-  background: linear-gradient(135deg, #c2410c 0%, #fb923c 100%);
+/* Brand text for display headings (solid, no gradient) */
+@utility text-brand {
+  color: var(--primary);
 }
 
-/* Chip content + legend dots */
-.cal-chip {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  line-height: 1.2;
-  min-width: 0;
-}
-.cal-chip-time {
-  font-size: 0.64rem;
-  font-weight: 700;
-  opacity: 0.92;
-  flex: none;
-}
-.cal-chip-name {
-  font-size: 0.72rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cal-dot {
-  display: inline-block;
-  border-radius: 9999px;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
-  flex: none;
-}
-.dark .cal-dot {
-  box-shadow: 0 0 0 2px rgba(13, 11, 34, 0.55);
+/* Warm display accent underline (hero signature, used once per page) */
+@utility accent-underline {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--terracotta) 45%, transparent) 0.35em,
+    transparent 0.35em
+  );
 }
 
 /* ------------------------------------------------------------------ */
-/* Motion — lightweight CSS, respects prefers-reduced-motion           */
+/* Motion — one subtle entrance, reduced-motion respected               */
 /* ------------------------------------------------------------------ */
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
-}
-
-@keyframes drift-a {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(70px, -50px) scale(1.08); }
-  66% { transform: translate(-50px, 40px) scale(0.94); }
-}
-
-@keyframes drift-b {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  40% { transform: translate(-80px, 30px) scale(1.1); }
-  75% { transform: translate(40px, -60px) scale(0.92); }
-}
-
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
 }
 
 /* Entrance: stagger with `style={{ "--d": "120ms" }}` */
 @utility rise {
-  animation: rise-in 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: rise-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   animation-delay: var(--d, 0ms);
-}
-
-@utility float-slow {
-  animation: floaty 9s ease-in-out infinite;
-}
-
-@utility aurora-orb-a {
-  animation: drift-a 46s ease-in-out infinite;
-}
-
-@utility aurora-orb-b {
-  animation: drift-b 58s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -504,55 +333,149 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* FullCalendar — glass restyle (free core)                            */
+/* Calendar — warm editorial skin over FullCalendar 7                   */
+/* (this build hashes class names: theme via --fc-classic-* vars,       */
+/*  per-event `className`, eventContent, and :has() structure hooks)    */
 /* ------------------------------------------------------------------ */
 
-.fc {
-  --fc-border-color: var(--border);
-  --fc-page-bg-color: transparent;
-  --fc-today-bg-color: color-mix(in oklab, var(--primary) 9%, transparent);
-  --fc-neutral-bg-color: transparent;
-  font: inherit;
-}
-.fc .fc-toolbar-title {
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.fc .fc-button {
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
-  color: var(--foreground);
-  text-transform: capitalize;
-  transition: all 0.15s ease;
-}
-.fc .fc-button:hover {
-  background: color-mix(in oklab, var(--primary) 12%, transparent);
-  color: var(--foreground);
-}
-.fc .fc-button-primary:not(:disabled).fc-button-active,
-.fc .fc-button-primary:not(:disabled):active {
-  background: var(--grad-primary);
-  border-color: transparent;
-  color: #fff;
-}
-.fc .fc-daygrid-day.fc-day-today {
-  border-radius: 0.5rem;
-}
-.fc .fc-col-header-cell-cushion,
-.fc .fc-daygrid-day-number {
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-.fc .fc-event {
-  border-radius: 0.4rem;
-  box-shadow: 0 2px 8px -2px rgba(40, 30, 120, 0.25);
+.carevia-calendar {
+  --fc-classic-background: transparent;
+  --fc-classic-foreground: var(--foreground);
+  --fc-classic-muted: var(--surface-2);
+  --fc-classic-faint: var(--muted);
+  --fc-classic-strong: var(--primary-soft);
+  --fc-classic-today: color-mix(in oklab, var(--primary) 6%, transparent);
+  --fc-classic-highlight: color-mix(in oklab, var(--primary) 14%, transparent);
+  --fc-classic-now: var(--terracotta);
+  --fc-classic-primary: var(--primary);
+  --fc-classic-button: var(--card);
+  --fc-classic-button-border: var(--border);
+  --fc-classic-button-foreground: var(--foreground);
+  --fc-classic-button-strong: var(--muted);
+  --fc-classic-button-strong-border: var(--border);
+  --fc-classic-button-outline: var(--ring);
 }
 
-/* Base UI dialog overlay — frosted backdrop */
+/* Toolbar layout — theme flex rules do not survive class hashing */
+.carevia-calendar > div > div:has([role="tablist"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+.carevia-calendar > div > div:has([role="tablist"]) > div {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+/* Button wrappers at any nesting depth lay out as flex rows */
+.carevia-calendar div:has(> button) {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+.carevia-calendar [role="heading"] {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.carevia-calendar button {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.carevia-calendar [role="tab"][aria-selected="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: transparent;
+  box-shadow: inset 0 -2px 0 0 var(--terracotta);
+}
+
+/* Event chips — tinted surface + status bar, readable at any slot size */
+.carevia-calendar .cal-ev {
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.carevia-calendar .cal-ev-pending {
+  background: var(--status-pending-bg);
+  color: var(--status-pending);
+  box-shadow: inset 3px 0 0 0 var(--status-pending-bar);
+}
+.carevia-calendar .cal-ev-confirmed {
+  background: var(--status-confirmed-bg);
+  color: var(--status-confirmed);
+  box-shadow: inset 3px 0 0 0 var(--status-confirmed-bar);
+}
+.carevia-calendar .cal-ev-completed {
+  background: var(--status-completed-bg);
+  color: var(--status-completed);
+  box-shadow: inset 3px 0 0 0 var(--status-completed-bar);
+}
+.carevia-calendar .cal-ev-cancelled {
+  background: var(--status-cancelled-bg);
+  color: var(--status-cancelled);
+  box-shadow: inset 3px 0 0 0 var(--status-cancelled-bar);
+}
+.carevia-calendar .cal-ev-rejected {
+  background: var(--status-rejected-bg);
+  color: var(--status-rejected);
+  box-shadow: inset 3px 0 0 0 var(--status-rejected-bar);
+}
+.carevia-calendar .cal-ev-noshow {
+  background: var(--status-noshow-bg);
+  color: var(--status-noshow);
+  box-shadow: inset 3px 0 0 0 var(--status-noshow-bar);
+}
+
+/* Chip content + legend dots */
+.cal-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.25;
+  min-width: 0;
+  padding: 1px 2px;
+}
+.cal-chip-time {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.cal-chip-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-chip-status {
+  font-size: 0.6875rem;
+  font-weight: 550;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.cal-dot {
+  display: inline-block;
+  border-radius: 9999px;
+  flex: none;
+}
+
+/* Modal overlay — calm dim, slight blur only behind dialogs */
 [data-slot="dialog-overlay"] {
   background: var(--overlay);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }

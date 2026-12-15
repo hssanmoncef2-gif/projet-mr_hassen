@@ -31,7 +31,7 @@ export function AuthShell({
         </div>
       </header>
       <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
-        <div className="glass-deep rise w-full max-w-md rounded-3xl p-8 sm:p-10">
+        <div className="surface-raised rise w-full max-w-md rounded-3xl p-8 sm:p-10">
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           {subtitle && (
             <p className="mt-2 text-sm text-[var(--muted-foreground)]">{subtitle}</p>

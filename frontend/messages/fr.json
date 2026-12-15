@@ -68,7 +68,8 @@
     ],
     "comingSoon": "Bientôt disponible",
     "logout": "Se déconnecter",
-    "notSignedIn": "Vous n'êtes pas connecté."
+    "notSignedIn": "Vous n'êtes pas connecté.",
+    "menu": "Menu"
   },
   "status": {
     "pending": "En attente",
@@ -214,7 +215,11 @@
     "analytics": "Statistiques",
     "admin": "Administration",
     "signInRequired": "Connectez-vous à l'espace personnel.",
-    "overviewText": "Choisissez un espace de travail ci-dessous selon vos permissions."
+    "overviewText": "Choisissez un espace de travail ci-dessous selon vos permissions.",
+    "todayTitle": "Aujourd'hui",
+    "todayEmpty": "Aucun rendez-vous aujourd'hui.",
+    "pendingTitle": "En attente d'approbation",
+    "viewAll": "Tout voir"
   },
   "calendar": {
     "title": "Agenda",

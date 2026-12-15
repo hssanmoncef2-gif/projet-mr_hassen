@@ -18,7 +18,7 @@ export function ComingSoon({ area }: { area: string }) {
 
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <div className="glass-panel w-full max-w-lg rounded-3xl p-10 text-center">
+      <div className="surface-card w-full max-w-lg rounded-3xl p-10 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">
           {tNav(area === "admin" ? "admin" : area === "doctor" ? "calendar" : "dashboard")}
         </h1>

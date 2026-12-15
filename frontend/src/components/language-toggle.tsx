@@ -55,7 +55,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t("language")}
-      className="glass-panel flex items-center gap-0.5 rounded-full p-0.5 text-xs font-semibold"
+      className="surface-card flex items-center gap-0.5 rounded-full p-0.5 text-xs font-semibold"
     >
       {(["fr", "en"] as const).map((l) => (
         <button

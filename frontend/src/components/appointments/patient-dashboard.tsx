@@ -344,14 +344,14 @@ export function PatientDashboard() {
   // ---------------------------------------------------------------- gating
   if (loading) {
     return (
-      <div className="glass-panel rounded-3xl p-8">
+      <div className="surface-card rounded-3xl p-8">
         <p className="text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
       </div>
     );
   }
   if (!user) {
     return (
-      <div className="glass-panel rounded-3xl p-8 text-center">
+      <div className="surface-card rounded-3xl p-8 text-center">
         <p className="text-[var(--muted-foreground)]">{t("signInRequired")}</p>
         <Link href="/login" className={`${buttonVariants({ size: "lg" })} mt-4`}>
           {tAuth("patientLogin")}
@@ -361,7 +361,7 @@ export function PatientDashboard() {
   }
   if (!isPatient) {
     return (
-      <div className="glass-panel rounded-3xl p-8 text-center">
+      <div className="surface-card rounded-3xl p-8 text-center">
         <p className="text-[var(--muted-foreground)]">{t("signInRequired")}</p>
         <Link href="/staff/login" className={`${buttonVariants({ variant: "outline", size: "lg" })} mt-4`}>
           {tNav("staffLogin")}
@@ -400,7 +400,7 @@ export function PatientDashboard() {
       )}
 
       {/* ------------------------------------------------------- upcoming */}
-      <section className="glass-panel rise rounded-3xl p-6">
+      <section className="surface-card rise rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{t("upcoming")}</h2>
         {upcoming.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">
@@ -545,7 +545,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ----------------------------------------------------------- past */}
-      <section className="glass-panel rise rounded-3xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
+      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("past")}</h2>
         {past.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -569,7 +569,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------------------ waitlist */}
-      <section className="glass-panel rise rounded-3xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
+      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("myWaitlist")}</h2>
         {(data?.waitlist.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -603,7 +603,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------------------- requests */}
-      <section className="glass-panel rise rounded-3xl p-6" style={{ "--d": "210ms" } as React.CSSProperties}>
+      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "210ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("myRequests")}</h2>
         {(data?.requests.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -630,7 +630,7 @@ export function PatientDashboard() {
 
       {/* ------------------------------------------- waitlist + request forms */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <form onSubmit={onWaitlist} className="glass-panel space-y-3 rounded-3xl p-6">
+        <form onSubmit={onWaitlist} className="surface-card space-y-3 rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{tB("joinWaitlist")}</h2>
           <div className="space-y-1.5">
             <Label>{tB("chooseService")}</Label>
@@ -683,7 +683,7 @@ export function PatientDashboard() {
           </Button>
         </form>
 
-        <form onSubmit={onRequest} className="glass-panel space-y-3 rounded-3xl p-6">
+        <form onSubmit={onRequest} className="surface-card space-y-3 rounded-3xl p-6">
           <h2 className="text-lg font-semibold">{tB("requestAppointment")}</h2>
           <p className="text-sm text-[var(--muted-foreground)]">{tB("noSlots")}</p>
           <div className="space-y-1.5">

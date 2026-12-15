@@ -200,7 +200,7 @@ export function ApprovalsPanel({
   return (
     <div className="space-y-6">
       {/* ------------------------------------------------- pending queue */}
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="surface-card rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{tStaff("approvals")}</h2>
         {pending === null ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
@@ -278,7 +278,7 @@ export function ApprovalsPanel({
       </section>
 
       {/* ------------------------------------------------------- walk-in */}
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="surface-card rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{tOps("walkIn")}</h2>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">{tOps("walkInHint")}</p>
         <form onSubmit={onWalkIn} className="mt-4 space-y-4">

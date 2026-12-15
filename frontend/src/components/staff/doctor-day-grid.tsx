@@ -136,7 +136,7 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
       )}
 
       {appts && (
-        <div className="glass-panel overflow-x-auto rounded-2xl p-3">
+        <div className="surface-card overflow-x-auto rounded-2xl p-3">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
               <tr>

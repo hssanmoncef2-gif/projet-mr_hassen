@@ -68,7 +68,7 @@ export function WaitlistPanel() {
   }
 
   return (
-    <section className="glass-panel rounded-3xl p-6">
+    <section className="surface-card rounded-3xl p-6">
       <h2 className="text-lg font-semibold">{tStaff("waitlist")}</h2>
       {rows === null ? (
         <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>

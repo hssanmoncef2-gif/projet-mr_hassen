@@ -202,7 +202,7 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
   return (
     <div className="space-y-6">
       {/* ---------------------------------------------------------- staff */}
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{t("staffTab")}</h2>
 
         <form onSubmit={saveStaff} className="space-y-3 rounded-2xl border border-[var(--border)] p-4">
@@ -307,7 +307,7 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
       </section>
 
       {/* ---------------------------------------------------------- roles */}
-      <section className="glass-panel space-y-3 rounded-3xl p-6">
+      <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{t("createRole")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setRForm({ name: "", description: "", permissions: [] }); setREditId(null); }}>
