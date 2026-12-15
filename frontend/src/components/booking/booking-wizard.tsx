@@ -295,7 +295,7 @@ export function BookingWizard({
         {STEP_ORDER.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full ${
+              className={`flex h-6 w-6 items-center justify-center rounded-md ${
                 i <= stepIndex
                   ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                   : "bg-[var(--muted)] text-[var(--muted-foreground)]"

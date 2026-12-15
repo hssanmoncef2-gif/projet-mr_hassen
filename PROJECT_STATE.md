@@ -12,9 +12,13 @@ Carevia — healthcare appointment platform (FR/EN). Monorepo, pnpm workspaces, 
 | `frontend/` | Next.js 16.5.1 (App Router, src/), Tailwind 4.3, next-intl 4, FullCalendar 7 (free core), shadcn/ui, Sonner | :3000, `messages/en.json` + `fr.json` |
 | DB | PG 18 user cluster 127.0.0.1:5433 (`scripts/start-db.sh`), `carevia_dev` / `carevia_test` | synthetic demo data + seed |
 
-Design system: "warm editorial healthcare" v3 (tokens in `frontend/src/app/globals.css`),
-per `docs/redesign/reference-pack/` (user re-uploaded the same pack as a zip; verified
-byte-identical to the extracted copy — no new instructions beyond what's already tracked).
+Design system: **v4 "Ink & Brass"** (tokens in `frontend/src/app/globals.css`,
+2026-12-15 late session) — porcelain canvas, petrol ink + brass, Fraunces
+display / IBM Plex Sans body, flat bordered panels, ink staff rail, split auth
+shell. Replaced v3 "warm editorial" (itself a replacement of v2 Liquid Glass);
+v3→v4 change was structural (composition, type, chrome), not just tokens.
+Original brief pack still at `docs/redesign/reference-pack/` (user re-uploaded
+as zip; verified byte-identical to the extracted copy).
 
 ## Verified done (git history + docs + code)
 - Phases 0–7 of the build complete and verified: auth (patient/staff, RBAC), booking
@@ -26,7 +30,12 @@ byte-identical to the extracted copy — no new instructions beyond what's alrea
   agenda, approvals/requests/waitlist/admin visual pass, header wrap fix.
   Phase-by-phase record: `docs/redesign/progress.md`, route status: `docs/redesign/route-checklist.md` (untracked).
 
-## Completed this session (2026-12-15 late) — redesign finish-out
+## Completed this session (2026-12-15 late) — redesign finish-out + v4 design pass
+- **v4 "Ink & Brass" redesign implemented and verified** (22 frontend files):
+  token/type/chrome overhaul per `CHANGELOG.md` entry; build + lint clean,
+  Playwright 9/9; captures in gitignored `frontend/test-results/qa-v4/`
+  (landing light/dark/mobile, split login, ink-rail staff calendar, patient,
+  admin). Backend, APIs, schema, auth, permissions untouched.
 - **Staff calendar filter region implemented** (`frontend/src/components/staff/
   staff-calendar.tsx`): labelled `role="group"` region with Doctor + Status selects
   (visible labels, `aria-labelledby`), status wired to the existing backend

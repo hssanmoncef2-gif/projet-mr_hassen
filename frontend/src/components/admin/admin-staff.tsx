@@ -366,7 +366,7 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
                 <span>
                   <span className="font-medium">{r.name}</span>
                   {r.isSystem && (
-                    <span className="ml-2 rounded-full bg-[var(--muted)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[var(--muted-foreground)]">
+                    <span className="ml-2 rounded-md bg-[var(--muted)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[var(--muted-foreground)]">
                       {t("systemRole")}
                     </span>
                   )}

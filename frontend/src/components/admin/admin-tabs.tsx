@@ -51,7 +51,7 @@ export function AdminTabs({
     <div className="space-y-5">
       <div
         role="tablist"
-        className="surface-card inline-flex flex-wrap items-center gap-0.5 rounded-full p-0.5 text-sm font-medium"
+        className="surface-card inline-flex flex-wrap items-center gap-0.5 rounded-md p-0.5 text-sm font-medium"
       >
         {available.map((k) => (
           <button
@@ -60,7 +60,7 @@ export function AdminTabs({
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`rounded-full px-4 py-1.5 transition-colors ${
+            className={`rounded-md px-4 py-1.5 transition-colors ${
               tab === k
                 ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"

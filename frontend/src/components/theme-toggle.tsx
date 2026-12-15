@@ -22,7 +22,7 @@ export function ThemeToggle() {
     return (
       <span
         aria-hidden
-        className="surface-card inline-block h-8 w-8 rounded-full"
+        className="surface-card inline-block h-8 w-8 rounded-md"
       />
     );
   }
@@ -34,7 +34,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? t("lightMode") : t("darkMode")}
       title={isDark ? t("lightMode") : t("darkMode")}
-      className="surface-card inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
+      className="surface-card inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
     >
       {isDark ? (
         <svg

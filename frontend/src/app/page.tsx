@@ -66,21 +66,16 @@ export default async function LandingPage() {
       <main className="flex-1">
         {/* ---------------------------------------------------------- hero */}
         <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
             <Reveal>
-              <p className="surface-card inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)]">
-                <span
-                  aria-hidden
-                  className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"
-                />
+              <p className="flex items-center gap-3 text-sm font-medium text-[var(--muted-foreground)]">
+                <span aria-hidden className="h-px w-10 bg-[var(--brass)]" />
                 {clinic?.clinicName ?? t("common.appName")}
               </p>
-              <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-                <span className="text-brand">
-                  {t("landing.heroTitle")}
-                </span>
+              <h1 className="mt-5 text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+                {t("landing.heroTitle")}
               </h1>
-              <p className="mt-4 max-w-xl text-lg text-[var(--muted-foreground)]">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--muted-foreground)]">
                 {pick(
                   (clinic ?? {}) as Record<string, unknown>,
                   locale,
@@ -90,20 +85,20 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/book"
-                  className="btn-primary rounded-lg px-6 py-3 text-sm font-semibold"
+                  className="btn-primary rounded-md px-6 py-3 text-sm font-semibold"
                 >
                   {t("landing.bookCta")}
                 </Link>
                 <Link
                   href="/lookup"
-                  className="surface-card rounded-lg px-6 py-3 text-sm font-semibold transition-colors hover:text-[var(--primary)]"
+                  className="btn-outline rounded-md px-6 py-3 text-sm font-semibold"
                 >
                   {t("auth.checkStatus")}
                 </Link>
               </div>
             </Reveal>
             <Reveal delay={0.15}>
-              <div className="surface-card overflow-hidden rounded-2xl">
+              <div className="surface-card overflow-hidden rounded-xl">
                 <HeroIllustration className="h-72 w-full sm:h-80 lg:h-96" />
               </div>
             </Reveal>
@@ -113,68 +108,83 @@ export default async function LandingPage() {
         {/* ------------------------------------------------------ services */}
         <section id="services" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <Reveal>
-            <h2 className="text-3xl font-semibold tracking-tight">
+            <h2 className="text-3xl tracking-tight">
               {t("landing.servicesTitle")}
             </h2>
-            <p className="mt-2 text-[var(--muted-foreground)]">
+            <p className="mt-2 max-w-2xl text-[var(--muted-foreground)]">
               {t("landing.servicesSubtitle")}
             </p>
           </Reveal>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {(services ?? []).map((service, i) => (
-              <Reveal key={service.id} delay={i * 0.05}>
-                <Link
-                  href={`/book?service=${service.id}`}
-                  className="surface-card group block overflow-hidden rounded-2xl transition-transform hover:-translate-y-1"
-                >
-                  <div className="relative h-36 overflow-hidden">
-                    {service.imageUrl ? (
-                      <Image
-                        src={service.imageUrl}
-                        alt=""
-                        fill
-                        className="object-cover transition-transform group-hover:scale-105"
-                      />
-                    ) : (
-                      <SpecialtyIcon slug={service.specialty.slug} />
-                    )}
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-                      {pick(service.specialty, locale, "name")}
-                    </p>
-                    <h3 className="mt-1 font-semibold">
-                      {pick(service, locale, "name")}
-                    </h3>
-                    {(pick(service, locale, "description") ?? "").length > 0 && (
-                      <p className="mt-2 line-clamp-2 text-sm text-[var(--muted-foreground)]">
-                        {pick(service, locale, "description")}
-                      </p>
-                    )}
-                    <div className="mt-3 flex items-center gap-2 text-xs">
-                      <span className="rounded-full bg-[var(--secondary)] px-2.5 py-1 font-medium">
-                        {t("landing.duration", { min: service.defaultDurationMin })}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-1 font-medium ${
-                          service.autoConfirm
-                            ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]"
-                            : "bg-[var(--status-pending-bg)] text-[var(--status-pending)]"
-                        }`}
+          {/* Ruled editorial list — two hairline-separated columns */}
+          <div className="mt-8 grid gap-x-12 sm:grid-cols-2">
+            {[0, 1].map((col) => {
+              const rows = (services ?? []).filter((_, i) => i % 2 === col);
+              return (
+                <div key={col} className="flex flex-col">
+                  {rows.map((service, j) => (
+                    <Reveal key={service.id} delay={j * 0.04}>
+                      <Link
+                        href={`/book?service=${service.id}`}
+                        className="group flex items-start gap-4 border-t border-[var(--border)] py-5 first:border-t-0 first:pt-0"
                       >
-                        {service.autoConfirm
-                          ? t("landing.autoConfirm")
-                          : t("landing.approvalRequired")}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-            {(services ?? []).length === 0 && (
-              <p className="text-[var(--muted-foreground)]">{t("common.noResults")}</p>
-            )}
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface-2)] transition-colors group-hover:border-[var(--primary)]">
+                          {service.imageUrl ? (
+                            <Image
+                              src={service.imageUrl}
+                              alt=""
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <SpecialtyIcon slug={service.specialty.slug} />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <h3 className="font-display text-lg leading-snug">
+                              {pick(service, locale, "name")}
+                            </h3>
+                            <span className="shrink-0 text-xs tabular-nums text-[var(--muted-foreground)]">
+                              {t("landing.duration", {
+                                min: service.defaultDurationMin,
+                              })}
+                            </span>
+                          </div>
+                          {(pick(service, locale, "description") ?? "")
+                            .length > 0 && (
+                            <p className="mt-1 line-clamp-2 text-sm text-[var(--muted-foreground)]">
+                              {pick(service, locale, "description")}
+                            </p>
+                          )}
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                            <span
+                              className={`rounded-md px-2.5 py-1 font-medium ${
+                                service.autoConfirm
+                                  ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]"
+                                  : "bg-[var(--status-pending-bg)] text-[var(--status-pending)]"
+                              }`}
+                            >
+                              {service.autoConfirm
+                                ? t("landing.autoConfirm")
+                                : t("landing.approvalRequired")}
+                            </span>
+                            <span className="text-[var(--muted-foreground)]">
+                              {pick(service.specialty, locale, "name")}
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  ))}
+                </div>
+              );
+            })}
           </div>
+          {(services ?? []).length === 0 && (
+            <p className="mt-6 text-[var(--muted-foreground)]">
+              {t("common.noResults")}
+            </p>
+          )}
         </section>
 
         {/* ------------------------------------------------------- doctors */}

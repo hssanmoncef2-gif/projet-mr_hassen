@@ -5,43 +5,51 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Carevia design system v3 — "Warm Editorial Healthcare".
- * Calm, warm, trustworthy: ivory surfaces, forest green primary, sage and
- * terracotta accents, warm charcoal type. Restrained shadows and borders,
- * moderate radii, no glassmorphism, no gradients-as-decoration.
+ * Carevia design system v4 — "Ink & Brass" (clinical editorial).
+ * Cool porcelain canvas, deep petrol ink primary, restrained brass accent,
+ * Fraunces serif display over IBM Plex Sans body. Flat bordered panels and
+ * full-width tinted bands replace floating rounded cards; squared 6px
+ * geometry; ink staff sidebar rail with brass active markers.
  * Semantic tokens drive light AND dark themes; status is never color-only.
  */
 
 :root {
-  /* Brand */
-  --primary: #234c3d;
-  --primary-foreground: #fbfaf6;
-  --primary-strong: #1b3b2f;
-  --primary-soft: #e7ede5;
+  /* Brand — petrol ink */
+  --primary: #0e3a44;
+  --primary-foreground: #f5f8f8;
+  --primary-strong: #0a2b33;
+  --primary-soft: #e1ebeb;
 
-  /* Surfaces */
-  --background: #f7f5ef;
-  --foreground: #292e2a;
+  /* Surfaces — cool porcelain */
+  --background: #eef1f0;
+  --foreground: #1e2b2e;
   --card: #ffffff;
-  --card-foreground: #292e2a;
+  --card-foreground: #1e2b2e;
   --popover: #ffffff;
-  --popover-foreground: #292e2a;
-  --surface-2: #fbfaf5;
+  --popover-foreground: #1e2b2e;
+  --surface-2: #f5f8f7;
 
   /* Neutrals */
-  --secondary: #efebe0;
-  --secondary-foreground: #292e2a;
-  --muted: #f1eee6;
-  --muted-foreground: #687066;
-  --accent: #e7ede5;
-  --accent-foreground: #234c3d;
-  --border: #e5e1d6;
-  --input: #d9d4c6;
-  --ring: #234c3d;
+  --secondary: #e4e9e8;
+  --secondary-foreground: #1e2b2e;
+  --muted: #e9edec;
+  --muted-foreground: #5a6a6d;
+  --accent: #e1ebeb;
+  --accent-foreground: #0e3a44;
+  --border: #d9dfde;
+  --input: #c6cfce;
+  --ring: #0e3a44;
 
-  /* Accents */
-  --terracotta: #c47c61;
-  --sage: #a8b9a2;
+  /* Accent — brass, used sparingly (rules, active markers) */
+  --brass: #a87625;
+  --brass-soft: #f3ead7;
+
+  /* Staff shell rail (ink in light mode) */
+  --shell: #0e3a44;
+  --shell-foreground: #e8f0f0;
+  --shell-muted: #a9c2c6;
+  --shell-line: rgba(255, 255, 255, 0.14);
+  --shell-active: rgba(255, 255, 255, 0.1);
 
   /* Feedback */
   --destructive: #a93b2a;
@@ -49,31 +57,31 @@
   --success: #2f6b4e;
   --warning: #b07d2a;
   --info: #3e6c8e;
-  --overlay: rgba(41, 46, 42, 0.42);
+  --overlay: rgba(20, 32, 35, 0.45);
 
-  /* Charts (earthy, from tokens) */
-  --chart-1: #234c3d;
-  --chart-2: #c47c61;
-  --chart-3: #a8b9a2;
+  /* Charts (petrol/brass family) */
+  --chart-1: #0e3a44;
+  --chart-2: #a87625;
+  --chart-3: #6d9aa5;
   --chart-4: #3e6c8e;
-  --chart-5: #b07d2a;
+  --chart-5: #7a8f6d;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgba(41, 46, 42, 0.05), 0 1px 3px rgba(41, 46, 42, 0.07);
-  --shadow-raised: 0 2px 4px rgba(41, 46, 42, 0.06), 0 8px 24px -12px rgba(41, 46, 42, 0.18);
+  /* Elevation — flat by default; shadow only for raised overlays */
+  --shadow-card: none;
+  --shadow-raised: 0 2px 6px rgba(20, 32, 35, 0.08), 0 12px 32px -16px rgba(20, 32, 35, 0.22);
 
   /* Appointment status (tint / text / bar) — spec §11 */
   --status-pending: #7a5312;
-  --status-pending-bg: #fbf3e1;
+  --status-pending-bg: #f8f1e0;
   --status-pending-bar: #b07d2a;
-  --status-confirmed: #234c3d;
-  --status-confirmed-bg: #e4efe7;
+  --status-confirmed: #14504a;
+  --status-confirmed-bg: #e0edea;
   --status-confirmed-bar: #2f6b4e;
   --status-completed: #565d54;
-  --status-completed-bg: #eceae3;
+  --status-completed-bg: #eceeee;
   --status-completed-bar: #6b7269;
   --status-cancelled: #6e736b;
-  --status-cancelled-bg: #f0efea;
+  --status-cancelled-bg: #f0f1f0;
   --status-cancelled-bar: #9aa096;
   --status-rejected: #8c2f1f;
   --status-rejected-bg: #f7e7e2;
@@ -82,48 +90,55 @@
   --status-noshow-bg: #f7ebdd;
   --status-noshow-bar: #9a5b22;
 
-  --radius: 0.5rem;
+  --radius: 0.375rem;
 
-  --sidebar: #fbfaf5;
-  --sidebar-foreground: #292e2a;
-  --sidebar-primary: #234c3d;
-  --sidebar-primary-foreground: #fbfaf6;
-  --sidebar-accent: #e7ede5;
-  --sidebar-accent-foreground: #234c3d;
-  --sidebar-border: #e5e1d6;
-  --sidebar-ring: #234c3d;
+  --sidebar: #0e3a44;
+  --sidebar-foreground: #e8f0f0;
+  --sidebar-primary: #d3a554;
+  --sidebar-primary-foreground: #0e2a30;
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.14);
+  --sidebar-ring: #d3a554;
 }
 
 .dark {
-  /* Brand — soft sage-green on deep warm charcoal */
-  --primary: #8fbfa3;
-  --primary-foreground: #14231b;
-  --primary-strong: #a5cfb6;
-  --primary-soft: #25392e;
+  /* Brand — light petrol on deep ink */
+  --primary: #8fc1cc;
+  --primary-foreground: #0b2a31;
+  --primary-strong: #a9d3dc;
+  --primary-soft: #17343b;
 
   /* Surfaces */
-  --background: #161a16;
-  --foreground: #eceae1;
-  --card: #20261f;
-  --card-foreground: #eceae1;
-  --popover: #262d25;
-  --popover-foreground: #eceae1;
-  --surface-2: #242a23;
+  --background: #0f191c;
+  --foreground: #e6eded;
+  --card: #162428;
+  --card-foreground: #e6eded;
+  --popover: #1b2c31;
+  --popover-foreground: #e6eded;
+  --surface-2: #1b2c31;
 
   /* Neutrals */
-  --secondary: #2a312a;
-  --secondary-foreground: #eceae1;
-  --muted: #262c25;
-  --muted-foreground: #a6aea1;
-  --accent: #2a3a2e;
-  --accent-foreground: #cfe3d6;
-  --border: #343a32;
-  --input: #414840;
-  --ring: #8fbfa3;
+  --secondary: #1e2f34;
+  --secondary-foreground: #e6eded;
+  --muted: #1a2a2f;
+  --muted-foreground: #9fb3b6;
+  --accent: #17343b;
+  --accent-foreground: #cfe3e8;
+  --border: #2a3b40;
+  --input: #35484d;
+  --ring: #8fc1cc;
 
-  /* Accents */
-  --terracotta: #d99a80;
-  --sage: #6f8570;
+  /* Accent */
+  --brass: #d3a554;
+  --brass-soft: rgba(211, 165, 84, 0.16);
+
+  /* Staff shell rail */
+  --shell: #0b1518;
+  --shell-foreground: #e6eded;
+  --shell-muted: #8fa8ac;
+  --shell-line: rgba(255, 255, 255, 0.1);
+  --shell-active: rgba(255, 255, 255, 0.07);
 
   /* Feedback */
   --destructive: #e08b79;
@@ -131,26 +146,26 @@
   --success: #7fbf8e;
   --warning: #d9a441;
   --info: #8fb8d4;
-  --overlay: rgba(8, 10, 8, 0.62);
+  --overlay: rgba(4, 10, 12, 0.66);
 
   /* Charts */
-  --chart-1: #8fbfa3;
-  --chart-2: #d99a80;
-  --chart-3: #a8b9a2;
+  --chart-1: #8fc1cc;
+  --chart-2: #d3a554;
+  --chart-3: #6d9aa5;
   --chart-4: #8fb8d4;
-  --chart-5: #d9a441;
+  --chart-5: #a9c28b;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.5);
+  --shadow-card: none;
+  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
 
   /* Status */
   --status-pending: #e0b25f;
   --status-pending-bg: rgba(176, 125, 42, 0.2);
   --status-pending-bar: #c99a45;
-  --status-confirmed: #9ed4b4;
-  --status-confirmed-bg: rgba(127, 191, 142, 0.18);
-  --status-confirmed-bar: #7fbf8e;
+  --status-confirmed: #9ed4c4;
+  --status-confirmed-bg: rgba(127, 191, 168, 0.18);
+  --status-confirmed-bar: #7fbfa8;
   --status-completed: #bcc4b9;
   --status-completed-bg: rgba(150, 160, 148, 0.18);
   --status-completed-bar: #9aa79a;
@@ -164,14 +179,14 @@
   --status-noshow-bg: rgba(217, 154, 128, 0.18);
   --status-noshow-bar: #d99a80;
 
-  --sidebar: #1b201a;
-  --sidebar-foreground: #eceae1;
-  --sidebar-primary: #8fbfa3;
-  --sidebar-primary-foreground: #14231b;
-  --sidebar-accent: #25392e;
-  --sidebar-accent-foreground: #cfe3d6;
-  --sidebar-border: #343a32;
-  --sidebar-ring: #8fbfa3;
+  --sidebar: #0b1518;
+  --sidebar-foreground: #e6eded;
+  --sidebar-primary: #d3a554;
+  --sidebar-primary-foreground: #0e2a30;
+  --sidebar-accent: rgba(255, 255, 255, 0.07);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #d3a554;
 }
 
 @theme inline {
@@ -183,9 +198,13 @@
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-muted: var(--muted);
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-brass: var(--brass);
+  --color-shell: var(--shell);
+  --color-shell-foreground: var(--shell-foreground);
+  --color-shell-muted: var(--shell-muted);
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-sans);
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -232,8 +251,12 @@
     @apply font-sans;
     font-size: 16px;
   }
-  h1, h2, h3 {
-    letter-spacing: -0.015em;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    font-weight: 600;
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 22%, transparent);
@@ -241,14 +264,13 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Surface + button utilities (v3 — flat, warm, restrained)            */
+/* Surface + button utilities (v4 — flat, bordered, squared)            */
 /* ------------------------------------------------------------------ */
 
-/* Default panel: white surface, hairline border, level-1 shadow */
+/* Default panel: flat surface, hairline border, no shadow */
 @utility surface-card {
   background: var(--card);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
 }
 
 /* Elevated surface: dialogs, popovers, floating panels */
@@ -264,25 +286,41 @@
   border: 1px solid var(--border);
 }
 
-/* Primary action button: solid forest, subtle lift on hover */
+/* Full-width tinted section band (replaces boxed section cards) */
+@utility band {
+  background: color-mix(in oklab, var(--primary) 5%, var(--background));
+  border-block: 1px solid var(--border);
+}
+
+/* Primary action: solid petrol ink, squared, no lift gimmicks */
 @utility btn-primary {
   background: var(--primary);
   color: var(--primary-foreground);
-  box-shadow: 0 1px 2px rgba(41, 46, 42, 0.12);
   transition:
     background-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+    border-color 0.15s ease;
   &:hover {
     background: var(--primary-strong);
-    box-shadow: 0 2px 6px rgba(41, 46, 42, 0.18);
   }
   &:active {
-    transform: translateY(0.5px);
+    background: var(--primary);
   }
   &:disabled {
     opacity: 0.5;
-    box-shadow: none;
+  }
+}
+
+/* Secondary action: hairline outline on surface */
+@utility btn-outline {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--input);
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 }
 
@@ -291,12 +329,12 @@
   color: var(--primary);
 }
 
-/* Warm display accent underline (hero signature, used once per page) */
+/* Brass underline signature — hero headline, once per page */
 @utility accent-underline {
   background-image: linear-gradient(
     to top,
-    color-mix(in oklab, var(--terracotta) 45%, transparent) 0.35em,
-    transparent 0.35em
+    color-mix(in oklab, var(--brass) 40%, transparent) 0.3em,
+    transparent 0.3em
   );
 }
 
@@ -307,7 +345,7 @@
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -317,7 +355,7 @@
 
 /* Entrance: stagger with `style={{ "--d": "120ms" }}` */
 @utility rise {
-  animation: rise-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: rise-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   animation-delay: var(--d, 0ms);
 }
 
@@ -333,7 +371,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Calendar — warm editorial skin over FullCalendar 7                   */
+/* Calendar — Ink & Brass skin over FullCalendar 7                      */
 /* (this build hashes class names: theme via --fc-classic-* vars,       */
 /*  per-event `className`, eventContent, and :has() structure hooks)    */
 /* ------------------------------------------------------------------ */
@@ -344,9 +382,9 @@
   --fc-classic-muted: var(--surface-2);
   --fc-classic-faint: var(--muted);
   --fc-classic-strong: var(--primary-soft);
-  --fc-classic-today: color-mix(in oklab, var(--primary) 6%, transparent);
+  --fc-classic-today: color-mix(in oklab, var(--primary) 7%, transparent);
   --fc-classic-highlight: color-mix(in oklab, var(--primary) 14%, transparent);
-  --fc-classic-now: var(--terracotta);
+  --fc-classic-now: var(--brass);
   --fc-classic-primary: var(--primary);
   --fc-classic-button: var(--card);
   --fc-classic-button-border: var(--border);
@@ -378,33 +416,39 @@
   flex-wrap: wrap;
 }
 .carevia-calendar [role="heading"] {
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .carevia-calendar button {
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--foreground);
   padding: 0.375rem 0.75rem;
   font-size: 0.8125rem;
-  font-weight: 550;
+  font-weight: 500;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.carevia-calendar button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 .carevia-calendar [role="tab"][aria-selected="true"] {
   background: var(--primary-soft);
   color: var(--primary);
   border-color: transparent;
-  box-shadow: inset 0 -2px 0 0 var(--terracotta);
+  box-shadow: inset 0 -2px 0 0 var(--brass);
 }
 
-/* Event chips — tinted surface + status bar, readable at any slot size */
+/* Event chips — squared tinted surface + status bar, readable at any slot size */
 .carevia-calendar .cal-ev {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .carevia-calendar .cal-ev-pending {
@@ -482,7 +526,7 @@
 }
 .cal-dot {
   display: inline-block;
-  border-radius: 9999px;
+  border-radius: 2px;
   flex: none;
 }
 

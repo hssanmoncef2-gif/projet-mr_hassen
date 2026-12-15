@@ -12,11 +12,11 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export async function SiteHeader({ clinicName }: { clinicName?: string | null }) {
   const t = await getTranslations();
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--card)]">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--background)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image src="/logos/logo.svg" alt="" width={34} height={34} priority />
-          <span className="whitespace-nowrap text-lg font-semibold tracking-tight">
+          <span className="font-display whitespace-nowrap text-xl font-semibold tracking-tight">
             {clinicName || t("common.appName")}
           </span>
         </Link>
@@ -42,13 +42,13 @@ export async function SiteHeader({ clinicName }: { clinicName?: string | null })
           <ThemeToggle />
           <Link
             href="/login"
-            className="hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:text-[var(--primary)] lg:inline-block"
+            className="hidden whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:text-[var(--primary)] lg:inline-block"
           >
             {t("nav.login")}
           </Link>
           <Link
             href="/book"
-            className="btn-primary whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium"
+            className="btn-primary whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium"
           >
             {t("common.bookNow")}
           </Link>

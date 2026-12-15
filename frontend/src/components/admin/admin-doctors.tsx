@@ -497,7 +497,7 @@ export function AdminDoctors({ specialties }: { specialties: Specialty[] }) {
                           <h4 className="mb-2 text-sm font-semibold">{tCommon("service")}</h4>
                           <ul className="flex flex-wrap gap-2 text-xs text-[var(--muted-foreground)]">
                             {schedule.durations.map((du, i) => (
-                              <li key={i} className="rounded-full border border-[var(--border)] px-2 py-1">
+                              <li key={i} className="rounded-md border border-[var(--border)] px-2 py-1">
                                 {locale === "en" ? du.service.nameEn : du.service.nameFr}
                                 {du.durationMin ? ` · ${du.durationMin}min` : ""}
                               </li>

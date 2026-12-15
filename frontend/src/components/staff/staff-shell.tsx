@@ -89,7 +89,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
           <p className="text-[var(--muted-foreground)]">{t("signInRequired")}</p>
           <Link
             href="/staff/login"
-            className="mt-4 inline-flex items-center rounded-full bg-[var(--primary)] px-5 py-2 text-sm font-medium text-[var(--primary-foreground)]"
+            className="mt-4 inline-flex items-center rounded-md bg-[var(--primary)] px-5 py-2 text-sm font-medium text-[var(--primary-foreground)]"
           >
             {tNav("staffLogin")}
           </Link>
@@ -102,8 +102,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
     (item) => !item.perms || item.perms.some((p) => hasPermission(p)),
   );
 
+  // Sheet (mobile) nav keeps light styling; the desktop rail is ink.
   const navLinkClass = (active: boolean) =>
-    `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+    `block rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
       active
         ? "bg-[var(--primary-soft)] text-[var(--primary)]"
         : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
@@ -121,13 +122,13 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      {/* sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--card)] p-4 md:flex">
+      {/* Ink rail — dark petrol sidebar with brass active marker (v4) */}
+      <aside className="hidden w-60 shrink-0 flex-col bg-[var(--shell)] p-4 text-[var(--shell-foreground)] md:flex">
         <Link href="/staff" className="mb-6 flex items-center gap-2 px-2">
-          <span className="text-lg font-semibold tracking-tight text-[var(--foreground)]">
+          <span className="font-display text-lg font-semibold tracking-tight text-white">
             Carevia
           </span>
-          <span className="rounded-full bg-[var(--primary)]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--primary)]">
+          <span className="rounded-sm bg-[var(--brass)]/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--brass)]">
             staff
           </span>
         </Link>
@@ -141,10 +142,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`block rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                className={`block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                    ? "bg-[var(--shell-active)] text-white shadow-[inset_2px_0_0_0_var(--brass)]"
+                    : "text-[var(--shell-muted)] hover:bg-[var(--shell-active)] hover:text-white"
                 }`}
               >
                 {t(item.labelKey)}
@@ -152,8 +153,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-4 space-y-1 border-t border-[var(--border)] px-2 pt-3 text-xs text-[var(--muted-foreground)]">
-          <p className="font-medium text-[var(--foreground)]">
+        <div className="mt-4 space-y-1 border-t border-[var(--shell-line)] px-2 pt-3 text-xs text-[var(--shell-muted)]">
+          <p className="font-medium text-white">
             {user.firstName} {user.lastName}
           </p>
           <p>{user.staff.roleName}</p>
@@ -162,7 +163,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
       {/* main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3 sm:px-6">
+        <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 sm:px-6">
           {/* mobile nav — sheet menu */}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <Button

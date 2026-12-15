@@ -144,7 +144,7 @@ export function AnalyticsPanel() {
             key={p}
             type="button"
             onClick={() => setPeriod(p)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
               period === p
                 ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "border border-[var(--border)] text-[var(--muted-foreground)]"

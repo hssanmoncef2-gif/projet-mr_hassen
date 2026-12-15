@@ -81,7 +81,7 @@ export function StatusBadge({
   }
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}
+      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${className}`}
       style={{ color: meta.fg, backgroundColor: meta.bg }}
     >
       {t(meta.key)}

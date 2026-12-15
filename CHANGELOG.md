@@ -1,5 +1,26 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Design direction v4: Ink & Brass (clinical editorial)
+- New visual identity replacing warm-editorial v3: cool porcelain canvas,
+  deep petrol ink primary, restrained brass accent; Fraunces serif display
+  over IBM Plex Sans body (Geist Mono kept for reference codes)
+- Squared 6px geometry (`--radius` 0.375rem): flat bordered panels replace
+  floating rounded cards; pills/segmented controls squared (avatars stay
+  circular); status badges squared; new `band` + `btn-outline` utilities
+- Staff shell: ink-petrol sidebar rail with brass active marker and serif
+  wordmark; public header and staff topbar on canvas with hairline rule
+- Auth: split shell — ink brand panel (serif statement, new i18n keys
+  `auth.sideStatement/sideNote`) beside the flat form panel
+- Landing: asymmetric hero (brass rule meta, oversized serif headline,
+  geometric care-cross motif replacing the hills illustration), ruled
+  two-column editorial services list with thumbnails, ink footer band
+- Calendar skin retuned: squared chips, brass now-indicator and active-tab
+  rule, petrol today tint; FullCalendar behavior untouched
+- Dark theme re-tokened for the ink palette (semantic, not inversion)
+- No backend, API, schema, auth, permission, or copy-structure changes;
+  e2e selectors (roles/text/ids) untouched — Playwright 9/9 green,
+  build + lint clean
+
 ## 2026-12-15 — Design direction v3: warm editorial (complete)
 - Replaced the Liquid Glass palette with the "warm editorial healthcare"
   system per `docs/redesign/reference-pack/` (DESIGN_BRIEF): warm canvas,

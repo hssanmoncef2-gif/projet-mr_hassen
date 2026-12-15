@@ -293,7 +293,7 @@ export function ApprovalsPanel({
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
                   mode === key
                     ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                     : "border border-[var(--border)] text-[var(--muted-foreground)]"

@@ -97,6 +97,8 @@
     "analytics": "Analytics"
   },
   "auth": {
+    "sideStatement": "Clear, orchestrated care.",
+    "sideNote": "Bookings, reminders and follow-ups in one calm place — for patients and clinic staff alike.",
     "patientLogin": "Patient sign in",
     "staffLogin": "Staff sign in",
     "register": "Create account",

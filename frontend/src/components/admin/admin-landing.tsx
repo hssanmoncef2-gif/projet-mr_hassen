@@ -313,7 +313,7 @@ export function AdminLanding() {
               <span className="flex items-center gap-2">
                 <button
                   type="button"
-                  className={`rounded-full px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
+                  className={`rounded-md px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
                   onClick={() => toggleTestimonialActive(w)}
                 >
                   {w.isActive ? t("active") : t("inactive")}
@@ -374,7 +374,7 @@ export function AdminLanding() {
               <span className="flex items-center gap-2">
                 <button
                   type="button"
-                  className={`rounded-full px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
+                  className={`rounded-md px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
                   onClick={() => toggleFaqActive(w)}
                 >
                   {w.isActive ? t("active") : t("inactive")}

@@ -1,7 +1,7 @@
 /**
- * Warm editorial hero illustration: calm layered hills, sun and a care
- * cross motif in the brand palette. Pure inline SVG — no photo, no
- * gradient washes. Decorative.
+ * v4 "Ink & Brass" hero motif: clinical-editorial geometry — faint grid,
+ * offset petrol block with a porcelain care cross, outlined square and a
+ * single brass marker. Pure inline SVG, decorative, no photo, no washes.
  */
 export function HeroIllustration({ className }: { className?: string }) {
   return (
@@ -13,25 +13,42 @@ export function HeroIllustration({ className }: { className?: string }) {
       preserveAspectRatio="xMidYMid slice"
     >
       <rect width="640" height="420" fill="var(--surface-2)" />
-      <circle cx="500" cy="96" r="52" fill="var(--terracotta)" opacity="0.55" />
-      <path
-        d="M0 300 Q 160 210 320 268 T 640 240 V 420 H 0 Z"
-        fill="var(--sage)"
+      <g stroke="var(--border)" strokeWidth="1">
+        <path d="M80 0 V420 M160 0 V420 M240 0 V420 M320 0 V420 M400 0 V420 M480 0 V420 M560 0 V420" />
+        <path d="M0 70 H640 M0 140 H640 M0 210 H640 M0 280 H640 M0 350 H640" />
+      </g>
+      <rect
+        x="120"
+        y="128"
+        width="240"
+        height="240"
+        rx="8"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="3"
         opacity="0.5"
       />
-      <path
-        d="M0 340 Q 200 268 400 316 T 640 300 V 420 H 0 Z"
+      <rect
+        x="352"
+        y="88"
+        width="200"
+        height="200"
+        rx="8"
         fill="var(--primary)"
-        opacity="0.85"
+        opacity="0.94"
       />
-      <g stroke="var(--primary)" strokeWidth="10" strokeLinecap="round">
-        <path d="M320 128 v 72 M284 164 h 72" />
+      <g
+        stroke="var(--primary-foreground)"
+        strokeWidth="14"
+        strokeLinecap="square"
+      >
+        <path d="M452 148 v 80 M412 188 h 80" />
       </g>
-      <circle cx="320" cy="164" r="64" fill="none" stroke="var(--primary)" strokeWidth="3" opacity="0.5" />
-      <g fill="var(--primary-foreground)" opacity="0.9">
-        <circle cx="120" cy="368" r="5" />
-        <circle cx="150" cy="380" r="4" />
-        <circle cx="520" cy="360" r="5" />
+      <rect x="96" y="96" width="16" height="16" fill="var(--brass)" />
+      <g fill="var(--primary)" opacity="0.7">
+        <rect x="120" y="392" width="10" height="10" />
+        <rect x="140" y="392" width="10" height="10" />
+        <rect x="160" y="392" width="10" height="10" />
       </g>
     </svg>
   );
