@@ -52,3 +52,13 @@ exists: Next.js 16.5.1 scaffold, branded shell, design tokens, API client
 - DB: `scripts/start-db.sh` (check first: `pg_isready -h 127.0.0.1 -p 5433`)
 - Backend: `cd backend && pnpm start:dev` (port 4000) — seed already applied
 - Frontend: `cd frontend && pnpm dev` (port 3000)
+---
+## Progress log
+- 2026-12-15: Phase 4.1–4.2 DONE — shadcn/ui (21 components), Carevia brand
+  theme (light+dark, glass-panel utility, status color vars), next-intl FR/EN
+  (cookie locale, LanguageToggle, ThemeToggle via next-themes), StatusBadge.
+  Build green; runtime verified FR default + EN cookie.
+- NOTE: every page needs `export const instant = false` (cookie locale =
+  dynamic route under Cache Components).
+- Next: 4.3 landing page (GET /api/landing + /api/specialties + /api/doctors
+  + /api/clinic/public), then 4.4 auth pages.

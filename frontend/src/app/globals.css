@@ -1,21 +1,139 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /*
- * Carevia design tokens (Phase 1 foundation).
- * Full glassmorphism design system lands in Phase 4 — keep names stable.
+ * Carevia design tokens — Phase 4 design system.
+ * Healthcare identity: light background, soft teal/blue accents,
+ * white translucent glass surfaces, subtle gradients (spec §5/§20).
+ * shadcn/ui variable structure preserved; brand colors mapped on top.
  */
 
 :root {
-  --background: #f2f8f9;
-  --foreground: #0f2430;
-  --primary: #0e7490; /* soft teal */
+  /* Brand */
+  --primary: #0e7490; /* soft teal (cyan-700) */
+  --primary-foreground: #ffffff;
   --primary-strong: #155e75;
   --primary-soft: #a5f3fc;
-  --accent: #38bdf8;
+
+  /* Surfaces */
+  --background: #f2f8f9;
+  --foreground: #0f2430;
+  --card: #ffffff;
+  --card-foreground: #0f2430;
+  --popover: #ffffff;
+  --popover-foreground: #0f2430;
+
+  /* Neutral + accent */
+  --secondary: #e8f1f4;
+  --secondary-foreground: #16323f;
+  --muted: #eef4f6;
+  --muted-foreground: #5b7280;
+  --accent: #dff3f8;
+  --accent-foreground: #0f2430;
+
+  /* Feedback */
+  --destructive: #e11d48;
+  --border: #d8e5ea;
+  --input: #d8e5ea;
+  --ring: #22d3ee;
+
+  /* Charts (teal/cyan family) */
+  --chart-1: #0e7490;
+  --chart-2: #06b6d4;
+  --chart-3: #67e8f9;
+  --chart-4: #155e75;
+  --chart-5: #99f6e4;
+
+  /* Glass surfaces (spec §20) */
   --glass: rgba(255, 255, 255, 0.65);
   --glass-border: rgba(255, 255, 255, 0.55);
-  --card: #ffffff;
-  --muted: #5b7280;
+  --glass-shadow: 0 8px 32px rgba(15, 60, 75, 0.08);
+
+  /* Appointment status colors (spec §11) */
+  --status-pending: #b45309;
+  --status-pending-bg: #fef3c7;
+  --status-confirmed: #0f766e;
+  --status-confirmed-bg: #ccfbf1;
+  --status-completed: #475569;
+  --status-completed-bg: #e2e8f0;
+  --status-cancelled: #64748b;
+  --status-cancelled-bg: #f1f5f9;
+  --status-rejected: #be123c;
+  --status-rejected-bg: #ffe4e6;
+  --status-noshow: #c2410c;
+  --status-noshow-bg: #ffedd5;
+
+  --radius: 0.75rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f2430;
+  --sidebar-primary: #0e7490;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f1f4;
+  --sidebar-accent-foreground: #0f2430;
+  --sidebar-border: #d8e5ea;
+  --sidebar-ring: #22d3ee;
+}
+
+.dark {
+  --primary: #22d3ee;
+  --primary-foreground: #083344;
+  --primary-strong: #67e8f9;
+  --primary-soft: #164e63;
+
+  --background: #0b1a21;
+  --foreground: #e6f1f3;
+  --card: #10242d;
+  --card-foreground: #e6f1f3;
+  --popover: #10242d;
+  --popover-foreground: #e6f1f3;
+
+  --secondary: #16323f;
+  --secondary-foreground: #e6f1f3;
+  --muted: #16323f;
+  --muted-foreground: #93b1bc;
+  --accent: #164e63;
+  --accent-foreground: #e6f1f3;
+
+  --destructive: #fb7185;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #22d3ee;
+
+  --chart-1: #22d3ee;
+  --chart-2: #67e8f9;
+  --chart-3: #0e7490;
+  --chart-4: #99f6e4;
+  --chart-5: #155e75;
+
+  --glass: rgba(16, 36, 45, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+
+  --status-pending: #fbbf24;
+  --status-pending-bg: rgba(180, 83, 9, 0.25);
+  --status-confirmed: #2dd4bf;
+  --status-confirmed-bg: rgba(15, 118, 110, 0.3);
+  --status-completed: #94a3b8;
+  --status-completed-bg: rgba(71, 85, 105, 0.3);
+  --status-cancelled: #94a3b8;
+  --status-cancelled-bg: rgba(100, 116, 139, 0.25);
+  --status-rejected: #fb7185;
+  --status-rejected-bg: rgba(190, 18, 60, 0.25);
+  --status-noshow: #fb923c;
+  --status-noshow-bg: rgba(194, 65, 12, 0.25);
+
+  --sidebar: #10242d;
+  --sidebar-foreground: #e6f1f3;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #083344;
+  --sidebar-accent: #16323f;
+  --sidebar-accent-foreground: #e6f1f3;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #22d3ee;
 }
 
 @theme inline {
@@ -27,14 +145,72 @@
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-body {
-  background:
-    radial-gradient(1200px 600px at 85% -10%, #d9f2f6 0%, transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, #e3f4fb 0%, transparent 55%),
-    var(--background);
-  color: var(--foreground);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #d9f2f6 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #e3f4fb 0%, transparent 55%),
+      var(--background);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #0e3a4a 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #0c2f3d 0%, transparent 55%),
+      var(--background);
+    background-attachment: fixed;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Glass panel utility (spec §20: translucent glass surfaces) */
+@utility glass-panel {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
