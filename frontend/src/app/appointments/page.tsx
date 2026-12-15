@@ -17,7 +17,7 @@ export default async function AppointmentsPage() {
   return (
     <div className="flex min-h-full flex-col">
       <SiteHeader clinicName={clinic?.clinicName} />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+      <main className="rise mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">
           {t("title")}
         </h1>

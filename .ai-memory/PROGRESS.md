@@ -32,3 +32,9 @@ date, secrets sweep clean, README rewritten (quick start, prod mode, demo
 accounts, images, tests, email modes, deployment pointer). Test-artifact
 appointments cleaned from dev DB. Phase 8 prep done; actual deployment
 awaits explicit user approval. Project complete pending deploy approval.
+
+
+2026-12-15 (design): Liquid Glass v2 applied app-wide — tokens/utilities
+(glass-panel v2, glass-deep, btn-liquid, text-liquid-gradient, rise,
+aurora orbs), header overlap fixed via screenshot review, build+lint+9/9
+Playwright green. Screenshots in docs/design-screenshots/. Committed.

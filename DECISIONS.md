@@ -62,3 +62,12 @@ Registry-verified versions (npm, 2026-12-15). Use stable lines; avoid pre-releas
   under lock; expiry swept lazily.
 - **Booking reference**: 12 random bytes, base64url (96 bits), unique index;
   guest lookup requires reference AND matching email.
+## 2026-12-15 — Design direction v2 (Liquid Glass)
+- User-directed visual overhaul: Apple-inspired liquid glass, pastel
+  violet/blue/cyan gradients, ambient aurora, elegant CSS motion.
+- Implemented as token/utility layer over the existing shadcn variable
+  structure — no component rewrites, no functional changes.
+- Aurora background is a fixed CSS-only layer (no JS, no heavy deps);
+  reduced-motion disables all animation.
+- Signature moment limited to the hero (gradient headline + glow);
+  everything else stays quiet per design review discipline.

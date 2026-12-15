@@ -172,7 +172,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-6">{children}</main>
+        <main className="rise flex-1 px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>
   );

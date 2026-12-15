@@ -53,11 +53,17 @@ export default async function LandingPage() {
         <section className="relative overflow-hidden">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
             <Reveal>
-              <p className="text-sm font-semibold uppercase tracking-widest text-[var(--primary)]">
+              <p className="glass-panel inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)]">
+                <span
+                  aria-hidden
+                  className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"
+                />
                 {clinic?.clinicName ?? t("common.appName")}
               </p>
-              <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-                {t("landing.heroTitle")}
+              <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+                <span className="text-liquid-gradient">
+                  {t("landing.heroTitle")}
+                </span>
               </h1>
               <p className="mt-4 max-w-xl text-lg text-[var(--muted-foreground)]">
                 {pick(
@@ -69,7 +75,7 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/book"
-                  className="rounded-full bg-[var(--primary)] px-6 py-3 text-sm font-semibold text-[var(--primary-foreground)] shadow-lg shadow-cyan-900/10 transition-transform hover:scale-[1.02]"
+                  className="btn-liquid rounded-full px-6 py-3 text-sm font-semibold"
                 >
                   {t("landing.bookCta")}
                 </Link>
@@ -82,6 +88,11 @@ export default async function LandingPage() {
               </div>
             </Reveal>
             <Reveal delay={0.15} className="relative">
+              <div
+                aria-hidden
+                className="absolute -inset-8 -z-10 rounded-[3rem] opacity-80 blur-2xl"
+                style={{ background: "var(--grad-soft)" }}
+              />
               <div className="glass-panel overflow-hidden rounded-3xl p-2">
                 <Image
                   src="/images/hero/clinic-hero.jpg"

@@ -52,6 +52,11 @@ Next: Phase 7 final local verification, then Phase 8 deployment prep
 ## Blockers
 None.
 
+## Design
+- Design system v2 "Liquid Glass" applied app-wide (see CHANGELOG +
+  `docs/design-screenshots/`). Visual direction change is user-directed;
+  functionality unchanged.
+
 ## Notes for later phases
 - E2E tests currently run against `carevia_dev`; isolate to `carevia_test` in Phase 6.
 - pnpm 12 build-script approvals live in `backend/pnpm-workspace.yaml` (`allowBuilds`).

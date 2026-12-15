@@ -400,7 +400,7 @@ export function PatientDashboard() {
       )}
 
       {/* ------------------------------------------------------- upcoming */}
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="glass-panel rise rounded-3xl p-6">
         <h2 className="text-lg font-semibold">{t("upcoming")}</h2>
         {upcoming.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">
@@ -545,7 +545,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ----------------------------------------------------------- past */}
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="glass-panel rise rounded-3xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("past")}</h2>
         {past.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -569,7 +569,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------------------ waitlist */}
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="glass-panel rise rounded-3xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("myWaitlist")}</h2>
         {(data?.waitlist.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -603,7 +603,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------------------- requests */}
-      <section className="glass-panel rounded-3xl p-6">
+      <section className="glass-panel rise rounded-3xl p-6" style={{ "--d": "210ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("myRequests")}</h2>
         {(data?.requests.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>

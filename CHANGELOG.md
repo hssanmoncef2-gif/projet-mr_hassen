@@ -1,5 +1,22 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Design direction v2: Liquid Glass
+- New design system ("Liquid Glass"): violet/indigo primary with cyan
+  accents, pastel aurora background (pure-CSS drifting orbs, global
+  layer), frosted glass surfaces v2 (blur+saturate, specular highlight,
+  ambient shadow), gradient CTAs (`btn-liquid`), gradient display text
+- Motion: lightweight CSS only — staggered `rise` entrances (pages,
+  wizard, dashboard sections), dialog fade/zoom (existing), hover/active
+  feedback on buttons; `prefers-reduced-motion` respected globally
+- Applied across landing (hero gradient signature + glass pill eyebrow),
+  auth shell (glass-deep card), booking wizard, patient dashboard,
+  staff/doctor/admin shells, dialogs, inputs, FullCalendar restyle
+- Header fixes found via screenshot review: brand/nav overlap at 1280px
+  (shrink guards + login link moves to lg breakpoint)
+- No functional changes: auth, APIs, booking logic, tests untouched —
+  build+lint clean, Playwright 9/9 still green
+- Screenshots in `docs/design-screenshots/`
+
 ## 2026-12-15 — Phase 5 (part 1) + Phase 6: notifications, SMTP, reminders, tests
 ### Phase 5 — integrations
 - MailService: real SMTP delivery (nodemailer) when SMTP_HOST is set —
