@@ -66,7 +66,14 @@ function patientLabel(a: ApiAppointment): string {
     : (a.guestFullName ?? "—");
 }
 
-export function StaffCalendar({ doctors }: { doctors: Doctor[] }) {
+export function StaffCalendar({
+  doctors,
+  lockedDoctorId,
+}: {
+  doctors: Doctor[];
+  /** Doctor dashboard: force the calendar to this doctor, hide the filter. */
+  lockedDoctorId?: string;
+}) {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -89,7 +96,8 @@ export function StaffCalendar({ doctors }: { doctors: Doctor[] }) {
         to,
         pageSize: "500",
       });
-      if (doctorFilter) params.set("doctorId", doctorFilter);
+      const filterId = lockedDoctorId || doctorFilter;
+      if (filterId) params.set("doctorId", filterId);
       const res = await apiFetch<{ items: ApiAppointment[] }>(
         `/api/appointments?${params.toString()}`,
         { headers: authHeaders() },
@@ -115,7 +123,7 @@ export function StaffCalendar({ doctors }: { doctors: Doctor[] }) {
         };
       });
     },
-    [doctorFilter, locale],
+    [doctorFilter, locale, lockedDoctorId],
   );
 
   const eventsSource = useCallback(
@@ -169,6 +177,7 @@ export function StaffCalendar({ doctors }: { doctors: Doctor[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
+        {!lockedDoctorId && (
         <div className="w-64">
           <Select
             value={doctorFilter || "all"}
@@ -190,6 +199,7 @@ export function StaffCalendar({ doctors }: { doctors: Doctor[] }) {
             </SelectContent>
           </Select>
         </div>
+        )}
         <p className="text-xs text-[var(--muted-foreground)]">
           {t("noAppointments")}
         </p>
@@ -197,7 +207,7 @@ export function StaffCalendar({ doctors }: { doctors: Doctor[] }) {
 
       <div className="glass-panel rounded-2xl p-3 sm:p-4">
         <FullCalendar
-          key={`${doctorFilter}|${reloadN}`}
+          key={`${lockedDoctorId ?? doctorFilter}|${reloadN}`}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
           locale={locale === "en" ? undefined : frLocale}
