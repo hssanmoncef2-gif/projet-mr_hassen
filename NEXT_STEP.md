@@ -1,7 +1,7 @@
 # NEXT_STEP
 
-**Phases 0–6 complete.** Next: **Phase 7 — final local verification**, then
-Phase 8 deployment prep (deploy only with explicit user approval).
+**Phases 0–7 complete and verified (2026-12-15).** Only Phase 8 remains:
+deployment — **requires explicit user approval before any deploy**.
 
 ## Phase 7 checklist
 1. Clean-start procedure: `scripts/start-db.sh` → backend `pnpm build &&

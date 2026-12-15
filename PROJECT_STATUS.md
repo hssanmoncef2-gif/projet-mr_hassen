@@ -36,12 +36,18 @@ Next: Phase 7 final local verification, then Phase 8 deployment prep
 - [x] Tests: backend unit 24/24, e2e 16/16; frontend build green; runtime wiring verified
 
 ## Remaining
+- Phase 8: actual deployment — blocked on user approval
 - [x] Phase 4 — frontend UI (all page groups; placeholders replaced)
 - [x] Phase 5 — email (SMTP + dev capture), reminders, in-app notifications,
       i18n FR/EN, themes, image fallbacks
 - [x] Phase 6 — unit + e2e + RBAC + Playwright browser tests, all green
-- [ ] Phase 7 — final local verification (clean-start procedure, journeys)
-- [ ] Phase 8 — deployment prep (requires user approval before deploying)
+- [x] Phase 7 — final local verification: clean-start README, all suites
+      re-run green (backend 27 unit + 22 e2e; frontend build/lint + 9
+      Playwright), seed idempotent (2×), migrations up to date (3), no
+      secrets tracked, demo dataset restored after test-artifact cleanup
+- [x] Phase 8 prep — .env.example complete (both apps), CORS + health +
+      deployment README sections done. **Deployment itself pending explicit
+      user approval** (Vercel + Render + Render PG).
 
 ## Blockers
 None.

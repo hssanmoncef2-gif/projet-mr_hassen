@@ -218,3 +218,25 @@ Total: 9/9 (`pnpm test:e2e` in `frontend/`).
   e2e) — fixed via `setSession`; re-verified green.
 - SMTP not configured → dev capture remains the only local mail behavior;
   no delivery is claimed.
+
+## 2026-12-15 — Phase 7 final verification (all observed)
+
+| Check | Method | Result |
+|---|---|---|
+| Backend build + unit | `pnpm build`, `pnpm test` | ✅ 27/27 |
+| Backend e2e (incl. RBAC matrix) | `pnpm run test:e2e` | ✅ 22/22 |
+| Frontend build + lint | `pnpm build`, `pnpm lint` | ✅ clean |
+| Frontend browser suite | `pnpm test:e2e` (Playwright) | ✅ 9/9 |
+| Health endpoints | `curl :4000/health`, pages :3000 | ✅ DB up, pages 200 |
+| Migrations | `prisma migrate status` | ✅ up to date (3 migrations) |
+| Seed idempotency | `prisma db seed` ×2 | ✅ both runs clean |
+| Secrets sweep | `git ls-files` + grep | ✅ only .env.example tracked; no secret patterns |
+
+Cleanup note: 5 synthetic test-artifact appointments (smoke/e2e bookings
+created during development, all `@carevia-e2e.local` /
+`@carevia-verify.local` / smoke refs) were deleted from `carevia_dev`
+because they blocked the seeded slots; seeded demo data intact (5
+appointments restored by seed).
+
+MailService `MAIL_FROM` env var aligned with `.env.example` (SMTP_FROM
+still accepted as fallback).

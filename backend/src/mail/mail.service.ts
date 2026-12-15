@@ -68,7 +68,9 @@ export class MailService {
     }
 
     const from =
-      this.config.get<string>('SMTP_FROM') ?? 'Carevia <no-reply@carevia.local>';
+      this.config.get<string>('MAIL_FROM') ??
+      this.config.get<string>('SMTP_FROM') ??
+      'Carevia <no-reply@carevia.local>';
     try {
       await this.getTransporter().sendMail({
         from,
