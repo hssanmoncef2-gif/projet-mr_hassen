@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageToggle } from "@/components/language-toggle";
+import { NotificationsBell } from "@/components/notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
@@ -36,6 +37,7 @@ export async function SiteHeader({ clinicName }: { clinicName?: string | null })
         </nav>
 
         <div className="flex items-center gap-2">
+          <NotificationsBell />
           <LanguageToggle />
           <ThemeToggle />
           <Link

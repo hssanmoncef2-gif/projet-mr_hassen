@@ -7,6 +7,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
 import { BookingRequestsModule } from './requests/booking-requests.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ClinicModule } from './clinic/clinic.module.js';
 import { PeopleModule } from './people/people.module.js';
@@ -23,6 +24,7 @@ import { SchedulesModule } from './schedules/schedules.module.js';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([
       {
         // Global baseline; sensitive routes tighten this with @Throttle.

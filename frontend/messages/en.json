@@ -359,5 +359,21 @@
     "patientGrowth": "Patient growth",
     "newPatients": "New patients",
     "totalPatients": "Total patients"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications.",
+    "confirmed": "Appointment confirmed",
+    "pending": "Appointment pending approval",
+    "changed": "Appointment changed",
+    "rescheduled": "Appointment rescheduled",
+    "cancelled": "Appointment cancelled",
+    "rejected": "Appointment rejected",
+    "completed": "Appointment completed",
+    "noShow": "Appointment missed",
+    "reminder": "Appointment reminder",
+    "waitlistSlot": "Slot available (waitlist)",
+    "requestUpdate": "Your request was updated"
   }
 }

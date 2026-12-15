@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/language-toggle";
+import { NotificationsBell } from "@/components/notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/lib/auth-client";
 
@@ -163,6 +164,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
             {user.staff.roleName}
           </div>
           <div className="flex items-center gap-2">
+            <NotificationsBell />
             <LanguageToggle />
             <ThemeToggle />
             <Button size="sm" variant="outline" onClick={onLogout}>

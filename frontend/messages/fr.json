@@ -359,5 +359,21 @@
     "patientGrowth": "Croissance patients",
     "newPatients": "Nouveaux patients",
     "totalPatients": "Total patients"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Tout marquer comme lu",
+    "empty": "Aucune notification.",
+    "confirmed": "Rendez-vous confirmé",
+    "pending": "Rendez-vous en attente d'approbation",
+    "changed": "Rendez-vous modifié",
+    "rescheduled": "Rendez-vous replaniéré",
+    "cancelled": "Rendez-vous annulé",
+    "rejected": "Rendez-vous refusé",
+    "completed": "Rendez-vous terminé",
+    "noShow": "Rendez-vous manqué",
+    "reminder": "Rappel de rendez-vous",
+    "waitlistSlot": "Créneau disponible (liste d'attente)",
+    "requestUpdate": "Mise à jour de votre demande"
   }
 }
