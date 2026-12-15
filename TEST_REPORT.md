@@ -2,6 +2,50 @@
 
 Results below were actually run and observed. Updated per phase.
 
+## 2026-12-15 — Phase 3: scheduling engine
+
+### Automated tests (final run)
+| Suite | Command | Result |
+|---|---|---|
+| Backend unit | `pnpm test` | ✅ 24/24 (health 2, auth 12, slot math 10) |
+| Backend e2e | `pnpm run test:e2e` | ✅ 16/16 (health 1, booking 11, waitlist+requests 4) |
+| Build | `pnpm build` | ✅ exit 0 |
+
+### Booking engine e2e (booking.e2e-spec.ts — 11 tests)
+| Scenario | Result |
+|---|---|
+| Guest books auto-confirm service → CONFIRMED + 16-char reference | ✅ |
+| Lookup by reference+email (correct/incorrect email) | ✅ |
+| Approval-required service → PENDING | ✅ |
+| Same slot twice → second rejected | ✅ |
+| Cooldown: 0-min gap rejected, 30-min gap allowed | ✅ |
+| Same time, different doctor → allowed | ✅ |
+| **6 simultaneous bookings, one slot → exactly 1 winner, DB holds 1** | ✅ |
+| Approve PENDING → CONFIRMED + notification row | ✅ |
+| Terminal-state transition rejected | ✅ |
+| Patient cancel: deadline OK future, other patient forbidden | ✅ |
+| Past-time booking rejected; HTTP guest booking 201; public availability | ✅ |
+
+### Waitlist + requests e2e (waitlist.e2e-spec.ts — 4 tests)
+| Scenario | Result |
+|---|---|
+| Cancel → first eligible waiter NOTIFIED w/ token → claim → CONFIRMED appt | ✅ |
+| Claim token single-use (reuse rejected) | ✅ |
+| **Two simultaneous claims → exactly 1 winner** | ✅ |
+| Overdue claim → EXPIRED, claim rejected | ✅ |
+| Guest request → staff queue → OFFERED w/ note; no slot reserved; email lookup | ✅ |
+
+### Live API verification (curl)
+- Availability Dec 16 (seeded 10:00–10:30 + 10:40–10:55): 09:30 cooldown,
+  10:00/10:30 booked, 11:00 cooldown, 11:30+ available — exact expected pattern ✅
+- Lunch break slots marked unavailable ✅
+
+### Issues found & fixed during Phase 3
+- Stale Prisma client after schema change (regenerated)
+- BookingRequests/Waitlist modules missing from AppModule imports array
+- Parallel e2e specs sharing slots → separated slot calendars per spec
+- `@HttpCode(200)` needed on lookup/claim POSTs
+
 ## 2026-12-15 — Phase 2 (part 2): domain APIs
 
 ### Automated tests

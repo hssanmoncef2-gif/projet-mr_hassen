@@ -413,6 +413,8 @@ model WaitlistEntry {
 
   status        WaitlistStatus @default(WAITING)
   notifiedAt    DateTime?
+  /** Slot proposed to this entry when a matching appointment freed up. */
+  proposedStartsAt DateTime?
   claimToken    String?  @unique
   claimExpiresAt DateTime?
   matchedAppointmentId String?

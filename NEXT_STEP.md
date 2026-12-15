@@ -1,37 +1,54 @@
 # NEXT_STEP
 
-**Phase 3 — Scheduling engine** (the core business logic). Start with task 3.1.
+**Phase 4 — Frontend** (tasks 4.1–4.12). Phase 3 is COMPLETE and committed.
 
-Phase 2 is COMPLETE (schema, migrations, seed, auth, RBAC, catalog, schedules,
-people, clinic, audit — all curl-verified, unit 14/14 + e2e 1/1).
+Backend API is fully functional (unit 24/24, e2e 16/16). Frontend foundation
+exists: Next.js 16.5.1 scaffold, branded shell, design tokens, API client
+(`frontend/src/lib/api.ts`), logo placeholder.
 
-Phase 3 tasks, in order (see IMPLEMENTATION_PLAN.md):
-1. **3.1 AvailabilityService** — generate bookable slots for a doctor+service+date:
-   weekly schedule − breaks − exceptions (holiday/unavailable/block/temp-change)
-   − replacement shifts − booked appointments; duration from DoctorServiceDuration
-   or Service.defaultDurationMin; respect maxAdvanceBookingDays + clinic opening
-   hours. Unit-test heavily (edge cases: break splits, temp changes, Sat/Sun).
-2. **3.2 BookingService** — create appointment inside a transaction with a
-   per-doctor PostgreSQL advisory lock (`pg_advisory_xact_lock(hashtext(doctorId))`);
-   re-validate overlap + cooldown (ClinicSettings.cooldownMinutes, default 10)
-   server-side; status = autoConfirm ? CONFIRMED : PENDING; generate unique
-   `reference` (crypto, ≥96 bits); guest vs patient paths; audit + notification hooks.
-3. **3.3 Concurrency test** — N parallel bookings for one slot → exactly 1 wins
-   (exclusion constraint is the last line of defense; advisory lock prevents waste).
-4. **3.4 Status transitions** — approve/reject/complete/cancel/no-show + reschedule
-   (validates target slot, links rescheduledFromId) + deadline rules
-   (cancellationDeadlineHours / rescheduleDeadlineHours from settings).
-5. **3.5 Exceptions admin** — already exposed (Phase 2 schedules module); add
-   availability-aware checks where needed.
-6. **3.6 Booking requests** — create/list/offer/close queue (REQUESTS_MANAGE);
-   never reserves slots.
-7. **3.7 Waitlist** — join; on cancellation find WAITING matches (doctor/service/
-   date proximity); notify; claim via transaction + lock with claimToken +
-   claimExpiresAt (settings.waitlistClaimExpiryMinutes); release expired;
-   double-claim race test.
+## Order of work
 
-Conventions: reuse `mapPrismaError`, audit.log on mutations, Zod schemas,
-`@RequirePermissions`, unit specs beside code. Appointments module will live in
-`src/appointments/`.
+1. **4.1 Design system**: install shadcn/ui (`pnpm dlx shadcn@latest init`),
+   Motion (`pnpm add motion`), full calendar lib decision below. Build glass
+   components: Button/Card/Dialog/Input/Select/Badge(status colors)/Table.
+   Status colors: PENDING=amber, CONFIRMED=teal, COMPLETED=slate,
+   CANCELLED=gray, REJECTED=rose, NO_SHOW=orange.
+2. **4.2 i18n**: next-intl (`pnpm add next-intl`), FR default + EN, messages
+   in `frontend/messages/{fr,en}.json`, global toggle, persisted preference
+   (cookie + user.language via PATCH /api/auth/me).
+3. **4.3 Landing page**: hero, services, doctors, hours, contact, testimonials,
+   FAQ, CTA — from `GET /api/landing` + `/api/specialties` + `/api/doctors` +
+   `/api/clinic/public`. Image placeholders with fallbacks.
+4. **4.4 Patient auth pages**: /login, /register, forgot/reset password,
+   booking-reference lookup (POST /api/appointments/lookup).
+5. **4.5 Booking wizard**: specialty → doctor → date → slots
+   (GET /api/availability) → info form (additional-info checkbox) → confirm/
+   pending message. Guest + patient paths.
+6. **4.6 Patient dashboard**: /api/appointments/me, cancel (deadline errors
+   surfaced), reschedule, waitlist join (POST /api/waitlist/mine), requests.
+7. **4.7 Staff login** /staff/login + role-aware layout (permissions from
+   /api/auth/me staff.permissions).
+8. **4.8 Staff calendar**: FullCalendar 7 free core ONLY (dayGrid/timeGrid/
+   interaction). Doctor-column resource view = custom view on the free API
+   (NO premium plugins). Data from GET /api/appointments (filters), DnD →
+   PATCH /api/appointments/:id/reschedule, conflict errors surfaced.
+9. **4.9 Staff ops**: walk-ins, patients, approvals queue, requests queue,
+   waitlist queue, audit view.
+10. **4.10 Doctor calendar**: own appointments (filter by doctorId from
+    /api/auth/me staff.doctorId).
+11. **4.11 Admin dashboard**: settings, doctors/services/schedules, staff+
+    roles, landing content, opening hours.
+12. **4.12 Analytics page**: counts/workload/cancellations (aggregate from
+    /api/appointments client-side or add a small /api/analytics endpoint).
 
-Prereqs: DB running; API dev server optional (tests run standalone).
+## Conventions
+- All API calls through `frontend/src/lib/api.ts` (apiFetch handles errors).
+- Server components fetch where possible; client components for interactivity.
+- Cache Components rules: uncached fetch components wrapped in <Suspense>.
+- No hardcoded demo data in UI — everything from the API.
+- Run `pnpm build` after each page group; fix TS/lint errors immediately.
+
+## Runtime prerequisites
+- DB: `scripts/start-db.sh` (check first: `pg_isready -h 127.0.0.1 -p 5433`)
+- Backend: `cd backend && pnpm start:dev` (port 4000) — seed already applied
+- Frontend: `cd frontend && pnpm dev` (port 3000)

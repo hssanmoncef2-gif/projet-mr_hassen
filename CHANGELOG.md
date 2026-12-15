@@ -1,5 +1,57 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 3: Scheduling engine
+### Availability engine (`src/appointments/`)
+- `time.utils.ts`: UTC-naive clinic-time helpers + pure `computeDaySlots`
+  (slot tiling, break/booked/cooldown marking) — 10 unit tests
+- `AvailabilityService`: slots for doctor+service+date = weekly schedule −
+  breaks − exceptions (holiday/unavailable/block/temp-change) − replacement
+  shifts − clinic opening hours − booked slots ± cooldown; replacement shifts
+  book under the covering doctor (`coveredBy` exposed); closed-day reasons
+- `GET /api/availability` (public): verified live — lunch break blocked,
+  booked/cooldown reasons correct against seeded data
+### Booking engine
+- `AppointmentsService.createBooking`: pre-validation + transaction with
+  per-doctor `pg_advisory_xact_lock` + authoritative overlap & cooldown
+  re-checks + DB exclusion constraint as final guard; crypto 96-bit booking
+  reference; auto-confirm vs pending per service; audit + notifications
+  (in-app + captured email)
+- Guest booking `POST /api/appointments`, staff lookup by reference+email
+  (no enumeration), staff walk-ins `POST /api/appointments/staff`
+- Status transitions (approve/reject/complete/cancel/no-show) with a strict
+  transition table, audit, notifications; patient self-cancel with
+  admin-configurable deadline; reschedule (patient time-only w/ deadline,
+  staff incl. doctor reassignment) re-validating the target slot
+- `GET /api/appointments/me` (patient), staff list with filters, detail with
+  ownership/staff access control
+### No-slot requests (`src/requests/`)
+- Guest + patient request creation, staff queue, offer/close/fulfill with
+  staff note, guest status lookup by email; never reserves a slot
+### Cancellation waitlist (`src/waitlist/`)
+- Join (guest/patient, flexible or specific doctor/service, preferred dates);
+  `appointment.slot_freed` event (Nest EventEmitter, no circular deps) matches
+  the first eligible WAITING entry → NOTIFIED + claim token + expiry
+  (admin-configurable) + email claim link; claim is transactional with
+  advisory lock + conditional status transition (one winner) + slot
+  re-validation; expiry sweep; staff queue + withdrawal
+- Migration `waitlist_proposal` adds `WaitlistEntry.proposedStartsAt`
+### Tests (all observed passing)
+- Unit 24/24 (health 2, auth 12, slot math 10)
+- E2E 16/16: booking (guest CONFIRMED, pending approval, overlap rejection,
+  cooldown 0-min rejected/30-min allowed, parallel doctors, **6 simultaneous
+  bookings → exactly 1 winner**, transitions + notifications, terminal-state
+  protection, patient cancel deadline + ownership, past-time rejection, HTTP
+  guest booking, public availability) + waitlist (match→notify→claim, token
+  single-use, **double-claim race → 1 winner**, expiry, request queue flow)
+### Fixes along the way
+- Prisma client regeneration after schema change (stale client caused
+  `proposedStartsAt` validation error)
+- Module registration gap (BookingRequests/Waitlist missing from imports array)
+- Parallel e2e specs colliding on shared slots → separated slot calendars
+- POST endpoints returning 201 where 200 expected (`@HttpCode`)
+
+## 2026-12-15 — Phase 2 (part 2): domain APIs, audit, Swagger basics
+
 ## 2026-12-15 — Phase 2 (part 2): domain APIs, audit, Swagger basics
 ### Modules (all with Zod validation, audit hooks, Swagger tags/summaries)
 - `audit`: global AuditService (append-only, best-effort writes) +

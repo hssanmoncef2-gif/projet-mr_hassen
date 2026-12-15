@@ -20,10 +20,14 @@ const DEMO_PASSWORD = "CareviaDemo123!";
 
 const now = new Date();
 
+/**
+ * Times are UTC-naive clinic wall-clock times (see DECISIONS.md / time.utils).
+ * Build seeds in UTC so demo appointments line up with engine-generated slots.
+ */
 function daysFromNow(n: number, hour = 9, minute = 0): Date {
   const d = new Date(now);
-  d.setDate(d.getDate() + n);
-  d.setHours(hour, minute, 0, 0);
+  d.setUTCDate(d.getUTCDate() + n);
+  d.setUTCHours(hour, minute, 0, 0);
   return d;
 }
 

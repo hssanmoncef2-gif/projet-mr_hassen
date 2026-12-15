@@ -33,3 +33,32 @@ Registry-verified versions (npm, 2026-12-15). Use stable lines; avoid pre-releas
 - Exact TS version compatible with both scaffolds → pin at scaffold time (Phase 1)
 - In-app notification transport (SSE vs polling) → decide Phase 2, SSE preferred
 - FullCalendar custom resource view feasibility spike → first task of Phase 4 calendar work
+
+## Phase 3 decisions (scheduling engine)
+- **Time convention**: all appointment times are clinic-local wall-clock stored
+  as UTC-naive timestamps; the engine computes in UTC (deterministic across
+  server timezones). Seeds build times in UTC to match.
+- **Slot grid**: slots tile the working window from window start in
+  `durationMin` steps (duration = DoctorServiceDuration override, else
+  Service.defaultDurationMin). Off-grid times are not bookable.
+- **Cooldown semantics**: no active appointment may start/end within
+  ±cooldownMinutes of a candidate (default 10, admin-configurable); implemented
+  as overlap against the cooldown-expanded window.
+- **Race safety**: per-doctor `pg_advisory_xact_lock` inside the booking
+  transaction serializes concurrent bookings; in-transaction overlap+cooldown
+  re-checks are authoritative; the btree_gist exclusion constraint is the final
+  DB-level guarantee. Verified: 6 simultaneous bookings → exactly 1 winner.
+- **Replacement shifts**: doctor B covering doctor A on date D → A's query for
+  D returns slots under B (the doctor actually present), `coveredBy` exposed;
+  optional hour override on the shift.
+- **Statuses holding a slot**: PENDING, CONFIRMED, COMPLETED, NO_SHOW block
+  the slot; CANCELLED and REJECTED release it (and trigger waitlist matching).
+- **Reschedule**: status preserved (PENDING stays pending); patients reschedule
+  time only within `rescheduleDeadlineHours`; staff may reassign doctor/service.
+- **Waitlist matching**: `appointment.slot_freed` event via @nestjs/event-emitter
+  (avoids module circularity); first eligible WAITING entry (FIFO, flexible or
+  matching doctor/service + preferred date) gets NOTIFIED + single-use claim
+  token + expiry (`waitlistClaimExpiryMinutes`); claim re-validates the slot
+  under lock; expiry swept lazily.
+- **Booking reference**: 12 random bytes, base64url (96 bits), unique index;
+  guest lookup requires reference AND matching email.
