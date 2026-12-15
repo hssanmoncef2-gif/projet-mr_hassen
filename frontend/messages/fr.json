@@ -200,5 +200,20 @@
     "duration": "{min} min",
     "autoConfirm": "Confirmation automatique",
     "approvalRequired": "Sur approbation"
+  },
+  "staff": {
+    "overview": "Vue d'ensemble",
+    "welcome": "Bienvenue, {name}",
+    "roleLabel": "Rôle",
+    "calendar": "Agenda",
+    "approvals": "Approbations",
+    "requests": "Demandes",
+    "waitlist": "Liste d'attente",
+    "patients": "Patients",
+    "audit": "Journal d'audit",
+    "analytics": "Statistiques",
+    "admin": "Administration",
+    "signInRequired": "Connectez-vous à l'espace personnel.",
+    "overviewText": "Choisissez un espace de travail ci-dessous selon vos permissions."
   }
 }

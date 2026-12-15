@@ -200,5 +200,20 @@
     "duration": "{min} min",
     "autoConfirm": "Auto-confirmed",
     "approvalRequired": "Approval required"
+  },
+  "staff": {
+    "overview": "Overview",
+    "welcome": "Welcome, {name}",
+    "roleLabel": "Role",
+    "calendar": "Calendar",
+    "approvals": "Approvals",
+    "requests": "Requests",
+    "waitlist": "Waitlist",
+    "patients": "Patients",
+    "audit": "Audit log",
+    "analytics": "Analytics",
+    "admin": "Administration",
+    "signInRequired": "Sign in to the staff area.",
+    "overviewText": "Pick a workspace below according to your permissions."
   }
 }

@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import { StaffHome } from "@/components/staff/staff-home";
+import { StaffShell } from "@/components/staff/staff-shell";
 
 export const instant = false;
 
-export const metadata: Metadata = { title: "staff" };
+export const metadata: Metadata = { title: "Espace personnel / Staff" };
 
-export default function Page() {
-  return <ComingSoon area="staff" />;
+export default function StaffPage() {
+  return (
+    <StaffShell>
+      <StaffHome />
+    </StaffShell>
+  );
 }
