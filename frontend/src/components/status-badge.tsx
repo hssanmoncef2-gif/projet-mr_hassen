@@ -39,6 +39,32 @@ const STATUS_META: Record<
     bg: "var(--status-noshow-bg)",
     key: "noShow",
   },
+  // Waitlist / booking-request statuses (spec §13–14)
+  WAITING: {
+    fg: "var(--foreground)",
+    bg: "var(--muted)",
+    key: "waiting",
+  },
+  OPEN: {
+    fg: "var(--foreground)",
+    bg: "var(--muted)",
+    key: "open",
+  },
+  OFFERED: {
+    fg: "var(--status-confirmed)",
+    bg: "var(--status-confirmed-bg)",
+    key: "offered",
+  },
+  FULFILLED: {
+    fg: "var(--status-completed)",
+    bg: "var(--status-completed-bg)",
+    key: "fulfilled",
+  },
+  CLOSED: {
+    fg: "var(--status-cancelled)",
+    bg: "var(--status-cancelled-bg)",
+    key: "closed",
+  },
 };
 
 export function StatusBadge({

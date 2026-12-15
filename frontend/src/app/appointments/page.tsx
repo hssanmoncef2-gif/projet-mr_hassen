@@ -1,10 +1,31 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import { getTranslations } from "next-intl/server";
+import { PatientDashboard } from "@/components/appointments/patient-dashboard";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { apiGetSafe, type ClinicPublic } from "@/lib/content";
 
+/** Cookie-based locale makes this a dynamic route. */
 export const instant = false;
 
-export const metadata: Metadata = { title: "appointments" };
+export const metadata: Metadata = { title: "Mes rendez-vous / Appointments" };
 
-export default function Page() {
-  return <ComingSoon area="appointments" />;
+export default async function AppointmentsPage() {
+  const t = await getTranslations("appointments");
+  const clinic = await apiGetSafe<ClinicPublic>("/api/clinic/public");
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <SiteHeader clinicName={clinic?.clinicName} />
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+        <h1 className="text-3xl font-semibold tracking-tight">
+          {t("title")}
+        </h1>
+        <div className="mt-6">
+          <PatientDashboard />
+        </div>
+      </main>
+      <SiteFooter clinic={clinic} />
+    </div>
+  );
 }

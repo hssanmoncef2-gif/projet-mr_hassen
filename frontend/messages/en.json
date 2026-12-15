@@ -76,7 +76,12 @@
     "completed": "Completed",
     "cancelled": "Cancelled",
     "rejected": "Rejected",
-    "noShow": "No-show"
+    "noShow": "No-show",
+    "waiting": "Waiting",
+    "open": "Open",
+    "offered": "Offered",
+    "fulfilled": "Fulfilled",
+    "closed": "Closed"
   },
   "nav": {
     "home": "Home",
@@ -168,7 +173,18 @@
     "with": "with",
     "noAppointments": "No appointments.",
     "waitlist": "Waitlist",
-    "requests": "My requests"
+    "requests": "My requests",
+    "signInRequired": "Sign in to view your appointments.",
+    "loadError": "Could not load your appointments.",
+    "rescheduleTitle": "New slot",
+    "waitlistJoined": "You are on the waitlist.",
+    "withdraw": "Withdraw",
+    "myWaitlist": "Waitlist",
+    "myRequests": "Appointment requests",
+    "preferredDates": "Preferred dates",
+    "preferredTimes": "Preferred times",
+    "empty": "Nothing yet.",
+    "requestSent": "Request sent."
   },
   "landing": {
     "heroTitle": "Your health, made simple",

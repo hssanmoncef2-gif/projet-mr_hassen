@@ -76,7 +76,12 @@
     "completed": "Terminé",
     "cancelled": "Annulé",
     "rejected": "Refusé",
-    "noShow": "No-show"
+    "noShow": "No-show",
+    "waiting": "En attente",
+    "open": "Ouverte",
+    "offered": "Proposée",
+    "fulfilled": "Honorée",
+    "closed": "Fermée"
   },
   "nav": {
     "home": "Accueil",
@@ -168,7 +173,18 @@
     "with": "avec",
     "noAppointments": "Aucun rendez-vous.",
     "waitlist": "Liste d'attente",
-    "requests": "Mes demandes"
+    "requests": "Mes demandes",
+    "signInRequired": "Connectez-vous pour consulter vos rendez-vous.",
+    "loadError": "Impossible de charger vos rendez-vous.",
+    "rescheduleTitle": "Nouveau créneau",
+    "waitlistJoined": "Inscription à la liste d'attente enregistrée.",
+    "withdraw": "Se retirer",
+    "myWaitlist": "Liste d'attente",
+    "myRequests": "Demandes de rendez-vous",
+    "preferredDates": "Dates préférées",
+    "preferredTimes": "Heures préférées",
+    "empty": "Rien pour le moment.",
+    "requestSent": "Demande envoyée."
   },
   "landing": {
     "heroTitle": "Votre santé, en toute sérénité",

@@ -3,10 +3,10 @@
 Last updated: 2026-12-15 (Phase 1 complete)
 
 ## Current phase
-Phase 4 — Frontend: 4.1–4.5 **DONE** (design system, i18n, landing page,
-patient/staff auth UI, booking wizard `/book` guest + patient — build +
-lint green, flows verified against the real API). Next: 4.6 patient
-dashboard. `/appointments`, `/staff`, `/doctor`,
+Phase 4 — Frontend: 4.1–4.6 **DONE** (design system, i18n, landing page,
+auth UI, booking wizard, patient dashboard). Next: 4.7 staff layout →
+4.8/4.9 staff calendar + ops, 4.10 doctor calendar, 4.11 admin, 4.12
+analytics. `/appointments`, `/staff`, `/doctor`,
 `/admin` are temporary ComingSoon placeholders, NOT finished dashboards.
 
 ## Environment (verified 2026-12-15)

@@ -1,5 +1,16 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 4.6: patient dashboard
+- `/appointments` placeholder replaced with the real patient dashboard
+  (spec §12): upcoming/past appointment lists with StatusBadge, cancel with
+  optional reason (server deadline errors surfaced), reschedule via live
+  availability slot picker, waitlist entries + withdraw, no-slot requests
+  list, join-waitlist and request-appointment forms (Base UI selects)
+- StatusBadge extended: WAITING/OPEN/OFFERED/FULFILLED/CLOSED (+fr/en labels)
+- 10 new `appointments.*` i18n keys (fr/en)
+- Verified: build + lint clean; `/appointments` 200 (FR); API payloads match
+  frontend types (me/waitlist/requests checked against seeded patient)
+
 ## 2026-12-15 — Phase 4.5: booking wizard
 ### Backend (additive)
 - `POST /api/appointments/book` — authenticated patient booking (new
