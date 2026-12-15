@@ -47,7 +47,28 @@
     "to": "To",
     "today": "Today",
     "noResults": "No results",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "bookNow": "Book appointment",
+    "learnMore": "Learn more",
+    "contactUs": "Contact us",
+    "openingHours": "Opening hours",
+    "closed": "Closed",
+    "openFrom": "Open from {open} to {close}",
+    "address": "Address",
+    "contact": "Contact",
+    "footerNote": "Medical appointment booking platform — demonstration project. Synthetic data only.",
+    "dayNames": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "comingSoon": "Coming soon",
+    "logout": "Sign out",
+    "notSignedIn": "You are not signed in."
   },
   "status": {
     "pending": "Pending",
@@ -88,7 +109,12 @@
     "checkStatus": "Check status",
     "referenceNotFound": "No appointment found with this reference and email.",
     "passwordMin": "At least 10 characters",
-    "createAccountAfterBooking": "Create an account to track your appointments"
+    "createAccountAfterBooking": "Create an account to track your appointments",
+    "invalidCredentials": "Invalid email or password.",
+    "somethingWrong": "Something went wrong. Please try again.",
+    "passwordsMismatch": "Passwords do not match.",
+    "backToLogin": "Back to sign in",
+    "staffOnly": "Staff only area."
   },
   "booking": {
     "title": "Book an appointment",
@@ -132,5 +158,20 @@
     "noAppointments": "No appointments.",
     "waitlist": "Waitlist",
     "requests": "My requests"
+  },
+  "landing": {
+    "heroTitle": "Your health, made simple",
+    "heroSubtitle": "Book appointments with the clinic's doctors in a few clicks. Instant confirmation or quick staff approval.",
+    "servicesTitle": "Our services",
+    "servicesSubtitle": "Complete care for the whole family",
+    "doctorsTitle": "Our doctors",
+    "doctorsSubtitle": "An experienced team at your service",
+    "testimonialsTitle": "Testimonials",
+    "faqTitle": "Frequently asked questions",
+    "infoTitle": "Find us",
+    "bookCta": "Book an appointment now",
+    "duration": "{min} min",
+    "autoConfirm": "Auto-confirmed",
+    "approvalRequired": "Approval required"
   }
 }

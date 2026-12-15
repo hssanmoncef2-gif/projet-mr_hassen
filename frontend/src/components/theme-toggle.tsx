@@ -1,16 +1,22 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
+
+const noopSubscribe = () => () => {};
 
 /** Light/dark toggle (spec §20): light is the default theme. */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const t = useTranslations("common");
 
-  useEffect(() => setMounted(true), []);
+  // true only after hydration (avoids SSR/client markup mismatch)
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
 
   if (!mounted) {
     return (

@@ -13,6 +13,10 @@ import {
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
+function writeLocaleCookie(next: Locale) {
+  document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=31536000;samesite=lax`;
+}
+
 /**
  * Global FR/EN toggle (spec §19): sets the locale cookie, re-renders the
  * tree, and — when signed in — syncs the user's persisted preference.
@@ -25,7 +29,7 @@ export function LanguageToggle() {
 
   function switchTo(next: Locale) {
     if (next === locale) return;
-    document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=31536000;samesite=lax`;
+    writeLocaleCookie(next);
 
     const token =
       typeof window !== "undefined"

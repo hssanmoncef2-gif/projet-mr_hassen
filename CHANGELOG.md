@@ -1,5 +1,50 @@
 # Carevia — Changelog
 
+## 2026-12-15 — Phase 4.3–4.4: landing page + patient/staff auth UI (resumed session)
+### Recovery
+- Resumed after DSH crash mid-Phase-4.4; frontend build was failing.
+- Root cause (reproduced with full log): `src/lib/auth-client.ts` contained
+  JSX but used the `.ts` extension → Turbopack parse error
+  (`Expected '>', got 'ident'` at `AuthContext.Provider`). Fixed by renaming
+  to `auth-client.tsx` (imports are extensionless, no other change).
+### New (4.3 landing page)
+- `src/app/page.tsx` landing: hero, services, doctors, opening hours,
+  contact, testimonials, FAQ, CTA — all from API (`/api/landing`,
+  `/api/services`, `/api/doctors`, `/api/clinic/public`), no hardcoded data
+- `src/components/{site-header,site-footer,reveal}.tsx`, `src/lib/content.ts`
+  (typed API helpers + image fallbacks), `public/images/` placeholders
+- Removed unused `/api/specialties` fetch from landing (lint: unused var)
+### New (4.4 auth UI)
+- `src/lib/auth-client.tsx`: AuthProvider (session restore via access token
+  or httpOnly refresh cookie), `useAuth`, `postAndStoreSession`
+- `src/components/auth-shell.tsx` + forms: login, register, forgot, reset,
+  staff-login, booking-reference lookup
+- Routes: `/login`, `/register`, `/forgot-password`, `/reset-password`,
+  `/lookup`, `/staff/login`; temporary `ComingSoon` placeholders at
+  `/appointments`, `/staff`, `/doctor`, `/admin` (NOT finished dashboards)
+### Fixes (lint + runtime i18n)
+- `theme-toggle.tsx`: replaced `useEffect(setMounted)` with
+  `useSyncExternalStore` (react-hooks/set-state-in-effect error)
+- `language-toggle.tsx`: cookie write moved to module-level helper
+  (react-hooks/immutability error)
+- `not-found.tsx`: `nav.home` was looked up under `common` namespace →
+  MISSING_MESSAGE; switched to root namespace
+- `page.tsx` opening hours: `t("common.dayNames")` on an array message →
+  INVALID_MESSAGE; now uses `t.raw("common.dayNames")`
+### Verification (all observed)
+- `pnpm build` green; `pnpm lint` clean (0 errors/warnings)
+- Prod server :3000 — `/`, `/login`, `/register`, `/forgot-password`,
+  `/reset-password`, `/lookup`, `/staff/login`, placeholders: 200;
+  unknown route: 404; zero MISSING_MESSAGE/INVALID_MESSAGE in server log;
+  FR content renders (day names, CTA)
+- Auth flows vs real backend (synthetic data, curl): register 201 +
+  accessToken, `/me` 200, refresh via httpOnly cookie 200, logout 200
+  (refresh family revoked; access JWT valid until TTL by design),
+  forgot-password 202 `{ok:true}` (anti-enumeration) + email captured in
+  dev mode, reset-password 200 → login with new password 200 → token reuse
+  401, staff login (admin seed) 200, patient rejected at `/staff/login` 403,
+  guest lookup returns `{found:false}` for unknown reference (by design)
+
 ## 2026-12-15 — Phase 3: Scheduling engine
 ### Availability engine (`src/appointments/`)
 - `time.utils.ts`: UTC-naive clinic-time helpers + pure `computeDaySlots`

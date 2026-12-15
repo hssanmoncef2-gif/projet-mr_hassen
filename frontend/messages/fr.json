@@ -47,7 +47,28 @@
     "to": "Jusqu'au",
     "today": "Aujourd'hui",
     "noResults": "Aucun résultat",
-    "viewAll": "Tout voir"
+    "viewAll": "Tout voir",
+    "bookNow": "Prendre rendez-vous",
+    "learnMore": "En savoir plus",
+    "contactUs": "Nous contacter",
+    "openingHours": "Horaires d'ouverture",
+    "closed": "Fermé",
+    "openFrom": "Ouvert de {open} à {close}",
+    "address": "Adresse",
+    "contact": "Contact",
+    "footerNote": "Plateforme de prise de rendez-vous médicaux — projet de démonstration. Données synthétiques uniquement.",
+    "dayNames": [
+      "Dimanche",
+      "Lundi",
+      "Mardi",
+      "Mercredi",
+      "Jeudi",
+      "Vendredi",
+      "Samedi"
+    ],
+    "comingSoon": "Bientôt disponible",
+    "logout": "Se déconnecter",
+    "notSignedIn": "Vous n'êtes pas connecté."
   },
   "status": {
     "pending": "En attente",
@@ -88,7 +109,12 @@
     "checkStatus": "Consulter le statut",
     "referenceNotFound": "Aucun rendez-vous trouvé avec cette référence et cet e-mail.",
     "passwordMin": "10 caractères minimum",
-    "createAccountAfterBooking": "Créer un compte pour suivre vos rendez-vous"
+    "createAccountAfterBooking": "Créer un compte pour suivre vos rendez-vous",
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
+    "somethingWrong": "Une erreur est survenue. Veuillez réessayer.",
+    "passwordsMismatch": "Les mots de passe ne correspondent pas.",
+    "backToLogin": "Retour à la connexion",
+    "staffOnly": "Réservé au personnel de la clinique."
   },
   "booking": {
     "title": "Prendre rendez-vous",
@@ -132,5 +158,20 @@
     "noAppointments": "Aucun rendez-vous.",
     "waitlist": "Liste d'attente",
     "requests": "Mes demandes"
+  },
+  "landing": {
+    "heroTitle": "Votre santé, en toute sérénité",
+    "heroSubtitle": "Prenez rendez-vous en quelques clics avec les médecins de la clinique. Confirmation immédiate ou approbation rapide par notre équipe.",
+    "servicesTitle": "Nos services",
+    "servicesSubtitle": "Des soins complets pour toute la famille",
+    "doctorsTitle": "Nos médecins",
+    "doctorsSubtitle": "Une équipe expérimentée et à votre écoute",
+    "testimonialsTitle": "Témoignages",
+    "faqTitle": "Questions fréquentes",
+    "infoTitle": "Nous trouver",
+    "bookCta": "Prendre rendez-vous maintenant",
+    "duration": "{min} min",
+    "autoConfirm": "Confirmation automatique",
+    "approvalRequired": "Sur approbation"
   }
 }

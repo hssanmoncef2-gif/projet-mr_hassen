@@ -28,8 +28,9 @@ export async function apiFetch<T>(
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
     },
-    // Opt into cookie-based auth (refresh token) where needed.
-    credentials: init?.credentials ?? "same-origin",
+    // Cross-origin API on localhost: send cookies (refresh token) —
+    // same-site fetches keep SameSite=Lax cookies working.
+    credentials: init?.credentials ?? "include",
     ...("next" in (init ?? {}) ? { next: init!.next } : {}),
   });
 

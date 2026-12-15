@@ -140,3 +140,36 @@ designed); E2E suites in Phase 6 will raise limits via test config.
   in Phase 6 (planned).
 - `pnpm test` requires at least one spec file (vitest exits 1 otherwise) — satisfied
   from Phase 1 onward.
+## 2026-12-15 — Phase 4.3–4.4 resumed session (build fix + auth verification)
+
+### Build / lint
+| Check | Command | Result |
+|---|---|---|
+| Prod build (before fix) | `pnpm build` | ❌ Turbopack parse error `auth-client.ts:111` (JSX in `.ts`) |
+| Prod build (after rename to `.tsx`) | `pnpm build` | ✅ exit 0, 12 routes |
+| Lint (before) | `pnpm lint` | ❌ 2 errors + 1 warning |
+| Lint (after) | `pnpm lint` | ✅ clean |
+
+### Runtime pages (prod server :3000, `curl`)
+`/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/lookup`,
+`/staff/login`, `/appointments`, `/staff`, `/doctor`, `/admin` → 200;
+unknown route → 404. Server log: 0 MISSING_MESSAGE / INVALID_MESSAGE after
+namespace + `t.raw` fixes. FR content verified in HTML.
+
+### Auth flows vs backend :4000 (synthetic data only)
+| Flow | Result |
+|---|---|
+| POST /api/auth/patient/register | ✅ 201 + accessToken |
+| GET /api/auth/me (bearer) | ✅ 200 |
+| POST /api/auth/refresh (httpOnly cookie) | ✅ 200 |
+| POST /api/auth/logout | ✅ 200; refresh family revoked (access JWT valid until TTL — stateless design) |
+| POST /api/auth/forgot-password | ✅ 202 `{ok:true}` (anti-enumeration); email captured in EmailMessage table (dev mode, never sent) |
+| POST /api/auth/reset-password (token from captured mail) | ✅ 200; reuse → 401 |
+| Login with reset password | ✅ 200 |
+| POST /api/auth/staff/login (seeded admin) | ✅ 200 |
+| Patient at /staff/login | ✅ rejected 403 |
+| POST /api/appointments/lookup (unknown ref) | ✅ `{found:false}` (anti-enumeration, by design) |
+
+### Notes
+- SMTP not configured → dev capture mode; no email delivery claimed.
+- Backend untouched this session; previous unit 24/24 + e2e 16/16 stand.
