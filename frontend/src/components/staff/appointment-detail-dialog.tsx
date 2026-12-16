@@ -115,51 +115,65 @@ export function AppointmentDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center justify-between gap-2">
-            {t("details")}
-            <StatusBadge status={appointment.status} />
-          </DialogTitle>
-          <DialogDescription className="sr-only">
-            {t("details")}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="max-w-md overflow-hidden p-0">
+        {/* Patient header band — avatar initials, name, reference, big status pill */}
+        <div className="flex items-start gap-4 border-b border-[var(--border)] bg-[var(--surface-2)] p-6">
+          <span
+            aria-hidden
+            className="font-display grid size-16 shrink-0 place-items-center rounded-2xl bg-[var(--primary)] text-xl font-bold text-[var(--primary-foreground)] shadow-[var(--shadow-card)]"
+          >
+            {appointment.patientName
+              .split(" ")
+              .map((p) => p[0])
+              .slice(0, 2)
+              .join("")
+              .toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <DialogHeader className="items-start gap-0 text-start">
+              <span className="font-mono text-xs text-[var(--muted-foreground)]">
+                #{appointment.reference}
+              </span>
+              <DialogTitle className="font-display text-xl font-bold tracking-tight">
+                {appointment.patientName}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                {t("details")}
+              </DialogDescription>
+            </DialogHeader>
+            {appointment.guestEmail ? (
+              <p className="mt-0.5 truncate text-sm text-[var(--muted-foreground)]">
+                {appointment.guestEmail}
+              </p>
+            ) : null}
+          </div>
+          <StatusBadge status={appointment.status} className="shrink-0 px-3 py-1.5 text-[0.8rem]" />
+        </div>
 
-        <dl className="space-y-2 text-sm">
-          <div className="flex justify-between gap-3">
-            <dt className="text-[var(--muted-foreground)]">
-              {fmtDate(appointment.startsAt, locale)} · {fmtTime(appointment.startsAt)}–
-              {fmtTime(appointment.endsAt)}
-            </dt>
+        <div className="space-y-5 p-6">
+          <div className="surface-sunken flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm">
+            <span className="font-semibold">
+              {fmtDate(appointment.startsAt, locale)}
+            </span>
+            <span dir="ltr" className="font-mono font-semibold text-[var(--primary)]">
+              {fmtTime(appointment.startsAt)}–{fmtTime(appointment.endsAt)}
+            </span>
           </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-[var(--muted-foreground)]">{tCommon("patient")}</dt>
-            <dd className="text-right font-medium">
-              {appointment.patientName}
-              {appointment.guestEmail ? (
-                <span className="block text-xs font-normal text-[var(--muted-foreground)]">
-                  {appointment.guestEmail}
-                </span>
-              ) : null}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-[var(--muted-foreground)]">{tCommon("doctor")}</dt>
-            <dd className="text-right font-medium">{appointment.doctorName}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-[var(--muted-foreground)]">{tCommon("service")}</dt>
-            <dd className="text-right font-medium">{appointment.serviceName}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-[var(--muted-foreground)]">{tApp("reference")}</dt>
-            <dd className="text-right font-mono text-xs">{appointment.reference}</dd>
-          </div>
-        </dl>
+
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <div>
+              <dt className="eyebrow">{tCommon("doctor")}</dt>
+              <dd className="mt-1 font-semibold">{appointment.doctorName}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow">{tCommon("service")}</dt>
+              <dd className="mt-1 font-semibold">{appointment.serviceName}</dd>
+            </div>
+          </dl>
+        </div>
 
         {visible.length > 0 && (
-          <div className="space-y-3">
+          <div className="surface-sunken space-y-3 border-t border-[var(--border)] p-6">
             {(pendingAction || reason !== "") && (
               <div className="space-y-1.5">
                 <Label htmlFor="appt-reason">{t("reason")}</Label>
@@ -179,6 +193,7 @@ export function AppointmentDetailDialog({
                   variant={a.variant}
                   disabled={busy}
                   onClick={() => act(a.status, a.needsReason)}
+                  className="rounded-full"
                 >
                   {t(a.labelKey)}
                 </Button>

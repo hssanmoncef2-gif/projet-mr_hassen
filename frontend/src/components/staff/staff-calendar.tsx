@@ -172,6 +172,13 @@ export function StaffCalendar({
       const twoLine = tall && !isList && !isMonth;
       const statusLabel = tStatus(STATUS_I18N[status] ?? "pending");
       const title = `${statusLabel} · ${p.doctorName ?? ""} · ${p.serviceName ?? ""}`;
+      const initials = (p.patientName ?? "")
+        .split(" ")
+        .map((w) => w[0])
+        .filter(Boolean)
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
       const line1 = (
         <>
           {dot && (
@@ -189,9 +196,18 @@ export function StaffCalendar({
           .filter(Boolean)
           .join(" · ");
         return (
-          <div className="cal-chip cal-chip-col" title={title}>
-            <span className="flex min-w-0 items-center gap-1.5">{line1}</span>
-            <span className="cal-chip-meta">{meta}</span>
+          <div className="cal-chip-rich" title={title}>
+            <span
+              aria-hidden
+              className="cal-chip-avatar"
+              style={dot ? { background: dot } : undefined}
+            >
+              {initials || "?"}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 items-center gap-1.5">{line1}</span>
+              <span className="cal-chip-meta">{meta}</span>
+            </span>
           </div>
         );
       }

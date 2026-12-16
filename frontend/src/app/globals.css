@@ -650,11 +650,105 @@
   box-shadow: inset 0 -2px 0 0 var(--brass);
 }
 
-/* Event chips — squared tinted surface + status bar, readable at any slot size */
+/* Today's column + the current-time line get a soft brand wash, like a
+   live "now" spotlight. */
 .carevia-calendar .cal-ev {
   border: 0;
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) * 1.1);
   overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+}
+/* Hover lift on an appointment chip — a visible affordance that it can be
+   dragged to reschedule (grab cursor comes from FullCalendar's own
+   draggable attribute; this just makes the invitation visible). */
+.carevia-calendar .cal-ev:hover {
+  transform: translateY(-1px) scale(1.012);
+  box-shadow: var(--shadow-raised);
+  filter: saturate(1.08);
+  cursor: grab;
+  z-index: 4;
+}
+.carevia-calendar .cal-ev:active {
+  cursor: grabbing;
+  transform: scale(0.99);
+}
+/* Mid-drag ghost + the slot the pointer is hovering over */
+.carevia-calendar .cal-ev.fc-event-dragging,
+.carevia-calendar [class*="dragging"] {
+  box-shadow: var(--shadow-raised);
+  filter: saturate(1.15) brightness(1.02);
+  outline: 2px dashed var(--primary);
+  outline-offset: 2px;
+}
+.carevia-calendar [class*="mirror"] {
+  opacity: 0.85;
+}
+
+/* "Now" line — a thin brand-coloured thread with a pulsing dot, instead of
+   the default hairline. */
+.carevia-calendar [class*="now-indicator-line"] {
+  border-color: var(--brass) !important;
+  height: 2px;
+}
+.carevia-calendar [class*="now-indicator-arrow"] {
+  border-color: var(--brass) transparent transparent transparent !important;
+}
+.carevia-calendar [class*="now-indicator"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--brass) 25%, transparent);
+  animation: now-pulse 2s ease-in-out infinite;
+}
+@keyframes now-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--brass) 25%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--brass) 10%, transparent);
+  }
+}
+
+/* Resource/day header cards — rounded tab with a bold colour wash, close to
+   the "doctor column" look of a scheduling board. Colour comes from the
+   per-column accent set inline by staff-calendar.tsx (--col-accent). */
+.carevia-calendar [role="columnheader"],
+.carevia-calendar th[class*="col-header"] {
+  padding-block: 0.4rem;
+}
+.carevia-calendar .cal-doc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-xl);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #fff;
+  background: var(--col-accent, var(--primary));
+  box-shadow: var(--shadow-card);
+}
+.cal-doc-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  font-size: 0.65rem;
+  font-weight: 800;
 }
 .carevia-calendar .cal-ev-pending {
   background: var(--status-pending-bg);
@@ -728,6 +822,29 @@
   font-weight: 550;
   opacity: 0.85;
   white-space: nowrap;
+}
+/* Rich two-line chip: avatar-initials circle beside time/patient + meta —
+   the "photo card" feel of a scheduling board, without needing real photos. */
+.cal-chip-rich {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 2px;
+}
+.cal-chip-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px color-mix(in oklab, #000 8%, transparent) inset;
 }
 .cal-dot {
   display: inline-block;
