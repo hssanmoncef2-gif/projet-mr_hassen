@@ -28,15 +28,21 @@ import {
 import { ApiError, apiFetch } from "@/lib/api";
 import { authHeaders } from "@/lib/auth-client";
 import {
-  AppointmentDetailDialog,
+  AppointmentDetailCard,
+  CAL_CLASS,
+  STATUS_I18N,
+  calClass,
   type DetailAppointment,
-} from "@/components/staff/appointment-detail-dialog";
+  type CardAnchor,
+} from "@/components/staff/appointment-detail-card";
 import type { Doctor } from "@/lib/content";
 
 /**
- * Staff calendar (spec §16): FullCalendar 7 free core (dayGrid + timeGrid +
- * interaction), DB-backed events, drag-and-drop rescheduling with conflict
- * revert, click-for-details + status actions. Times are clinic-local stored
+ * Staff calendar (spec §16 + "Ink & Brass" board redesign): FullCalendar 7
+ * free core (dayGrid + timeGrid + interaction), DB-backed events rendered as
+ * reference-style tinted blocks (patient name chip + time + doctor +
+ * service), drag-and-drop rescheduling with conflict revert, click for the
+ * floating detail card with status actions. Times are clinic-local stored
  * UTC-naive → timeZone: "UTC" renders wall-clock times as-is.
  */
 
@@ -54,39 +60,6 @@ interface ApiAppointment {
 }
 
 /** Vivid gradient chip per status (see .cal-ev-* in globals.css). */
-const CAL_CLASS: Record<string, string> = {
-  PENDING: "cal-ev-pending",
-  CONFIRMED: "cal-ev-confirmed",
-  COMPLETED: "cal-ev-completed",
-  CANCELLED: "cal-ev-cancelled",
-  REJECTED: "cal-ev-rejected",
-  NO_SHOW: "cal-ev-noshow",
-};
-
-const STATUS_I18N: Record<string, string> = {
-  PENDING: "pending",
-  CONFIRMED: "confirmed",
-  COMPLETED: "completed",
-  CANCELLED: "cancelled",
-  REJECTED: "rejected",
-  NO_SHOW: "noShow",
-};
-
-/** Doctor accent dots — stable per position in the doctors list. */
-const DOC_HUES = [
-  "#1f3fbf",
-  "#12a594",
-  "#7c5cd6",
-  "#e2573a",
-  "#2f9e6e",
-  "#2b6cb0",
-  "#d9921c",
-  "#c4336b",
-];
-
-function calClass(status: string): string {
-  return `cal-ev ${CAL_CLASS[status] ?? CAL_CLASS.PENDING}`;
-}
 
 /** True below md breakpoint — drives the mobile agenda view. */
 function useIsMobile(): boolean {
@@ -101,19 +74,17 @@ function useIsMobile(): boolean {
   return mobile;
 }
 
-const STATUS_BAR: Record<string, string> = {
-  PENDING: "var(--status-pending-bar)",
-  CONFIRMED: "var(--status-confirmed-bar)",
-  COMPLETED: "var(--status-completed-bar)",
-  CANCELLED: "var(--status-cancelled-bar)",
-  REJECTED: "var(--status-rejected-bar)",
-  NO_SHOW: "var(--status-noshow-bar)",
-};
-
 function patientLabel(a: ApiAppointment): string {
   return a.patient
     ? `${a.patient.firstName} ${a.patient.lastName}`
     : (a.guestFullName ?? "—");
+}
+
+function fmtHM(d: Date | null | undefined): string {
+  if (!d) return "";
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(
+    d.getUTCMinutes(),
+  ).padStart(2, "0")}`;
 }
 
 export function StaffCalendar({
@@ -133,91 +104,69 @@ export function StaffCalendar({
   const [statusFilter, setStatusFilter] = useState("");
   const [reloadN, setReloadN] = useState(0);
   const [selected, setSelected] = useState<DetailAppointment | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [anchor, setAnchor] = useState<CardAnchor | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const bump = useCallback(() => setReloadN((n) => n + 1), []);
 
-  const docColor = useCallback(
-    (id: string) => {
-      const i = doctors.findIndex((d) => d.id === id);
-      return DOC_HUES[(i < 0 ? 0 : i) % DOC_HUES.length];
-    },
-    [doctors],
-  );
-
   /**
-   * Rich chip: time + patient (+ status word when tall), and for tall
-   * timeGrid events a second meta line with doctor · service (.cal-chip-col).
+   * Reference board block, adaptive to the row height: ≥60min shows the full
+   * stack (saturated patient-name chip, time range, doctor, service ·
+   * status); 30min blocks compress to chip + one meta line so they never
+   * overflow their slot; month bars and agenda rows stay a single line.
+   * The status word stays on the block so colour alone never carries status.
    */
   const renderEvent = useCallback(
     (arg: EventDisplayInfo) => {
       const p = arg.event.extendedProps as Record<string, string | null>;
-      const dot = p.doctorId ? docColor(p.doctorId) : undefined;
       const isList = arg.view.type.startsWith("list");
       const isMonth = arg.view.type.startsWith("dayGrid");
       const status = String(p.status ?? "");
-      // Show the status word when the block is tall enough to stay readable;
-      // it is always exposed via title for assistive tech / hover.
       const startMs = arg.event.start?.getTime();
       const endMs = arg.event.end?.getTime();
       const minutes =
         startMs !== undefined && endMs !== undefined
           ? Math.round((endMs - startMs) / 60_000)
           : 0;
-      const tall = minutes >= 60;
-      // Two-line layout only where there is vertical room (timeGrid, ≥60min);
-      // month bars and agenda rows stay single-line. Line 1 = time + patient;
-      // line 2 = status · doctor · service (status first so it never truncates
-      // away — color alone must not carry status).
-      const twoLine = tall && !isList && !isMonth;
+      const inTimeGrid = !isList && !isMonth;
+      const rich = inTimeGrid && minutes >= 60;
+      const mid = inTimeGrid && minutes >= 30 && !rich;
       const statusLabel = tStatus(STATUS_I18N[status] ?? "pending");
       const title = `${statusLabel} · ${p.doctorName ?? ""} · ${p.serviceName ?? ""}`;
-      const initials = (p.patientName ?? "")
-        .split(" ")
-        .map((w) => w[0])
-        .filter(Boolean)
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
-      const line1 = (
-        <>
-          {dot && (
-            <span className="cal-dot h-1.5 w-1.5" style={{ background: dot }} />
-          )}
-          {!isList && <span className="cal-chip-time">{arg.timeText}</span>}
-          <span className="cal-chip-name">{p.patientName}</span>
-          {!twoLine && tall && (
-            <span className="cal-chip-status">{statusLabel}</span>
-          )}
-        </>
-      );
-      if (twoLine) {
-        const meta = [statusLabel, p.doctorName, p.serviceName]
+      if (!rich && !mid) {
+        return (
+          <div className="cal-block cal-block-inline" title={title}>
+            <span className="cal-block-name">{p.patientName}</span>
+            {!isList && <span className="cal-block-time">{arg.timeText}</span>}
+          </div>
+        );
+      }
+      const range = arg.event.end
+        ? `${fmtHM(arg.event.start)} – ${fmtHM(arg.event.end)}`
+        : arg.timeText;
+      if (mid) {
+        const meta = [range, p.doctorName, p.serviceName, statusLabel]
           .filter(Boolean)
           .join(" · ");
         return (
-          <div className="cal-chip-rich" title={title}>
-            <span
-              aria-hidden
-              className="cal-chip-avatar"
-              style={dot ? { background: dot } : undefined}
-            >
-              {initials || "?"}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="flex min-w-0 items-center gap-1.5">{line1}</span>
-              <span className="cal-chip-meta">{meta}</span>
-            </span>
+          <div className="cal-block" title={title}>
+            <span className="cal-block-name">{p.patientName}</span>
+            <span className="cal-block-svc">{meta}</span>
           </div>
         );
       }
       return (
-        <div className="cal-chip" title={title}>
-          {line1}
+        <div className="cal-block" title={title}>
+          <span className="cal-block-name">{p.patientName}</span>
+          <span className="cal-block-time">{range}</span>
+          <span className="cal-block-doc">{p.doctorName}</span>
+          <span className="cal-block-svc">
+            {p.serviceName} · {statusLabel}
+          </span>
         </div>
       );
     },
-    [docColor, tStatus],
+    [tStatus],
   );
 
   const fetchEvents = useCallback(
@@ -295,6 +244,7 @@ export function StaffCalendar({
 
   function onEventClick(arg: EventClickInfo) {
     const p = arg.event.extendedProps as Record<string, string | null>;
+    setSelectedId(arg.event.id);
     setSelected({
       id: arg.event.id,
       reference: String(p.reference ?? ""),
@@ -306,7 +256,13 @@ export function StaffCalendar({
       patientName: String(p.patientName ?? ""),
       guestEmail: p.guestEmail ?? null,
     });
-    setDialogOpen(true);
+    setAnchor({ x: arg.jsEvent.clientX, y: arg.jsEvent.clientY });
+  }
+
+  function closeCard() {
+    setSelected(null);
+    setAnchor(null);
+    setSelectedId(null);
   }
 
   return (
@@ -381,31 +337,6 @@ export function StaffCalendar({
       )}
 
       <div className="carevia-calendar surface-card rounded-2xl p-3 sm:p-4">
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
-          {Object.keys(CAL_CLASS).map((s) => (
-            <span key={s} className="inline-flex items-center gap-1.5">
-              <span
-                className="cal-dot h-2.5 w-2.5"
-                style={{ background: STATUS_BAR[s] }}
-              />
-              {tStatus(STATUS_I18N[s])}
-            </span>
-          ))}
-          {!lockedDoctorId && doctors.length > 0 && (
-            <>
-              <span className="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block" />
-              {doctors.map((d, i) => (
-                <span key={d.id} className="inline-flex items-center gap-1.5">
-                  <span
-                    className="cal-dot h-2.5 w-2.5"
-                    style={{ background: DOC_HUES[i % DOC_HUES.length] }}
-                  />
-                  Dr. {d.firstName} {d.lastName}
-                </span>
-              ))}
-            </>
-          )}
-        </div>
         <FullCalendar
           key={`${lockedDoctorId ?? doctorFilter}|${statusFilter}|${reloadN}|${isMobile ? "m" : "d"}`}
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
@@ -423,17 +354,25 @@ export function StaffCalendar({
           eventDrop={onEventDrop}
           eventClick={onEventClick}
           events={eventsSource}
-          eventClass="cursor-pointer"
+          eventClass={(arg) =>
+            arg.event.id === selectedId
+              ? "cursor-pointer cal-ev-selected"
+              : "cursor-pointer"
+          }
           eventContent={renderEvent}
+          dayHeaderFormat={{ weekday: "long", day: "numeric", month: "short" }}
+          slotDuration="00:30:00"
           slotMinTime="06:00:00"
           slotMaxTime="22:00:00"
         />
       </div>
 
-      <AppointmentDetailDialog
+      <AppointmentDetailCard
         appointment={selected}
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        anchor={anchor}
+        onOpenChange={(open) => {
+          if (!open) closeCard();
+        }}
         onChanged={bump}
       />
     </div>

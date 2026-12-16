@@ -750,106 +750,121 @@
   font-size: 0.65rem;
   font-weight: 800;
 }
-.carevia-calendar .cal-ev-pending {
+/* Status tints: pale block wash + a saturated accent (--ev-bar) used by the
+   patient-name chip. Text stays on --foreground so contrast holds in both
+   themes; the chip carries the saturated colour instead of the block body. */
+.carevia-calendar .cal-ev-pending,
+.cal-ev-pending {
   background: var(--status-pending-bg);
-  color: var(--status-pending);
-  box-shadow: inset 3px 0 0 0 var(--status-pending-bar);
+  --ev-bar: var(--status-pending-bar);
 }
-.carevia-calendar .cal-ev-confirmed {
+.carevia-calendar .cal-ev-confirmed,
+.cal-ev-confirmed {
   background: var(--status-confirmed-bg);
-  color: var(--status-confirmed);
-  box-shadow: inset 3px 0 0 0 var(--status-confirmed-bar);
+  --ev-bar: var(--status-confirmed-bar);
 }
-.carevia-calendar .cal-ev-completed {
+.carevia-calendar .cal-ev-completed,
+.cal-ev-completed {
   background: var(--status-completed-bg);
-  color: var(--status-completed);
-  box-shadow: inset 3px 0 0 0 var(--status-completed-bar);
+  --ev-bar: var(--status-completed-bar);
 }
-.carevia-calendar .cal-ev-cancelled {
+.carevia-calendar .cal-ev-cancelled,
+.cal-ev-cancelled {
   background: var(--status-cancelled-bg);
-  color: var(--status-cancelled);
-  box-shadow: inset 3px 0 0 0 var(--status-cancelled-bar);
+  --ev-bar: var(--status-cancelled-bar);
 }
-.carevia-calendar .cal-ev-rejected {
+.carevia-calendar .cal-ev-rejected,
+.cal-ev-rejected {
   background: var(--status-rejected-bg);
-  color: var(--status-rejected);
-  box-shadow: inset 3px 0 0 0 var(--status-rejected-bar);
+  --ev-bar: var(--status-rejected-bar);
 }
-.carevia-calendar .cal-ev-noshow {
+.carevia-calendar .cal-ev-noshow,
+.cal-ev-noshow {
   background: var(--status-noshow-bg);
-  color: var(--status-noshow);
-  box-shadow: inset 3px 0 0 0 var(--status-noshow-bar);
+  --ev-bar: var(--status-noshow-bar);
+}
+/* Selected block (click opens the detail card): brand ring + wash, like the
+   reference board's blue-outlined appointment. */
+.carevia-calendar .cal-ev-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  background: color-mix(in oklab, var(--primary) 16%, var(--card));
+  z-index: 5;
 }
 
-/* Chip content + legend dots */
-.cal-chip {
+/* Reference board block: name chip on top, then time, doctor, service.
+   Packed tight so 30-min slots (two lines) fit their 32px row. */
+.cal-block {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  line-height: 1.25;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   min-width: 0;
-  padding: 1px 2px;
+  padding: 2px 5px;
+  line-height: 1.2;
 }
-.cal-chip-time {
+.cal-block-name {
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--ev-bar, var(--primary));
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-block-time {
   font-size: 0.6875rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  flex: none;
-}
-.cal-chip-name {
-  font-size: 0.75rem;
-  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
-/* Two-line chip (≥60min appointments): time+patient row + status/doctor/service meta line */
-.cal-chip-col {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-}
-.cal-chip-meta {
+.cal-block-doc,
+.cal-block-svc {
+  max-width: 100%;
   font-size: 0.6875rem;
   opacity: 0.85;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cal-chip-status {
-  font-size: 0.6875rem;
-  font-weight: 550;
-  opacity: 0.85;
-  white-space: nowrap;
+/* Compact single-line variant (month bars, list rows, short blocks). */
+.cal-block-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
-/* Rich two-line chip: avatar-initials circle beside time/patient + meta —
-   the "photo card" feel of a scheduling board, without needing real photos. */
-.cal-chip-rich {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-  padding: 4px 2px;
+/* Per-doctor day grid blocks are full-width buttons. */
+.cal-dayblock {
+  border-radius: calc(var(--radius) * 1.1);
 }
-.cal-chip-avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-  border-radius: 50%;
-  background: var(--muted-foreground);
-  color: #fff;
-  font-size: 0.6rem;
-  font-weight: 800;
-  box-shadow: 0 0 0 2px color-mix(in oklab, #000 8%, transparent) inset;
+
+/* Floating appointment detail card (reference board popover): anchored next
+   to the clicked block, portalled to <body>. */
+.appt-card {
+  position: fixed;
+  z-index: 70;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  animation: appt-card-in 0.14s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.cal-dot {
-  display: inline-block;
-  border-radius: 2px;
-  flex: none;
+@keyframes appt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Modal overlay — calm dim, slight blur only behind dialogs */

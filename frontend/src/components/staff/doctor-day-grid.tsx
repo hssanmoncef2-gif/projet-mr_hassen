@@ -1,21 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
 import { authHeaders } from "@/lib/auth-client";
 import {
-  AppointmentDetailDialog,
+  AppointmentDetailCard,
+  calClass,
   type DetailAppointment,
-} from "@/components/staff/appointment-detail-dialog";
+  type CardAnchor,
+} from "@/components/staff/appointment-detail-card";
 import type { Doctor } from "@/lib/content";
 
 /**
- * Per-doctor day view (spec §16 "separate doctor columns"): a lightweight
- * CSS grid — time rows × doctor columns — built on the free API only (no
- * premium FullCalendar plugins). Click a block for details/actions.
+ * Per-doctor day view (spec §16 "separate doctor columns" + board redesign):
+ * a lightweight CSS grid — time rows × doctor columns — built on the free
+ * API only (no premium FullCalendar plugins). Blocks use the same tinted
+ * reference style as the staff calendar; click opens the floating detail
+ * card with details/actions.
  */
 
 interface ApiAppointment {
@@ -30,15 +34,6 @@ interface ApiAppointment {
   guestFullName: string | null;
   guestEmail: string | null;
 }
-
-const STATUS_COLOR: Record<string, string> = {
-  PENDING: "var(--status-pending)",
-  CONFIRMED: "var(--status-confirmed)",
-  COMPLETED: "var(--status-completed)",
-  CANCELLED: "var(--status-cancelled)",
-  REJECTED: "var(--status-rejected)",
-  NO_SHOW: "var(--status-noshow)",
-};
 
 const ROW_MINUTES = 30;
 const DAY_START = 6 * 60; // 06:00
@@ -68,7 +63,7 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
   const [appts, setAppts] = useState<ApiAppointment[] | null>(null);
   const [error, setError] = useState(false);
   const [selected, setSelected] = useState<DetailAppointment | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [anchor, setAnchor] = useState<CardAnchor | null>(null);
   const [reloadN, setReloadN] = useState(0);
 
   useEffect(() => {
@@ -92,22 +87,25 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
     };
   }, [date, reloadN]);
 
-  const openDetail = useCallback((a: ApiAppointment) => {
-    setSelected({
-      id: a.id,
-      reference: a.reference,
-      status: a.status,
-      startsAt: a.startsAt,
-      endsAt: a.endsAt,
-      doctorName: `Dr. ${a.doctor.firstName} ${a.doctor.lastName}`,
-      serviceName: locale === "en" ? a.service.nameEn : a.service.nameFr,
-      patientName: a.patient
-        ? `${a.patient.firstName} ${a.patient.lastName}`
-        : (a.guestFullName ?? "—"),
-      guestEmail: a.guestEmail,
-    });
-    setDialogOpen(true);
-  }, [locale]);
+  const openDetail = useCallback(
+    (a: ApiAppointment, e: MouseEvent) => {
+      setSelected({
+        id: a.id,
+        reference: a.reference,
+        status: a.status,
+        startsAt: a.startsAt,
+        endsAt: a.endsAt,
+        doctorName: `Dr. ${a.doctor.firstName} ${a.doctor.lastName}`,
+        serviceName: locale === "en" ? a.service.nameEn : a.service.nameFr,
+        patientName: a.patient
+          ? `${a.patient.firstName} ${a.patient.lastName}`
+          : (a.guestFullName ?? "—"),
+        guestEmail: a.guestEmail,
+      });
+      setAnchor({ x: e.clientX, y: e.clientY });
+    },
+    [locale],
+  );
 
   const rows: number[] = [];
   for (let m = DAY_START; m < DAY_END; m += ROW_MINUTES) rows.push(m);
@@ -177,21 +175,18 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
                           <button
                             key={a.id}
                             type="button"
-                            onClick={() => openDetail(a)}
-                            className="mb-1 block w-full rounded-xl border-l-4 px-2 py-1 text-left text-xs font-medium"
-                            style={{
-                              borderColor:
-                                STATUS_COLOR[a.status] ?? "var(--muted-foreground)",
-                              backgroundColor: "var(--muted)",
-                            }}
+                            onClick={(e) => openDetail(a, e)}
+                            className={`${calClass(a.status)} cal-block cal-dayblock mb-1 block w-full text-left`}
                           >
-                            <span className="block">
-                              {fmtTime(a.startsAt)} ·{" "}
+                            <span className="cal-block-name">
                               {a.patient
                                 ? `${a.patient.firstName} ${a.patient.lastName}`
                                 : (a.guestFullName ?? "—")}
                             </span>
-                            <span className="block text-[10px] text-[var(--muted-foreground)]">
+                            <span className="cal-block-time">
+                              {fmtTime(a.startsAt)} – {fmtTime(a.endsAt)}
+                            </span>
+                            <span className="cal-block-svc">
                               {locale === "en" ? a.service.nameEn : a.service.nameFr}
                             </span>
                           </button>
@@ -206,10 +201,15 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
         </div>
       )}
 
-      <AppointmentDetailDialog
+      <AppointmentDetailCard
         appointment={selected}
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        anchor={anchor}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelected(null);
+            setAnchor(null);
+          }
+        }}
         onChanged={() => setReloadN((n) => n + 1)}
       />
     </div>
