@@ -201,7 +201,7 @@ export function ApprovalsPanel({
     <div className="space-y-6">
       {/* ------------------------------------------------- pending queue */}
       <section className="surface-card rounded-3xl p-6">
-        <h2 className="text-lg font-semibold">{tStaff("approvals")}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{tStaff("approvals")}</h2>
         {pending === null ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
         ) : pending.length === 0 ? (
@@ -279,7 +279,7 @@ export function ApprovalsPanel({
 
       {/* ------------------------------------------------------- walk-in */}
       <section className="surface-card rounded-3xl p-6">
-        <h2 className="text-lg font-semibold">{tOps("walkIn")}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{tOps("walkIn")}</h2>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">{tOps("walkInHint")}</p>
         <form onSubmit={onWalkIn} className="mt-4 space-y-4">
           <div className="flex gap-2">
@@ -293,7 +293,7 @@ export function ApprovalsPanel({
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
                   mode === key
                     ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                     : "border border-[var(--border)] text-[var(--muted-foreground)]"
@@ -401,11 +401,11 @@ export function ApprovalsPanel({
                     type="button"
                     disabled={!s.available}
                     onClick={() => setWSlot(s.startsAt)}
-                    className={`rounded-lg border px-2 py-1.5 text-xs font-medium ${
+                    className={`rounded-xl border px-2 py-1.5 text-xs font-medium ${
                       wSlot === s.startsAt
                         ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                         : s.available
-                          ? "border-[var(--border)] hover:border-[var(--primary)]"
+                          ? "border-[var(--glass-edge)] surface-card hover:border-[var(--primary)]"
                           : "cursor-not-allowed border-[var(--border)] text-[var(--muted-foreground)] line-through opacity-50"
                     }`}
                   >

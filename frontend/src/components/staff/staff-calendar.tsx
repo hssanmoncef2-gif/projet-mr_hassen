@@ -74,14 +74,14 @@ const STATUS_I18N: Record<string, string> = {
 
 /** Doctor accent dots — stable per position in the doctors list. */
 const DOC_HUES = [
-  "#6d5ff0",
-  "#0891b2",
-  "#c084fc",
-  "#f472b6",
-  "#34d399",
-  "#0ea5e9",
-  "#f59e0b",
-  "#e11d48",
+  "#1f3fbf",
+  "#12a594",
+  "#7c5cd6",
+  "#e2573a",
+  "#2f9e6e",
+  "#2b6cb0",
+  "#d9921c",
+  "#c4336b",
 ];
 
 function calClass(status: string): string {

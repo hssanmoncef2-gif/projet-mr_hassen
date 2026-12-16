@@ -33,7 +33,7 @@ export function ForgotForm() {
 
   if (sent) {
     return (
-      <p className="rounded-lg bg-[var(--status-confirmed-bg)] px-4 py-3 text-sm text-[var(--status-confirmed)]">
+      <p className="rounded-xl bg-[var(--status-confirmed-bg)] px-4 py-3 text-sm text-[var(--status-confirmed)]">
         {tAuth("resetSent")}
       </p>
     );

@@ -8,8 +8,8 @@ export default async function NotFound() {
   const t = await getTranslations();
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <div className="surface-card w-full max-w-md rounded-3xl p-10 text-center">
-        <p className="text-6xl font-semibold text-[var(--primary)]">404</p>
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-10 text-center shadow-sm">
+        <p className="font-display text-6xl font-bold text-[var(--primary)]">404</p>
         <h1 className="mt-4 text-xl font-semibold">{t("common.error")}</h1>
         <Link
           href="/"

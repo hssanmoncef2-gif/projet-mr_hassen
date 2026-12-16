@@ -69,7 +69,7 @@ export function WaitlistPanel() {
 
   return (
     <section className="surface-card rounded-3xl p-6">
-      <h2 className="text-lg font-semibold">{tStaff("waitlist")}</h2>
+      <h2 className="font-display text-xl font-bold tracking-tight">{tStaff("waitlist")}</h2>
       {rows === null ? (
         <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
       ) : rows.length === 0 ? (

@@ -339,7 +339,7 @@ export function AdminDoctors({ specialties }: { specialties: Specialty[] }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm">
                   <span className="font-medium">Dr. {d.firstName} {d.lastName}</span>
-                  <span className="ml-2 text-[var(--muted-foreground)]">
+                  <span className="ms-2 text-[var(--muted-foreground)]">
                     {d.specialties.map((s) => pick(s, locale, "name")).join(", ")}
                     {!d.isActive && ` · ${t("inactive")}`}
                   </span>
@@ -455,7 +455,7 @@ export function AdminDoctors({ specialties }: { specialties: Specialty[] }) {
                             <Label htmlFor="ex-type">{t("type")}</Label>
                             <select
                               id="ex-type"
-                              className="h-9 rounded-md border border-[var(--border)] bg-transparent px-2 text-sm"
+                              className="h-9 rounded-xl border border-[var(--border)] bg-transparent px-2 text-sm"
                               value={excForm.type}
                               onChange={(e) => setExcForm({ ...excForm, type: e.target.value })}
                             >
@@ -497,7 +497,7 @@ export function AdminDoctors({ specialties }: { specialties: Specialty[] }) {
                           <h4 className="mb-2 text-sm font-semibold">{tCommon("service")}</h4>
                           <ul className="flex flex-wrap gap-2 text-xs text-[var(--muted-foreground)]">
                             {schedule.durations.map((du, i) => (
-                              <li key={i} className="rounded-md border border-[var(--border)] px-2 py-1">
+                              <li key={i} className="rounded-xl border border-[var(--border)] px-2 py-1">
                                 {locale === "en" ? du.service.nameEn : du.service.nameFr}
                                 {du.durationMin ? ` · ${du.durationMin}min` : ""}
                               </li>

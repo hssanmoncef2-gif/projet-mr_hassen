@@ -211,7 +211,7 @@ export function AdminCatalog({ specialties }: { specialties: Specialty[] }) {
       {/* ------------------------------------------------------- services */}
       <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{tCommon("services")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{tCommon("services")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setSForm({ ...emptyService, specialtyId: specialties[0]?.id ?? "" }); setSEditId(null); }}>
             {t("add")}
           </Button>
@@ -282,7 +282,7 @@ export function AdminCatalog({ specialties }: { specialties: Specialty[] }) {
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm">
                 <span>
                   <span className="font-medium">{locale === "en" ? s.nameEn : s.nameFr}</span>
-                  <span className="ml-2 text-[var(--muted-foreground)]">
+                  <span className="ms-2 text-[var(--muted-foreground)]">
                     {locale === "en" ? s.specialty.nameEn : s.specialty.nameFr} · {s.defaultDurationMin}min ·{" "}
                     {s.autoConfirm ? t("autoConfirm") : "approval"}
                     {!s.isActive && ` · ${t("inactive")}`}
@@ -303,7 +303,7 @@ export function AdminCatalog({ specialties }: { specialties: Specialty[] }) {
       {/* ---------------------------------------------------- specialties */}
       <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t("specialties")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("specialties")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setPForm({ ...emptySpecialty }); setPEditId(null); }}>
             {t("add")}
           </Button>
@@ -341,7 +341,7 @@ export function AdminCatalog({ specialties }: { specialties: Specialty[] }) {
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm">
               <span>
                 <span className="font-medium">{locale === "en" ? s.nameEn : s.nameFr}</span>
-                {!s.isActive && <span className="ml-2 text-[var(--muted-foreground)]">· {t("inactive")}</span>}
+                {!s.isActive && <span className="ms-2 text-[var(--muted-foreground)]">· {t("inactive")}</span>}
               </span>
               <span className="flex gap-2">
                 <Button size="sm" variant="ghost" onClick={() => { setPForm({ slug: s.slug, nameFr: s.nameFr, nameEn: s.nameEn, descriptionFr: s.descriptionFr ?? "", descriptionEn: s.descriptionEn ?? "", imageUrl: s.imageUrl ?? "", isActive: s.isActive }); setPEditId(s.id); }}>

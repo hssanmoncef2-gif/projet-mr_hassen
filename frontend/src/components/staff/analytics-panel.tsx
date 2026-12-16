@@ -144,7 +144,7 @@ export function AnalyticsPanel() {
             key={p}
             type="button"
             onClick={() => setPeriod(p)}
-            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+            className={`rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
               period === p
                 ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "border border-[var(--border)] text-[var(--muted-foreground)]"
@@ -179,7 +179,7 @@ export function AnalyticsPanel() {
       <div className="grid gap-6 lg:grid-cols-2">
         {/* daily bars */}
         <section className="surface-card rounded-3xl p-6">
-          <h2 className="text-lg font-semibold">{t("byDay")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("byDay")}</h2>
           <ul className="mt-4 space-y-1.5">
             {stats.days.map(([day, count]) => (
               <li key={day} className="flex items-center gap-2 text-xs">
@@ -193,7 +193,7 @@ export function AnalyticsPanel() {
 
         {/* week + month */}
         <section className="surface-card rounded-3xl p-6">
-          <h2 className="text-lg font-semibold">{t("byWeek")} · {t("byMonth")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("byWeek")} · {t("byMonth")}</h2>
           <div className="mt-4 grid grid-cols-2 gap-6 text-sm">
             <ul className="space-y-1">
               {stats.weeks.map(([week, count]) => (
@@ -216,7 +216,7 @@ export function AnalyticsPanel() {
 
         {/* doctor workload */}
         <section className="surface-card rounded-3xl p-6">
-          <h2 className="text-lg font-semibold">{t("byDoctor")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("byDoctor")}</h2>
           <ul className="mt-4 space-y-1.5 text-sm">
             {stats.doctors.map(([name, count]) => (
               <li key={name} className="flex justify-between gap-2">
@@ -229,7 +229,7 @@ export function AnalyticsPanel() {
 
         {/* popular services + patient growth */}
         <section className="surface-card rounded-3xl p-6">
-          <h2 className="text-lg font-semibold">{t("byService")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("byService")}</h2>
           <ul className="mt-4 space-y-1.5 text-sm">
             {stats.services.slice(0, 6).map(([name, count]) => (
               <li key={name} className="flex justify-between gap-2">

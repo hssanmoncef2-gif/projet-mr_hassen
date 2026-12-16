@@ -11,7 +11,7 @@ export default async function DoctorPage() {
   const t = await getTranslations("calendar");
   return (
     <StaffShell>
-      <h1 className="mb-4 text-2xl font-semibold tracking-tight">
+      <h1 className="font-display mb-6 text-3xl font-bold tracking-tight sm:text-4xl">
         {t("title")}
       </h1>
       <DoctorCalendarWrapper />

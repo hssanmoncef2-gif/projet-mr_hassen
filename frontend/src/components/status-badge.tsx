@@ -81,9 +81,14 @@ export function StatusBadge({
   }
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}
       style={{ color: meta.fg, backgroundColor: meta.bg }}
     >
+      <span
+        aria-hidden
+        className="size-1.5 rounded-full"
+        style={{ backgroundColor: meta.fg }}
+      />
       {t(meta.key)}
     </span>
   );

@@ -102,11 +102,11 @@ export function NotificationsBell() {
         onClick={toggleOpen}
         aria-label={t("title")}
         aria-expanded={open}
-        className="surface-card relative inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
+        className="surface-card relative inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
       >
         <Bell size={15} aria-hidden />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-md bg-[var(--destructive)] px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-xl bg-[var(--destructive)] px-1 text-[10px] font-semibold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -122,7 +122,7 @@ export function NotificationsBell() {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="surface-card absolute right-0 z-50 mt-2 w-80 rounded-2xl p-3 shadow-lg">
+          <div className="surface-card absolute end-0 z-50 mt-2 w-80 rounded-2xl p-3 shadow-lg">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-sm font-semibold">{t("title")}</p>
               {unread > 0 && (

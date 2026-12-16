@@ -203,7 +203,7 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
     <div className="space-y-6">
       {/* ---------------------------------------------------------- staff */}
       <section className="surface-card space-y-3 rounded-3xl p-6">
-        <h2 className="text-lg font-semibold">{t("staffTab")}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t("staffTab")}</h2>
 
         <form onSubmit={saveStaff} className="space-y-3 rounded-2xl border border-[var(--border)] p-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -278,7 +278,7 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm">
                 <span>
                   <span className="font-medium">{s.firstName} {s.lastName}</span>
-                  <span className="ml-2 text-[var(--muted-foreground)]">
+                  <span className="ms-2 text-[var(--muted-foreground)]">
                     {s.email} · {s.staffProfile?.role?.name ?? "—"}
                     {!s.isActive && ` · ${t("inactive")}`}
                   </span>
@@ -309,7 +309,7 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
       {/* ---------------------------------------------------------- roles */}
       <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t("createRole")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("createRole")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setRForm({ name: "", description: "", permissions: [] }); setREditId(null); }}>
             {t("add")}
           </Button>
@@ -366,11 +366,11 @@ export function AdminStaff({ doctors }: { doctors: DoctorOption[] }) {
                 <span>
                   <span className="font-medium">{r.name}</span>
                   {r.isSystem && (
-                    <span className="ml-2 rounded-md bg-[var(--muted)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[var(--muted-foreground)]">
+                    <span className="ms-2 rounded-xl bg-[var(--muted)] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[var(--muted-foreground)]">
                       {t("systemRole")}
                     </span>
                   )}
-                  <span className="ml-2 text-[var(--muted-foreground)]">
+                  <span className="ms-2 text-[var(--muted-foreground)]">
                     {r.permissions.length} perms
                   </span>
                 </span>

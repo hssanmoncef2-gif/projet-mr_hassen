@@ -195,13 +195,13 @@ export function PatientsPanel() {
                 <button
                   type="button"
                   onClick={() => openDetail(p.id)}
-                  className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-left text-sm transition-colors hover:border-[var(--primary)]"
+                  className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-left text-sm lift hover:border-[var(--primary)]"
                 >
                   <span>
                     <span className="font-medium">
                       {p.firstName} {p.lastName}
                     </span>
-                    <span className="ml-2 text-[var(--muted-foreground)]">
+                    <span className="ms-2 text-[var(--muted-foreground)]">
                       {p.email}
                       {p.phone ? ` · ${p.phone}` : ""}
                     </span>

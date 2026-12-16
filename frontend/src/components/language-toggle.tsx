@@ -55,7 +55,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t("language")}
-      className="surface-card flex items-center gap-0.5 rounded-md p-0.5 text-xs font-semibold"
+      className="surface-card flex items-center gap-0.5 rounded-xl p-0.5 text-xs font-semibold"
     >
       {(["fr", "en"] as const).map((l) => (
         <button
@@ -64,7 +64,7 @@ export function LanguageToggle() {
           onClick={() => switchTo(l)}
           disabled={pending}
           aria-pressed={locale === l}
-          className={`rounded-md px-2.5 py-1 uppercase transition-colors ${
+          className={`rounded-xl px-2.5 py-1 uppercase transition-colors ${
             locale === l
               ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
               : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"

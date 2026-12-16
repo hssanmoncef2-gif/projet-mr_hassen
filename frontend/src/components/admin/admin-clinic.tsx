@@ -153,7 +153,7 @@ export function AdminClinic() {
   return (
     <div className="space-y-6">
       <form onSubmit={saveSettings} className="surface-card space-y-5 rounded-3xl p-6">
-        <h2 className="text-lg font-semibold">{t("settings")}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t("settings")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="cl-name">{tCommon("appName")}</Label>
@@ -256,7 +256,7 @@ export function AdminClinic() {
       </form>
 
       <section className="surface-card space-y-3 rounded-3xl p-6">
-        <h2 className="text-lg font-semibold">{t("openingHours")}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t("openingHours")}</h2>
         <ul className="space-y-2">
           {hours.map((h, i) => (
             <li key={h.dayOfWeek} className="flex flex-wrap items-center gap-3 text-sm">

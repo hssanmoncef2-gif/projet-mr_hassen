@@ -230,7 +230,7 @@ export function BookingWizard({
   // ------------------------------------------------------------------ done
   if (step === "done" && result) {
     return (
-      <div className="surface-card rounded-xl p-8 text-center">
+      <div className="surface-card rounded-[1.75rem] p-8 text-center">
         <p
           className={`text-2xl font-semibold ${
             result.message === "confirmed"
@@ -289,13 +289,13 @@ export function BookingWizard({
   const stepIndex = STEP_ORDER.indexOf(step);
 
   return (
-    <div className="surface-card rise rounded-xl p-6 sm:p-8">
+    <div className="surface-raised rise rounded-[1.75rem] p-6 sm:p-8">
       {/* progress */}
       <ol className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium">
         {STEP_ORDER.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             <span
-              className={`flex h-6 w-6 items-center justify-center rounded-md ${
+              className={`flex h-7 w-7 items-center justify-center rounded-full font-semibold transition-all duration-300 ${
                 i <= stepIndex
                   ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                   : "bg-[var(--muted)] text-[var(--muted-foreground)]"
@@ -319,9 +319,7 @@ export function BookingWizard({
                     : t("yourInfo")}
             </span>
             {i < STEP_ORDER.length - 1 && (
-              <span aria-hidden className="text-[var(--border)]">
-                —
-              </span>
+              <span aria-hidden className={`h-px w-6 transition-colors duration-500 ${i < stepIndex ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`} />
             )}
           </li>
         ))}
@@ -339,7 +337,7 @@ export function BookingWizard({
       {/* ------------------------------------------------------- 1. service */}
       {step === "service" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("chooseService")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseService")}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {services.map((s) => (
               <button
@@ -349,7 +347,7 @@ export function BookingWizard({
                   setServiceId(s.id);
                   goNext("service");
                 }}
-                className={`rounded-xl border p-4 text-left transition-colors hover:border-[var(--primary)] ${
+                className={`rounded-2xl border border-[var(--glass-edge)] p-4 text-left lift surface-card hover:border-[var(--primary)] ${
                   serviceId === s.id
                     ? "border-[var(--primary)] bg-[var(--primary)]/5"
                     : "border-[var(--border)]"
@@ -373,7 +371,7 @@ export function BookingWizard({
       {/* -------------------------------------------------------- 2. doctor */}
       {step === "doctor" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("chooseDoctor")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseDoctor")}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {doctors.map((d, i) => (
               <button
@@ -383,7 +381,7 @@ export function BookingWizard({
                   setDoctorId(d.id);
                   goNext("doctor");
                 }}
-                className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-colors hover:border-[var(--primary)] ${
+                className={`flex items-center gap-3 rounded-2xl border border-[var(--glass-edge)] p-4 text-left lift surface-card hover:border-[var(--primary)] ${
                   doctorId === d.id
                     ? "border-[var(--primary)] bg-[var(--primary)]/5"
                     : "border-[var(--border)]"
@@ -423,7 +421,7 @@ export function BookingWizard({
       {/* ----------------------------------------------------- 3. date+slot */}
       {step === "date" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("chooseDate")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseDate")}</h2>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
             {service ? pick(service, locale, "name") : ""}
             {doctor ? ` · Dr. ${doctor.firstName} ${doctor.lastName}` : ""}
@@ -491,11 +489,11 @@ export function BookingWizard({
                             : undefined
                         }
                         onClick={() => setSelectedSlot(slot.startsAt)}
-                        className={`rounded-md border px-2 py-2 text-sm font-medium transition-colors ${
+                        className={`rounded-xl border px-2 py-2 text-sm font-medium transition-colors ${
                           selectedSlot === slot.startsAt
                             ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                             : slot.available
-                              ? "border-[var(--border)] hover:border-[var(--primary)]"
+                              ? "border-[var(--glass-edge)] surface-card hover:border-[var(--primary)]"
                               : "cursor-not-allowed border-[var(--border)] text-[var(--muted-foreground)] line-through opacity-50"
                         }`}
                       >
@@ -525,7 +523,7 @@ export function BookingWizard({
       {/* ------------------------------------------------------------ 4. info */}
       {step === "info" && (
         <form onSubmit={onSubmit} className="space-y-4">
-          <h2 className="text-lg font-semibold">{t("yourInfo")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("yourInfo")}</h2>
 
           {user ? (
             <p className="rounded-xl bg-[var(--muted)]/50 px-4 py-2.5 text-sm">

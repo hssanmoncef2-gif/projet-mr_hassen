@@ -46,7 +46,7 @@ export function ResetForm() {
 
   if (!token) {
     return (
-      <p className="rounded-lg bg-[var(--status-rejected-bg)] px-4 py-3 text-sm text-[var(--status-rejected)]">
+      <p className="rounded-xl bg-[var(--status-rejected-bg)] px-4 py-3 text-sm text-[var(--status-rejected)]">
         {tAuth("somethingWrong")}
       </p>
     );
@@ -81,7 +81,7 @@ export function ResetForm() {
       {error && (
         <p
           role="alert"
-          className="rounded-lg bg-[var(--status-rejected-bg)] px-3 py-2 text-sm text-[var(--status-rejected)]"
+          className="rounded-xl bg-[var(--status-rejected-bg)] px-3 py-2 text-sm text-[var(--status-rejected)]"
         >
           {error}
         </p>

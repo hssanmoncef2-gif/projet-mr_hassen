@@ -73,7 +73,7 @@ export function LookupForm() {
       </form>
 
       {result && !result.found && (
-        <p className="rounded-lg bg-[var(--status-rejected-bg)] px-4 py-3 text-sm text-[var(--status-rejected)]">
+        <p className="rounded-xl bg-[var(--status-rejected-bg)] px-4 py-3 text-sm text-[var(--status-rejected)]">
           {tAuth("referenceNotFound")}
         </p>
       )}

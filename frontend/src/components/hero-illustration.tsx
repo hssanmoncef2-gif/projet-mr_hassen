@@ -1,55 +1,62 @@
 /**
- * v4 "Ink & Brass" hero motif: clinical-editorial geometry — faint grid,
- * offset petrol block with a porcelain care cross, outlined square and a
- * single brass marker. Pure inline SVG, decorative, no photo, no washes.
+ * v5 "Lumen" hero motif: an abstract appointment card — time slots, a
+ * confirmed pill, a care cross and a coral signal dot — floating on a soft
+ * cobalt wash. Pure inline SVG, decorative only (no text, so nothing to
+ * translate and it mirrors safely under RTL).
  */
 export function HeroIllustration({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 640 420"
+      viewBox="0 0 640 440"
       role="img"
       aria-hidden
       className={className}
       preserveAspectRatio="xMidYMid slice"
     >
-      <rect width="640" height="420" fill="var(--surface-2)" />
-      <g stroke="var(--border)" strokeWidth="1">
-        <path d="M80 0 V420 M160 0 V420 M240 0 V420 M320 0 V420 M400 0 V420 M480 0 V420 M560 0 V420" />
-        <path d="M0 70 H640 M0 140 H640 M0 210 H640 M0 280 H640 M0 350 H640" />
+      <rect width="640" height="440" fill="var(--primary-soft)" />
+      <g fill="var(--primary)" opacity="0.14">
+        <circle cx="560" cy="60" r="150" />
+        <circle cx="40" cy="420" r="120" />
       </g>
-      <rect
-        x="120"
-        y="128"
-        width="240"
-        height="240"
-        rx="8"
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="3"
-        opacity="0.5"
-      />
-      <rect
-        x="352"
-        y="88"
-        width="200"
-        height="200"
-        rx="8"
-        fill="var(--primary)"
-        opacity="0.94"
-      />
-      <g
-        stroke="var(--primary-foreground)"
-        strokeWidth="14"
-        strokeLinecap="square"
-      >
-        <path d="M452 148 v 80 M412 188 h 80" />
+      {/* back card */}
+      <rect x="92" y="78" width="330" height="250" rx="24" fill="var(--card)" opacity="0.55" />
+      {/* main appointment card */}
+      <g>
+        <rect x="150" y="112" width="360" height="270" rx="24" fill="var(--card)" stroke="var(--border)" />
+        <rect x="150" y="112" width="360" height="64" rx="24" fill="var(--primary)" />
+        <rect x="150" y="150" width="360" height="26" fill="var(--primary)" />
+        <g stroke="var(--primary-foreground)" strokeWidth="6" strokeLinecap="round">
+          <path d="M190 132 v24 M178 144 h24" />
+        </g>
+        <rect x="224" y="136" width="120" height="10" rx="5" fill="var(--primary-foreground)" opacity="0.9" />
+        <rect x="224" y="154" width="72" height="8" rx="4" fill="var(--primary-foreground)" opacity="0.55" />
+        {/* slots */}
+        <g>
+          <rect x="178" y="200" width="96" height="40" rx="12" fill="var(--accent)" />
+          <rect x="286" y="200" width="96" height="40" rx="12" fill="var(--primary)" />
+          <rect x="394" y="200" width="88" height="40" rx="12" fill="var(--accent)" />
+          <rect x="178" y="252" width="96" height="40" rx="12" fill="var(--accent)" />
+          <rect x="286" y="252" width="96" height="40" rx="12" fill="var(--accent)" />
+          <rect x="394" y="252" width="88" height="40" rx="12" fill="var(--accent)" />
+          <rect x="302" y="216" width="64" height="8" rx="4" fill="var(--primary-foreground)" opacity="0.9" />
+          <rect x="302" y="228" width="40" height="6" rx="3" fill="var(--primary-foreground)" opacity="0.5" />
+        </g>
+        {/* footer row */}
+        <circle cx="198" cy="338" r="18" fill="var(--secondary)" />
+        <rect x="226" y="326" width="110" height="9" rx="4.5" fill="var(--foreground)" opacity="0.7" />
+        <rect x="226" y="342" width="76" height="7" rx="3.5" fill="var(--muted-foreground)" opacity="0.5" />
       </g>
-      <rect x="96" y="96" width="16" height="16" fill="var(--brass)" />
-      <g fill="var(--primary)" opacity="0.7">
-        <rect x="120" y="392" width="10" height="10" />
-        <rect x="140" y="392" width="10" height="10" />
-        <rect x="160" y="392" width="10" height="10" />
+      {/* confirmed pill */}
+      <g>
+        <rect x="402" y="68" width="150" height="46" rx="23" fill="var(--card)" stroke="var(--border)" />
+        <circle cx="428" cy="91" r="11" fill="var(--status-confirmed-bg)" />
+        <path d="M422 91 l5 5 l9 -10" fill="none" stroke="var(--status-confirmed)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="448" y="80" width="82" height="9" rx="4.5" fill="var(--foreground)" opacity="0.7" />
+        <rect x="448" y="95" width="52" height="7" rx="3.5" fill="var(--muted-foreground)" opacity="0.5" />
       </g>
+      {/* coral signal dot */}
+      <circle cx="120" cy="150" r="14" fill="var(--brass)" />
+      <circle cx="120" cy="150" r="26" fill="none" stroke="var(--brass)" opacity="0.35" />
     </svg>
   );
 }

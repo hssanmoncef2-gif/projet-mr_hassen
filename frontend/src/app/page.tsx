@@ -66,40 +66,41 @@ export default async function LandingPage() {
       <main className="flex-1">
         {/* ---------------------------------------------------------- hero */}
         <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
+          <div aria-hidden className="bg-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
             <Reveal>
-              <p className="flex items-center gap-3 text-sm font-medium text-[var(--muted-foreground)]">
-                <span aria-hidden className="h-px w-10 bg-[var(--brass)]" />
+              <p className="surface-card inline-flex items-center gap-2.5 rounded-full py-1.5 ps-2.5 pe-4 text-sm font-semibold text-[var(--foreground)]">
+                <span aria-hidden className="size-2 rounded-full bg-[var(--brass)]" />
                 {clinic?.clinicName ?? t("common.appName")}
               </p>
-              <h1 className="mt-5 text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+              <h1 className="mt-6 text-5xl leading-[1.04] font-bold tracking-tight sm:text-6xl lg:text-7xl">
                 {t("landing.heroTitle")}
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--muted-foreground)]">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted-foreground)]">
                 {pick(
                   (clinic ?? {}) as Record<string, unknown>,
                   locale,
                   "intro",
                 ) ?? t("landing.heroSubtitle")}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-9 flex flex-wrap gap-3">
                 <Link
                   href="/book"
-                  className="btn-primary rounded-md px-6 py-3 text-sm font-semibold"
+                  className="btn-primary rounded-full px-7 py-3.5 text-sm font-semibold"
                 >
                   {t("landing.bookCta")}
                 </Link>
                 <Link
                   href="/lookup"
-                  className="btn-outline rounded-md px-6 py-3 text-sm font-semibold"
+                  className="btn-outline rounded-full px-7 py-3.5 text-sm font-semibold"
                 >
                   {t("auth.checkStatus")}
                 </Link>
               </div>
             </Reveal>
             <Reveal delay={0.15}>
-              <div className="surface-card overflow-hidden rounded-xl">
-                <HeroIllustration className="h-72 w-full sm:h-80 lg:h-96" />
+              <div className="surface-raised overflow-hidden rounded-[2rem] p-2">
+                <HeroIllustration className="h-72 w-full rounded-[1.5rem] sm:h-80 lg:h-[26rem]" />
               </div>
             </Reveal>
           </div>
@@ -108,7 +109,8 @@ export default async function LandingPage() {
         {/* ------------------------------------------------------ services */}
         <section id="services" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <Reveal>
-            <h2 className="text-3xl tracking-tight">
+            <p className="eyebrow">{t("common.services")}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
               {t("landing.servicesTitle")}
             </h2>
             <p className="mt-2 max-w-2xl text-[var(--muted-foreground)]">
@@ -116,7 +118,7 @@ export default async function LandingPage() {
             </p>
           </Reveal>
           {/* Ruled editorial list — two hairline-separated columns */}
-          <div className="mt-8 grid gap-x-12 sm:grid-cols-2">
+          <div className="surface-card mt-8 grid gap-x-12 rounded-3xl p-6 sm:grid-cols-2 sm:p-8">
             {[0, 1].map((col) => {
               const rows = (services ?? []).filter((_, i) => i % 2 === col);
               return (
@@ -125,9 +127,9 @@ export default async function LandingPage() {
                     <Reveal key={service.id} delay={j * 0.04}>
                       <Link
                         href={`/book?service=${service.id}`}
-                        className="group flex items-start gap-4 border-t border-[var(--border)] py-5 first:border-t-0 first:pt-0"
+                        className="group flex items-start gap-4 rounded-2xl border-t border-[var(--border)] px-3 py-5 transition-colors first:border-t-0 first:pt-0 hover:bg-[var(--accent)]/60 hover:text-[var(--primary)]"
                       >
-                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface-2)] transition-colors group-hover:border-[var(--primary)]">
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] transition-transform duration-500 group-hover:scale-105 group-hover:border-[var(--primary)]">
                           {service.imageUrl ? (
                             <Image
                               src={service.imageUrl}
@@ -141,7 +143,7 @@ export default async function LandingPage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline justify-between gap-3">
-                            <h3 className="font-display text-lg leading-snug">
+                            <h3 className="font-display text-lg leading-snug font-semibold">
                               {pick(service, locale, "name")}
                             </h3>
                             <span className="shrink-0 text-xs tabular-nums text-[var(--muted-foreground)]">
@@ -158,7 +160,7 @@ export default async function LandingPage() {
                           )}
                           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                             <span
-                              className={`rounded-md px-2.5 py-1 font-medium ${
+                              className={`rounded-full px-2.5 py-1 font-semibold ${
                                 service.autoConfirm
                                   ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]"
                                   : "bg-[var(--status-pending-bg)] text-[var(--status-pending)]"
@@ -190,7 +192,8 @@ export default async function LandingPage() {
         {/* ------------------------------------------------------- doctors */}
         <section id="doctors" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <Reveal>
-            <h2 className="text-3xl font-semibold tracking-tight">
+            <p className="eyebrow">{t("common.doctors")}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
               {t("landing.doctorsTitle")}
             </h2>
             <p className="mt-2 text-[var(--muted-foreground)]">
@@ -200,8 +203,8 @@ export default async function LandingPage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {(doctors ?? []).map((doctor, i) => (
               <Reveal key={doctor.id} delay={i * 0.05}>
-                <div className="surface-card overflow-hidden rounded-2xl">
-                  <div className="relative h-52 overflow-hidden">
+                <div className="surface-card lift group overflow-hidden rounded-3xl p-2 sheen">
+                  <div className="relative h-52 overflow-hidden rounded-[1.25rem]">
                     {doctor.photoUrl &&
                     !doctor.photoUrl.startsWith("/images/doctors/") ? (
                       <Image
@@ -213,22 +216,22 @@ export default async function LandingPage() {
                     ) : (
                       <div
                         aria-hidden
-                        className="flex h-full items-center justify-center bg-[var(--primary-soft)] text-3xl font-semibold text-[var(--primary)]"
+                        className="flex h-full items-center justify-center bg-[var(--primary-soft)] font-display text-4xl font-bold text-[var(--primary)]"
                       >
                         {doctor.firstName[0]}
                         {doctor.lastName[0]}
                       </div>
                     )}
                   </div>
-                  <div className="p-5">
-                    <h3 className="font-semibold">
+                  <div className="p-4">
+                    <h3 className="font-display font-display text-xl font-bold tracking-tight">
                       Dr {doctor.firstName} {doctor.lastName}
                     </h3>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {doctor.specialties.map((s) => (
                         <span
                           key={s.id}
-                          className="rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[11px] font-medium text-[var(--secondary-foreground)]"
+                          className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary)]"
                         >
                           {pick(s, locale, "name")}
                         </span>
@@ -250,8 +253,8 @@ export default async function LandingPage() {
         <section id="hours" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2">
             <Reveal>
-              <div className="surface-card h-full rounded-2xl p-7">
-                <h2 className="text-2xl font-semibold tracking-tight">
+              <div className="surface-card h-full rounded-3xl p-8">
+                <h2 className="text-2xl font-bold tracking-tight">
                   {t("common.openingHours")}
                 </h2>
                 <ul className="mt-5 space-y-2.5 text-sm">
@@ -280,8 +283,8 @@ export default async function LandingPage() {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="surface-card flex h-full flex-col rounded-2xl p-7">
-                <h2 className="text-2xl font-semibold tracking-tight">
+              <div className="surface-card flex h-full flex-col rounded-3xl p-8">
+                <h2 className="text-2xl font-bold tracking-tight">
                   {t("landing.infoTitle")}
                 </h2>
                 <dl className="mt-5 space-y-3 text-sm">
@@ -297,7 +300,7 @@ export default async function LandingPage() {
                   {clinic?.phone && (
                     <div>
                       <dt className="font-medium">{t("common.phone")}</dt>
-                      <dd className="text-[var(--muted-foreground)]">{clinic.phone}</dd>
+                      <dd dir="ltr" className="text-start text-[var(--muted-foreground)]">{clinic.phone}</dd>
                     </div>
                   )}
                   {clinic?.email && (
@@ -310,7 +313,7 @@ export default async function LandingPage() {
                 <div className="mt-auto pt-6">
                   <Link
                     href="/book"
-                    className="btn-primary inline-block w-full rounded-lg px-6 py-3 text-center text-sm font-semibold"
+                    className="btn-primary inline-block w-full rounded-full px-6 py-3.5 text-center text-sm font-semibold"
                   >
                     {t("landing.bookCta")}
                   </Link>
@@ -324,19 +327,19 @@ export default async function LandingPage() {
         {testimonials.length > 0 && (
           <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <Reveal>
-              <h2 className="text-3xl font-semibold tracking-tight">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 {t("landing.testimonialsTitle")}
               </h2>
             </Reveal>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {testimonials.map((tm, i) => (
                 <Reveal key={tm.id} delay={i * 0.05}>
-                  <figure className="surface-card h-full rounded-2xl p-6">
+                  <figure className="surface-card lift h-full rounded-3xl p-7">
                     <div className="text-sm text-[var(--warning)]" aria-label={`${tm.rating}/5`}>
                       {"★".repeat(tm.rating)}
                       <span className="text-[var(--border)]">{"★".repeat(5 - tm.rating)}</span>
                     </div>
-                    <blockquote className="mt-3 text-sm leading-relaxed">
+                    <blockquote className="mt-4 font-display text-base leading-relaxed font-medium">
                       “{locale === "fr" ? tm.quoteFr : tm.quoteEn}”
                     </blockquote>
                     <figcaption className="mt-4 text-sm font-medium">
@@ -359,20 +362,20 @@ export default async function LandingPage() {
         {faqs.length > 0 && (
           <section id="faq" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
             <Reveal>
-              <h2 className="text-3xl font-semibold tracking-tight">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 {t("landing.faqTitle")}
               </h2>
             </Reveal>
             <div className="mt-8 space-y-3">
               {faqs.map((faq, i) => (
                 <Reveal key={faq.id} delay={i * 0.04}>
-                  <details className="surface-card group rounded-2xl px-6 py-4">
-                    <summary className="cursor-pointer list-none font-medium marker:content-none [&::-webkit-details-marker]:hidden">
+                  <details className="surface-card group rounded-2xl px-6 py-4 transition-colors open:border-[var(--primary)]/40 open:bg-[var(--glass-strong)]">
+                    <summary className="cursor-pointer list-none font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
                       <span className="flex items-center justify-between gap-4">
                         {locale === "fr" ? faq.questionFr : faq.questionEn}
                         <span
                           aria-hidden
-                          className="text-[var(--muted-foreground)] transition-transform group-open:rotate-45"
+                          className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)] transition-transform group-open:rotate-45"
                         >
                           +
                         </span>

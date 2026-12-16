@@ -238,7 +238,7 @@ export function AdminLanding() {
   return (
     <div className="space-y-6">
       <form onSubmit={saveContent} className="surface-card space-y-4 rounded-3xl p-6">
-        <h2 className="text-lg font-semibold">{t("content")}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t("content")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="ld-tag-fr">Tagline FR</Label>
@@ -265,7 +265,7 @@ export function AdminLanding() {
       {/* --------------------------------------------------- testimonials */}
       <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t("testimonials")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("testimonials")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setTForm({ ...emptyTestimonial }); setTEditId(null); }}>
             {t("add")}
           </Button>
@@ -313,7 +313,7 @@ export function AdminLanding() {
               <span className="flex items-center gap-2">
                 <button
                   type="button"
-                  className={`rounded-md px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
+                  className={`rounded-xl px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
                   onClick={() => toggleTestimonialActive(w)}
                 >
                   {w.isActive ? t("active") : t("inactive")}
@@ -331,7 +331,7 @@ export function AdminLanding() {
       {/* ------------------------------------------------------------- FAQ */}
       <section className="surface-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t("faqs")}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t("faqs")}</h2>
           <Button size="sm" variant="outline" onClick={() => { setFForm({ ...emptyFaq }); setFEditId(null); }}>
             {t("add")}
           </Button>
@@ -374,7 +374,7 @@ export function AdminLanding() {
               <span className="flex items-center gap-2">
                 <button
                   type="button"
-                  className={`rounded-md px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
+                  className={`rounded-xl px-2 py-0.5 text-xs ${w.isActive ? "bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed)]" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}
                   onClick={() => toggleFaqActive(w)}
                 >
                   {w.isActive ? t("active") : t("inactive")}

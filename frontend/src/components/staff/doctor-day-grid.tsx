@@ -178,7 +178,7 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
                             key={a.id}
                             type="button"
                             onClick={() => openDetail(a)}
-                            className="mb-1 block w-full rounded-lg border-l-4 px-2 py-1 text-left text-xs font-medium"
+                            className="mb-1 block w-full rounded-xl border-l-4 px-2 py-1 text-left text-xs font-medium"
                             style={{
                               borderColor:
                                 STATUS_COLOR[a.status] ?? "var(--muted-foreground)",

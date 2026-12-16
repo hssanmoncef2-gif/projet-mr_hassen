@@ -15,7 +15,7 @@ export function CalendarTabs({ doctors }: { doctors: Doctor[] }) {
     <div className="space-y-4">
       <div
         role="tablist"
-        className="surface-card inline-flex items-center gap-0.5 rounded-md p-0.5 text-sm font-medium"
+        className="surface-card inline-flex items-center gap-0.5 rounded-xl p-0.5 text-sm font-medium"
       >
         {(
           [
@@ -29,7 +29,7 @@ export function CalendarTabs({ doctors }: { doctors: Doctor[] }) {
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`rounded-md px-4 py-1.5 transition-colors ${
+            className={`rounded-xl px-4 py-1.5 transition-colors ${
               tab === key
                 ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"

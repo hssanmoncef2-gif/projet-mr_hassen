@@ -78,7 +78,7 @@ export function RequestsPanel() {
 
   return (
     <section className="surface-card rounded-3xl p-6">
-      <h2 className="text-lg font-semibold">{tStaff("requests")}</h2>
+      <h2 className="font-display text-xl font-bold tracking-tight">{tStaff("requests")}</h2>
       {requests === null ? (
         <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
       ) : requests.length === 0 ? (
