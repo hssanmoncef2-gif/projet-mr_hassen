@@ -202,6 +202,7 @@ export function DoctorDayGrid({ doctors }: { doctors: Doctor[] }) {
       )}
 
       <AppointmentDetailCard
+        key={selected?.id ?? "none"}
         appointment={selected}
         anchor={anchor}
         onOpenChange={(open) => {

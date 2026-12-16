@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarDays,
+  CheckCircle2,
   ClipboardCheck,
+  Clock3,
   Inbox,
   Hourglass,
   Users,
@@ -89,6 +91,7 @@ function useTodayAppointments(enabled: boolean) {
 
 export function StaffHome() {
   const t = useTranslations("staff");
+  const tStatus = useTranslations("status");
   const locale = useLocale();
   const { user, hasPermission } = useAuth();
   const canManage = hasPermission("APPOINTMENTS_MANAGE");
@@ -107,9 +110,18 @@ export function StaffHome() {
   }).format(new Date());
 
   const pending = (today ?? []).filter((a) => a.status === "PENDING");
+  const confirmed = (today ?? []).filter((a) => a.status === "CONFIRMED");
+  const completed = (today ?? []).filter((a) => a.status === "COMPLETED");
   const sorted = [...(today ?? [])].sort((a, b) =>
     a.startsAt.localeCompare(b.startsAt),
   );
+
+  const stats = [
+    { label: t("todayTitle"), value: (today ?? []).length, icon: CalendarDays },
+    { label: tStatus("confirmed"), value: confirmed.length, icon: CheckCircle2 },
+    { label: tStatus("pending"), value: pending.length, icon: Clock3 },
+    { label: tStatus("completed"), value: completed.length, icon: Hourglass },
+  ];
 
   return (
     <div className="space-y-6">
@@ -122,8 +134,9 @@ export function StaffHome() {
         </p>
       </div>
 
-      {canManage && (
-        <section className="surface-card rounded-xl p-6">
+      <div className="grid gap-4 lg:grid-cols-3">
+        {canManage && (
+        <section className="surface-card rounded-xl p-6 lg:col-span-2">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-lg font-bold tracking-tight">{t("todayTitle")}</h2>
             <Link
@@ -175,7 +188,22 @@ export function StaffHome() {
             </p>
           )}
         </section>
-      )}
+        )}
+
+        <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-2">
+          {stats.map((s) => (
+            <div key={s.label} className="surface-card rounded-xl p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="eyebrow">{s.label}</span>
+                <s.icon className="size-4 text-[var(--primary)]" aria-hidden />
+              </div>
+              <p className="font-display mt-2 text-3xl font-bold tabular-nums tracking-tight">
+                {s.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((c) => (

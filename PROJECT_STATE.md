@@ -80,3 +80,21 @@ as zip; verified byte-identical to the extracted copy).
    work (calendar filter region + docs + reference pack).
 2. If the user wants more design polish: the cosmetic follow-ups above.
 3. Phase 8 deployment only with explicit user approval.
+
+## 2026-12-16 — v6 "Forest & Ivory" premium redesign (session 2)
+- Design system swapped: tokens in `frontend/src/app/globals.css` (forest #164E41 /
+  ivory #F7F6F0 / sage / brass palette, light + dark), fonts Outfit (display) +
+  DM Sans (body) via next/font in `src/app/layout.tsx`.
+- Glassmorphism utilities replaced with solid tonal surfaces; drifting blobs removed
+  (static warm wash); btn-primary sweep removed; hairline borders + low warm shadows.
+- Agenda (previous session): reference board blocks + floating detail card
+  (`appointment-detail-card.tsx` replaced the modal dialog).
+- Staff home: operational stat tiles (today/confirmed/pending/completed) from real
+  `/api/appointments` data; two-column composition.
+- Verification: `pnpm build` ✓, `tsc --noEmit` ✓, `pnpm lint` ✓, Playwright e2e 9/9 ✓
+  (run against `pnpm start` production server — dev-tools button previously broke
+  the guest-booking selector), Playwright screenshots desktop+mobile, FR locale.
+- Frontend now served in PRODUCTION mode on :3000 (`pnpm start`), backend :4000,
+  Postgres :5433.
+- Caveat: repo has no Arabic locale (messages are fr/en only); RTL machinery
+  (dir flip, logical properties, Noto Sans Arabic fallback) is in place and intact.

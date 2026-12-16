@@ -368,6 +368,7 @@ export function StaffCalendar({
       </div>
 
       <AppointmentDetailCard
+        key={selected?.id ?? "none"}
         appointment={selected}
         anchor={anchor}
         onOpenChange={(open) => {

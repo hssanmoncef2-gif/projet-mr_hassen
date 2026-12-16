@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarDays, Clock3, Mail, Stethoscope, Tag, X } from "lucide-react";
+import { CalendarDays, Mail, Stethoscope, Tag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/status-badge";
-import { ApiError, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { authHeaders } from "@/lib/auth-client";
 
 /**
@@ -109,12 +109,6 @@ export function AppointmentDetailCard({
   const [reason, setReason] = useState("");
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-
-  // Reset the transient reason field whenever a different appointment opens.
-  useEffect(() => {
-    setReason("");
-    setPendingAction(null);
-  }, [appointment?.id]);
 
   // Dismiss on outside click or Escape, like a popover.
   useEffect(() => {
