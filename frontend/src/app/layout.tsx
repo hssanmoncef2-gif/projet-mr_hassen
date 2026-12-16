@@ -5,6 +5,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/lib/auth-client";
 import { Toaster } from "@/components/ui/sonner";
+import { AnchorSmoothScroll } from "@/components/anchor-smooth-scroll";
 import "./globals.css";
 
 // v6 "Forest & Ivory": Outfit (geometric display) for headings, page titles and
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${outfit.variable} ${dmSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <AnchorSmoothScroll />
         <div className="fluid-bg" aria-hidden>
           <span />
           <span />
