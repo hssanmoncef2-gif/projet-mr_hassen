@@ -230,7 +230,7 @@ export function BookingWizard({
   // ------------------------------------------------------------------ done
   if (step === "done" && result) {
     return (
-      <div className="surface-card rounded-3xl p-8 text-center">
+      <div className="surface-card rounded-xl p-8 text-center">
         <p
           className={`text-2xl font-semibold ${
             result.message === "confirmed"
@@ -289,7 +289,7 @@ export function BookingWizard({
   const stepIndex = STEP_ORDER.indexOf(step);
 
   return (
-    <div className="surface-card rise rounded-3xl p-6 sm:p-8">
+    <div className="surface-card rise rounded-xl p-6 sm:p-8">
       {/* progress */}
       <ol className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium">
         {STEP_ORDER.map((s, i) => (
@@ -349,7 +349,7 @@ export function BookingWizard({
                   setServiceId(s.id);
                   goNext("service");
                 }}
-                className={`rounded-2xl border p-4 text-left transition-colors hover:border-[var(--primary)] ${
+                className={`rounded-xl border p-4 text-left transition-colors hover:border-[var(--primary)] ${
                   serviceId === s.id
                     ? "border-[var(--primary)] bg-[var(--primary)]/5"
                     : "border-[var(--border)]"
@@ -383,7 +383,7 @@ export function BookingWizard({
                   setDoctorId(d.id);
                   goNext("doctor");
                 }}
-                className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors hover:border-[var(--primary)] ${
+                className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-colors hover:border-[var(--primary)] ${
                   doctorId === d.id
                     ? "border-[var(--primary)] bg-[var(--primary)]/5"
                     : "border-[var(--border)]"
@@ -491,7 +491,7 @@ export function BookingWizard({
                             : undefined
                         }
                         onClick={() => setSelectedSlot(slot.startsAt)}
-                        className={`rounded-xl border px-2 py-2 text-sm font-medium transition-colors ${
+                        className={`rounded-md border px-2 py-2 text-sm font-medium transition-colors ${
                           selectedSlot === slot.startsAt
                             ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                             : slot.available

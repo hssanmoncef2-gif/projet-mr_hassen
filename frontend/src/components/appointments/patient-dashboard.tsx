@@ -344,16 +344,16 @@ export function PatientDashboard() {
   // ---------------------------------------------------------------- gating
   if (loading) {
     return (
-      <div className="surface-card rounded-3xl p-8">
+      <div className="surface-card rounded-xl p-8">
         <p className="text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
       </div>
     );
   }
   if (!user) {
     return (
-      <div className="surface-card rounded-3xl p-8 text-center">
+      <div className="surface-card rounded-xl p-8 text-center">
         <p className="text-[var(--muted-foreground)]">{t("signInRequired")}</p>
-        <Link href="/login" className={`${buttonVariants({ size: "lg" })} mt-4`}>
+        <Link href="/login" className="btn-primary mt-4 inline-block w-full">
           {tAuth("patientLogin")}
         </Link>
       </div>
@@ -361,9 +361,9 @@ export function PatientDashboard() {
   }
   if (!isPatient) {
     return (
-      <div className="surface-card rounded-3xl p-8 text-center">
+      <div className="surface-card rounded-xl p-8 text-center">
         <p className="text-[var(--muted-foreground)]">{t("signInRequired")}</p>
-        <Link href="/staff/login" className={`${buttonVariants({ variant: "outline", size: "lg" })} mt-4`}>
+        <Link href="/staff/login" className="btn-outline mt-4 inline-block w-full">
           {tNav("staffLogin")}
         </Link>
       </div>
@@ -400,7 +400,7 @@ export function PatientDashboard() {
       )}
 
       {/* ------------------------------------------------------- upcoming */}
-      <section className="surface-card rise rounded-3xl p-6">
+      <section className="surface-card rise rounded-xl p-6">
         <h2 className="text-lg font-semibold">{t("upcoming")}</h2>
         {upcoming.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">
@@ -412,7 +412,7 @@ export function PatientDashboard() {
         ) : (
           <ul className="mt-4 space-y-3">
             {upcoming.map((a) => (
-              <li key={a.id} className="rounded-2xl border border-[var(--border)] p-4">
+              <li key={a.id} className="rounded-xl border border-[var(--border)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-medium">
@@ -514,7 +514,7 @@ export function PatientDashboard() {
                               type="button"
                               disabled={!s.available}
                               onClick={() => setPickedSlot(s.startsAt)}
-                              className={`rounded-lg border px-2 py-1.5 text-xs font-medium ${
+                              className={`rounded-md border px-2 py-1.5 text-xs font-medium ${
                                 pickedSlot === s.startsAt
                                   ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                                   : s.available
@@ -545,7 +545,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ----------------------------------------------------------- past */}
-      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
+      <section className="surface-card rise rounded-xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("past")}</h2>
         {past.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -554,7 +554,7 @@ export function PatientDashboard() {
             {past.map((a) => (
               <li
                 key={a.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] p-3 text-sm"
               >
                 <span>
                   {fmtDate(a.startsAt, locale)} · {fmtTime(a.startsAt)} · Dr.{" "}
@@ -569,7 +569,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------------------ waitlist */}
-      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
+      <section className="surface-card rise rounded-xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("myWaitlist")}</h2>
         {(data?.waitlist.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -578,7 +578,7 @@ export function PatientDashboard() {
             {data!.waitlist.map((w) => (
               <li
                 key={w.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] p-3 text-sm"
               >
                 <span>
                   {w.service ? (locale === "en" ? w.service.nameEn : w.service.nameFr) : "—"}
@@ -603,7 +603,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------------------- requests */}
-      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "210ms" } as React.CSSProperties}>
+      <section className="surface-card rise rounded-xl p-6" style={{ "--d": "210ms" } as React.CSSProperties}>
         <h2 className="text-lg font-semibold">{t("myRequests")}</h2>
         {(data?.requests.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -612,7 +612,7 @@ export function PatientDashboard() {
             {data!.requests.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] p-3 text-sm"
               >
                 <span>
                   {r.service ? (locale === "en" ? r.service.nameEn : r.service.nameFr) : "—"}
@@ -630,7 +630,7 @@ export function PatientDashboard() {
 
       {/* ------------------------------------------- waitlist + request forms */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <form onSubmit={onWaitlist} className="surface-card space-y-3 rounded-3xl p-6">
+        <form onSubmit={onWaitlist} className="surface-card space-y-3 rounded-xl p-6">
           <h2 className="text-lg font-semibold">{tB("joinWaitlist")}</h2>
           <div className="space-y-1.5">
             <Label>{tB("chooseService")}</Label>
@@ -683,7 +683,7 @@ export function PatientDashboard() {
           </Button>
         </form>
 
-        <form onSubmit={onRequest} className="surface-card space-y-3 rounded-3xl p-6">
+        <form onSubmit={onRequest} className="surface-card space-y-3 rounded-xl p-6">
           <h2 className="text-lg font-semibold">{tB("requestAppointment")}</h2>
           <p className="text-sm text-[var(--muted-foreground)]">{tB("noSlots")}</p>
           <div className="space-y-1.5">
