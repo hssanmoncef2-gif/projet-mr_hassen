@@ -22,13 +22,16 @@ export function AnchorSmoothScroll() {
       ) {
         return;
       }
-      const a = (e.target as HTMLElement | null)?.closest?.('a[href^="#"]');
-      if (!a) return;
-      const id = a.getAttribute("href")?.slice(1);
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href*='#']");
+      if (!(a instanceof HTMLAnchorElement)) return;
+      const url = new URL(a.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+      const id = url.hash.slice(1);
       if (!id) return;
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
+      e.stopPropagation();
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
         .matches;
@@ -57,8 +60,8 @@ export function AnchorSmoothScroll() {
       }
       history.pushState(null, "", `#${id}`);
     }
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
   return null;
 }

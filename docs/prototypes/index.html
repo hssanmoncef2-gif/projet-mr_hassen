@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carevia · Prototype interactif</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 system-ui,sans-serif; background:#f2f6fc; color:#132344 }
+header, main, footer { width:min(92%,840px); margin: auto }
+header, nav, .actions, .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header { padding:25px 0; justify-content:space-between }
+strong { font-size:22px; letter-spacing:-.04em }
+strong span { display:inline-grid; place-items:center; width:34px; height:34px; border-radius:12px; background:#2856ed; color:white; margin-right:8px }
+main { background:white; border-radius:26px; box-shadow:0 16px 60px #17326914; padding:clamp(20px,5vw,52px) }
+h1 { font-size:clamp(29px,5vw,46px); letter-spacing:-.05em; line-height:1.12; margin:0 0 20px }
+h2 { font-size:19px; margin-top:30px }
+p, footer, small { color:#52637e }
+button, input { font:inherit; border-radius:14px; padding:13px 18px; border:1px solid #dce4ef; background:white; color:inherit }
+button { font-weight:600; cursor:pointer; transition:background .2s,transform .2s }
+button:hover:not(:disabled) { background:#e8efff; transform:translateY(-2px) }
+button.primary { background:#2856ed; color:white; border-color:#2856ed }
+button.primary:hover { background:#1742cd }
+button:disabled { cursor:default; opacity:.55 }
+button.danger { color:#af2743 }
+button:focus-visible, input:focus-visible { outline:3px solid #79a1ff; outline-offset:3px }
+nav button { padding:8px 14px; font-size:14px }
+input { width:100%; margin:8px 0 18px }
+.actions { margin-top:24px }
+.row { justify-content:space-between; padding:18px; margin-top:10px; background:#f5f8ff; width:100%; text-align:left; border-radius:16px }
+.row small { display:block; font-weight:400 }
+.slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:10px }
+.slots small { display:block; font-size:12px }
+.state { font-size:14px; padding:6px 12px; background:#e1f7ed; color:#075c46; border-radius:20px }
+.pending { background:#ffefbf; color:#875811 }
+.cancel { background:#ffe3e6; color:#a82942 }
+footer { padding:24px 0; font-size:14px }
+@media (prefers-reduced-motion:no-preference) {
+  main > div { animation:appear .35s ease-out }
+  @keyframes appear { from { opacity:0; transform:translateY(10px) } }
+}
+</style>
+</head>
+<body>
+<header>
+<strong><span>+</span>Carevia</strong>
+<nav aria-label="Navigation">
+<button data-action="home">Accueil</button>
+<button data-action="manage">Mes rendez-vous</button>
+<button data-action="staff">Personnel</button>
+</nav>
+</header>
+<main id="screen"></main>
+<footer>Prototype de cours · Données fictives · La session est réinitialisée au rechargement.</footer>
+<script>
+const services = [
+  { name: "Médecine générale", doctor: "Dr. Amina Ben Salah", minutes: 30, pending: false },
+  { name: "Contrôle dentaire", doctor: "Dr. Youssef Trabelsi", minutes: 30, pending: true },
+  { name: "Pédiatrie", doctor: "Dr. Amina Ben Salah", minutes: 30, pending: true }
+];
+
+const slots = ["09:00", "10:30", "14:00", "15:30"];
+
+const state = {
+  screen: "home",
+  service: 0,
+  slot: "",
+  query: "",
+  appointment: null,
+  editing: false
+};
+
+const blocked = new Set();
+
+const appointments = [];
+
+let referenceCounter = 1;
+
+function generateReference() {
+  const id = String(referenceCounter++).padStart(4, "0");
+  return `REF-${id}`;
+}
+
+function isOccupied(slot) {
+  return appointments.some(
+    (a) => a.slot === slot && a.status !== "Annulé"
+  );
+}
+
+function isBlocked(slot) {
+  return blocked.has(slot);
+}
+
+function isAvailable(slot) {
+  return !isOccupied(slot) && !isBlocked(slot);
+}
+
+
+function transition(action, value) {
+  switch (action) {
+    case "home":
+      state.screen = "home";
+      state.service = 0;
+      state.slot = "";
+      state.query = "";
+
+      state.editing = false;
+      break;
+
+    case "search":
+      state.editing = false;
+      state.screen = "search";
+      state.query = value !== undefined ? value : "";
+      break;
+
+    case "select":
+      if (typeof value === "number" && value >= 0 && value < services.length) {
+        state.service = value;
+        state.screen = "slot";
+        state.slot = "";
+      }
+      break;
+
+    case "slot":
+      if (typeof value === "string" && slots.includes(value)) {
+        if (!isAvailable(value)) {
+          return;
+        }
+        state.slot = value;
+        state.screen = "confirm";
+      }
+      break;
+
+    case "submit": {
+      if (!state.slot || !isAvailable(state.slot)) {
+        return;
+      }
+      const service = services[state.service];
+      const status = service.pending ? "En attente" : "Confirmé";
+      const appointment = {
+        service: service.name,
+        doctor: service.doctor,
+        slot: state.slot,
+        status: status,
+        reference: generateReference()
+      };
+      if (state.editing) {
+        state.appointment.slot = state.slot;
+      } else {
+        appointments.push(appointment);
+        state.appointment = appointment;
+      }
+      state.screen = "receipt";
+      state.editing = false;
+      break;
+    }
+
+    case "open":
+      state.appointment = appointments.find(a => a.reference === value);
+      state.service = services.findIndex(s => s.name === state.appointment.service);
+      state.editing = false;
+      state.screen = "detail";
+      break;
+
+    case "manage":
+      state.editing = false;
+      state.screen = "manage";
+      break;
+
+    case "edit": {
+      if (!state.appointment) {
+        return;
+      }
+      if (state.appointment.status === "Annulé") {
+        return;
+      }
+      state.editing = true;
+      state.screen = "slot";
+      state.slot = "";
+      break;
+    }
+
+    case "cancel":
+      if (!state.appointment) {
+        return;
+      }
+      state.screen = "cancelConfirm";
+      break;
+
+    case "confirmCancel": {
+      if (!state.appointment) {
+        return;
+      }
+      state.appointment.status = "Annulé";
+      state.screen = "receipt";
+      state.editing = false;
+      break;
+    }
+
+    case "staff":
+      state.screen = "staff";
+      break;
+
+    case "approve": {
+      const ref = value;
+      const target = appointments.find((a) => a.reference === ref);
+      if (target && target.status === "En attente") {
+        target.status = "Confirmé";
+      }
+      break;
+    }
+
+    case "block": {
+      const slot = value;
+      if (typeof slot === "string" && slots.includes(slot)) {
+        if (isOccupied(slot)) {
+          return;
+        }
+        if (blocked.has(slot)) {
+          blocked.delete(slot);
+        } else {
+          blocked.add(slot);
+        }
+      }
+      break;
+    }
+
+    default:
+      break;
+  }
+}
+
+
+const screen = document.querySelector("#screen");
+const date = "Lundi 18 janvier 2027";
+
+function button(action, label, style = "", value = "") {
+  return `<button data-action="${action}" class="${style}" data-value="${value}">${label}</button>`;
+}
+
+function summary(a) {
+  const tone = a.status === "En attente" ? "pending" : a.status === "Annulé" ? "cancel" : "";
+  return `<div class="row"><div><b>${a.service}</b><small>${a.doctor} · ${date} · ${a.slot}</small>
+    <small>${a.reference}</small></div><span class="state ${tone}">${a.status}</span></div>`;
+}
+
+function results() {
+  const clean = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return services.map((s, i) => clean(s.name).includes(clean(state.query.trim()))
+    ? button("select", `<span>${s.name}<small>${s.doctor} · ${s.minutes} min</small></span>
+        <span>${s.pending ? "Sur approbation" : "Confirmation immédiate"} →</span>`, "row", i)
+    : "").join("") || "<p>Aucun service trouvé. Essayez un autre mot.</p>";
+}
+
+function render() {
+  const service = services[state.service];
+  const a = state.appointment;
+  let body;
+  switch (state.screen) {
+    case "home":
+      body = `<h1>Votre santé, en toute sérénité</h1>
+        <p>Choisissez un service et un créneau pour votre consultation.</p>
+        ${button("search", "Prendre rendez-vous", "primary")}`;
+      break;
+    case "search":
+      body = `<h1>Choisir un service</h1>
+        <label for="query">Rechercher un service</label>
+        <input id="query" type="search" placeholder="Ex. dentaire ou médecine">
+        <div id="results" aria-live="polite">${results()}</div>`;
+      break;
+    case "slot":
+      body = `<h1>${state.editing ? "Modifier le créneau" : "Choisir un créneau"}</h1>
+        <p>${service.name} · ${service.doctor} · ${service.minutes} min</p>
+        <h2>${date}</h2>
+        <div class="slots">${slots.map(time => isAvailable(time)
+          ? button("slot", time, "", time)
+          : `<button disabled>${time}<small>${isBlocked(time) ? "Indisponible" : "Réservé"}</small></button>`).join("")}</div>
+        <div class="actions">${button(state.editing ? "manage" : "search", "Retour")}</div>`;
+      break;
+    case "confirm":
+      body = `<h1>Vérifier le rendez-vous</h1>
+        <p>${service.name} · ${service.doctor}</p>
+        <h2>${date} à ${state.slot}</h2>
+        <p>${state.editing ? "Le nouveau créneau remplacera le précédent." : service.pending
+          ? "Le personnel doit valider votre demande avant la confirmation."
+          : "Votre rendez-vous sera confirmé immédiatement."}</p>
+        <div class="actions">${button("submit", state.editing ? "Enregistrer la modification" : "Envoyer la demande", "primary")}
+          ${button("back", "Changer de créneau")}</div>`;
+      break;
+    case "receipt":
+    case "detail":
+      body = `<h1>${a.status === "En attente" ? "Demande reçue" : "Rendez-vous " + a.status.toLowerCase()}</h1>
+        ${summary(a)}
+        ${a.status === "En attente" ? "<p>En attente de validation par le personnel. Le rendez-vous reste à confirmer.</p>" : ""}
+        <div class="actions">${button("manage", "Mes rendez-vous", "primary")}
+          ${a.status === "Annulé" ? "" : button("edit", "Modifier") + button("cancel", "Annuler le rendez-vous", "danger")}</div>`;
+      break;
+    case "manage":
+      body = `<h1>Mes rendez-vous</h1>
+        ${appointments.map(item => button("open", `<span>${item.service}<small>${item.reference} · ${item.slot} · ${item.status}</small></span> →`, "row", item.reference)).join("")
+          || "<p>Aucun rendez-vous dans cette session.</p>"}
+        <div class="actions">${button("search", "Nouveau rendez-vous", "primary")}</div>`;
+      break;
+    case "cancelConfirm":
+      body = `<h1>Annuler ce rendez-vous ?</h1>${summary(a)}
+        <p>Le créneau sera libéré pour un autre patient.</p>
+        <div class="actions">${button("confirmCancel", "Confirmer l’annulation", "danger")}
+          ${button("open", "Conserver le rendez-vous", "primary", a.reference)}</div>`;
+      break;
+    case "staff":
+      body = `<h1>Agenda du personnel</h1>
+        <h2>Disponibilités · ${date}</h2>
+        <div class="slots">${slots.map(time => isOccupied(time)
+          ? `<button disabled>${time}<small>Réservé</small></button>`
+          : button("block", `${time}<small>${isBlocked(time) ? "Rouvrir" : "Bloquer"}</small>`, isBlocked(time) ? "danger" : "", time)).join("")}</div>
+        <h2>Demandes et rendez-vous</h2>
+        ${appointments.map(item => summary(item) + (item.status === "En attente" ? button("approve", "Approuver", "primary", item.reference) : "")).join("")
+          || "<p>Aucune demande reçue.</p>"}`;
+      break;
+  }
+  screen.innerHTML = "<div>" + body + "</div>";
+  const field = document.querySelector("#query");
+  if (field) {
+    field.value = state.query;
+    field.addEventListener("input", () => {
+      state.query = field.value;
+      document.querySelector("#results").innerHTML = results();
+    });
+    field.focus();
+  } else {
+    const heading = screen.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+  }
+}
+
+document.addEventListener("click", event => {
+  const control = event.target.closest("button[data-action]");
+  if (!control) return;
+  const { action, value } = control.dataset;
+  if (action === "back") state.screen = "slot";
+  else transition(action, action === "select" ? Number(value) : value);
+  render();
+});
+render();
+</script>
+</body>
+</html>

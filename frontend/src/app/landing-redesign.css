@@ -1,0 +1,633 @@
+.carevia-redesign {
+  --page-width: min(1190px, 90%);
+  background: var(--card);
+  color: var(--foreground);
+}
+.carevia-redesign [id] {
+  scroll-margin-top: 100px;
+}
+.cv-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(550px, 44vw, 745px);
+  display: grid;
+  align-items: center;
+  background: #e6f3ff;
+  color: #0b204a;
+  padding: 64px 0 112px;
+}
+.cv-photo,
+.cv-photo::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.cv-photo img {
+  object-fit: cover;
+  object-position: 65% 26%;
+  animation: zoom-in 1.7s cubic-bezier(0.2, 0.76, 0.16, 1) both;
+}
+.cv-photo::after {
+  content: "";
+  z-index: 0;
+  background: linear-gradient(
+    90deg,
+    #ecf6ff 0%,
+    #eaf5ffef 23%,
+    #ebf5ffb5 42%,
+    transparent 64%
+  );
+}
+.cv-hero-copy,
+.cv-section {
+  width: var(--page-width);
+  margin-inline: auto;
+}
+.cv-hero h1 {
+  font-size: clamp(4rem, 6.1vw, 6.3rem);
+  letter-spacing: -0.06em;
+  font-weight: 600;
+  line-height: 1.03;
+}
+.cv-hero h1 span,
+.cv-hero h1 em {
+  display: block;
+  animation: headline-in 0.96s cubic-bezier(0.18, 0.77, 0.2, 1) both;
+}
+.cv-hero h1 em {
+  color: #2757ed;
+  font-style: normal;
+  animation-delay: 0.09s;
+}
+.cv-hero p {
+  max-width: 465px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: #425674;
+  margin-top: 24px;
+  animation: enter-up 0.75s 0.2s both;
+}
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: center;
+  margin-top: 32px;
+  animation: enter-up 0.72s 0.32s both;
+}
+.cv-button,
+.cv-text-link,
+.doctor-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.cv-button {
+  padding: 18px 24px;
+}
+.cv-text-link,
+.doctor-link {
+  color: var(--primary);
+}
+.cv-hero .cv-text-link {
+  color: #2450db;
+}
+.cv-text-link svg,
+.doctor-link svg {
+  transition: transform 0.3s;
+}
+.cv-text-link:hover svg,
+.doctor-link:hover svg {
+  transform: translate(3px, -3px);
+}
+.cv-discover {
+  position: absolute;
+  bottom: 90px;
+  right: 4%;
+  background: #ffffffb8;
+  backdrop-filter: blur(12px);
+  border-radius: 50%;
+  padding: 13px;
+  transition: transform 0.35s;
+}
+.cv-discover:hover {
+  transform: translateY(5px);
+}
+.quick-book {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 20px;
+  margin: -55px auto 0;
+  padding: 22px 26px;
+  width: var(--page-width);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow:
+    0 20px 56px -20px #22478a36,
+    0 3px 12px #18387b08;
+  animation: enter-up 0.82s 0.46s both;
+}
+.quick-book label {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  padding: 8px;
+  border-radius: 15px;
+  transition: background 0.2s;
+}
+.quick-book label:hover {
+  background: var(--surface-2);
+}
+.quick-book label:focus-within {
+  box-shadow: var(--shadow-focus);
+}
+.quick-book label + label {
+  border-left: 1px solid var(--border);
+  padding-left: 22px;
+}
+.quick-book label > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.quick-book select {
+  display: block;
+  appearance: none;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--foreground);
+  background: transparent;
+  outline: none;
+  text-overflow: ellipsis;
+}
+.quick-book label > svg {
+  pointer-events: none;
+}
+.quick-icon,
+.cv-icon-disc {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.quick-book button {
+  display: flex;
+  gap: 16px;
+  padding: 20px 27px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.cv-section {
+  padding-block: 90px;
+}
+.cv-section-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 36px;
+}
+.cv-section h2,
+.cv-final-cta h2 {
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+}
+.cv-section-intro p,
+.cv-final-cta p {
+  margin-top: 12px;
+  font-size: 17px;
+  color: var(--muted-foreground);
+}
+.cv-round-link,
+.cv-service-arrow {
+  display: grid;
+  place-items: center;
+  padding: 13px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  transition:
+    color 0.28s,
+    background 0.28s,
+    transform 0.35s;
+}
+.cv-round-link:hover,
+.cv-service-card:hover .cv-service-arrow {
+  color: white;
+  background: #2856ed;
+  transform: rotate(45deg);
+}
+.cv-service-grid,
+.cv-doctor-grid,
+.cv-quote-grid,
+.cv-practical-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.cv-service-card,
+.cv-doctor-card,
+.cv-hours-card,
+.cv-contact-card,
+.cv-quote-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s,
+    border-color 0.4s;
+}
+.cv-service-card:hover,
+.cv-doctor-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-raised);
+}
+.cv-service-art {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  margin-bottom: 20px;
+}
+.cv-service-art > svg {
+  color: var(--primary);
+  padding: 15px;
+  width: 62px;
+  height: 62px;
+  border-radius: 21px;
+  background: var(--primary-soft);
+  transition: transform 0.4s;
+}
+.cv-service-card:hover .cv-service-art > svg {
+  transform: rotate(-8deg) scale(1.08);
+}
+.cv-service-grid > div:nth-child(3n + 2) .cv-service-art > svg {
+  background: #e2f8f3;
+  color: #087961;
+}
+.cv-service-grid > div:nth-child(3n) .cv-service-art > svg {
+  background: #f0eaff;
+  color: #7844bf;
+}
+.cv-service-art:has(img) {
+  height: 175px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.cv-service-arrow {
+  margin-left: auto;
+  padding: 9px;
+  position: relative;
+}
+.cv-service-info,
+.cv-doctor-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cv-section h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.cv-service-info p,
+.cv-doctor-details p,
+.cv-contact-card p,
+.cv-faq-list p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.cv-service-info > div > span,
+.cv-specialties {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.cv-service-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 12px;
+}
+.cv-service-meta > span,
+.cv-card-heading,
+.cv-contact-card p {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.cv-status-ok,
+.cv-status-wait {
+  padding: 6px 10px;
+  border-radius: 16px;
+  font-weight: 600;
+}
+.cv-status-ok {
+  color: var(--status-confirmed);
+  background: var(--status-confirmed-bg);
+}
+.cv-status-wait {
+  color: var(--status-pending);
+  background: var(--status-pending-bg);
+}
+.cv-doctors-section,
+.cv-testimonials {
+  background: var(--background);
+}
+.cv-doctor-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cv-doctor-card {
+  padding: 23px;
+}
+.cv-doctor-photo {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin-bottom: 18px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 600;
+}
+.cv-specialties {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.cv-specialties span {
+  background: var(--surface-2);
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.doctor-link {
+  justify-content: start;
+  margin-top: 22px;
+  font-size: 14px;
+}
+.cv-practical-grid {
+  grid-template-columns: 1.3fr 1fr;
+}
+.cv-hours-card ul {
+  margin-top: 16px;
+}
+.cv-hours-card li {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.cv-hours-card em {
+  font-size: 12px;
+  margin-left: 8px;
+}
+.cv-hours-card .is-today {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.cv-contact-card {
+  gap: 16px;
+  background: var(--background);
+}
+.cv-contact-card a {
+  margin-top: auto;
+}
+.cv-quote-card {
+  gap: 20px;
+}
+.cv-stars {
+  color: #e5a629;
+  letter-spacing: 3px;
+}
+.cv-stars span {
+  color: var(--border);
+}
+.cv-quote-card figcaption {
+  font-size: 14px;
+  margin-top: auto;
+}
+.cv-quote-card figcaption span {
+  color: var(--muted-foreground);
+}
+.cv-faq {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  align-items: start;
+  gap: 40px;
+}
+.cv-faq-list details {
+  border-bottom: 1px solid var(--border);
+}
+.cv-faq-list summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+}
+.cv-faq-list summary svg {
+  flex: none;
+  color: var(--primary);
+  transition: transform 0.3s;
+}
+.cv-faq-list details[open] svg {
+  transform: rotate(45deg);
+}
+.cv-faq-list p {
+  padding-bottom: 22px;
+  animation: enter-up 0.3s;
+}
+.cv-final-cta {
+  text-align: center;
+  padding: 85px 6%;
+  background: var(--primary-soft);
+}
+.cv-final-cta .cv-actions {
+  justify-content: center;
+}
+.cv-final-cta .cv-eyebrow,
+.cv-final-glow {
+  display: none;
+}
+@keyframes headline-in {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes zoom-in {
+  from {
+    transform: scale(1.05);
+  }
+}
+@media (max-width: 1080px) {
+  .cv-hero h1 {
+    font-size: 6.3vw;
+  }
+  .cv-hero p {
+    max-width: 40%;
+  }
+  .cv-hero .cv-actions {
+    max-width: 50%;
+  }
+  .quick-book {
+    padding: 18px;
+    gap: 10px;
+  }
+  .quick-book button {
+    padding-inline: 20px;
+  }
+  .quick-book label + label {
+    padding-left: 12px;
+  }
+  .cv-service-grid,
+  .cv-doctor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .cv-hero {
+    padding: 0 0 72px;
+    display: flex;
+    flex-direction: column;
+  }
+  .cv-photo {
+    position: relative;
+    width: 100%;
+    height: 44vw;
+    min-height: 235px;
+  }
+  .cv-photo img {
+    object-position: 75% 20%;
+  }
+  .cv-photo::after {
+    background: linear-gradient(0deg, #e6f3ff, transparent 30%);
+  }
+  .cv-hero h1 {
+    font-size: clamp(2.7rem, 8.5vw, 4.5rem);
+  }
+  .cv-hero p {
+    max-width: 100%;
+    font-size: 16px;
+    margin-top: 16px;
+  }
+  .cv-hero .cv-actions {
+    max-width: none;
+    margin-top: 22px;
+  }
+  .cv-discover {
+    display: none;
+  }
+  .quick-book {
+    grid-template-columns: 1fr;
+    margin-top: -38px;
+    padding: 14px;
+  }
+  .quick-book label + label {
+    padding-left: 8px;
+    border-left: none;
+  }
+  .quick-book button {
+    justify-content: center;
+    padding: 15px;
+  }
+  .cv-practical-grid,
+  .cv-faq,
+  .cv-quote-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cv-section {
+    padding-block: 58px;
+  }
+  .cv-section-intro {
+    margin-bottom: 24px;
+  }
+  .cv-section-intro p {
+    font-size: 15px;
+  }
+  .cv-service-card,
+  .cv-doctor-card,
+  .cv-hours-card,
+  .cv-contact-card,
+  .cv-quote-card {
+    padding: 20px;
+  }
+}
+@media (max-width: 610px) {
+  .cv-service-grid,
+  .cv-doctor-grid {
+    grid-template-columns: 1fr;
+  }
+  .cv-actions {
+    gap: 16px;
+  }
+  .cv-button {
+    padding: 15px 18px;
+  }
+  .cv-hero .cv-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cv-photo img {
+    object-position: 82% 20%;
+  }
+  .cv-hero h1 {
+    font-size: clamp(2rem, 11vw, 3.5rem);
+  }
+  .cv-hours-card li {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+
+.cv-service-info .cv-service-meta .cv-status-ok { color: var(--status-confirmed); }
+.cv-service-info .cv-service-meta .cv-status-wait { color: var(--status-pending); }
+@media (max-width: 610px) {
+  .cv-hero .cv-actions { gap: 12px; }
+  .cv-hero .cv-photo { min-height: 215px; }
+}

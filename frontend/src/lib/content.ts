@@ -4,7 +4,7 @@
  */
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+  process.env.API_ORIGIN?.replace(/\/$/, "") ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export type Locale = "fr" | "en";
 

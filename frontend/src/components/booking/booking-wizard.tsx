@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Search, ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -12,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-client";
-import { doctorImage, pick, type Doctor, type Service } from "@/lib/content";
+import { initialBooking, normalizeSearch } from "@/lib/booking";
+import { pick, type Doctor, type Service } from "@/lib/content";
 
 /**
  * Booking wizard (spec §8): service → doctor → date → slot → info → result.
@@ -85,13 +87,18 @@ export function BookingWizard({
   const { user } = useAuth();
   const searchParams = useSearchParams();
 
-  const [step, setStep] = useState<Step>("service");
-  const [serviceId, setServiceId] = useState<string | null>(() =>
-    searchParams.get("service"),
+  const labels = useTranslations("calendar");
+  const [query, setQuery] = useState("");
+  const matches = services.filter(s =>
+    [pick(s, locale, "name"), pick(s.specialty, locale, "name")].some(value =>
+      value && normalizeSearch(value).includes(normalizeSearch(query)),
+    ),
   );
-  const [doctorId, setDoctorId] = useState<string | null>(() =>
-    searchParams.get("doctor"),
-  );
+  const [initial] = useState(() => initialBooking(services, doctors, searchParams.get("service"), searchParams.get("doctor")));
+  const [step, setStep] = useState<Step>(initial.step);
+  const [serviceId, setServiceId] = useState(initial.serviceId);
+  const [doctorId, setDoctorId] = useState(initial.doctorId);
+  const [today] = useState(todayKey);
   const [date, setDate] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -157,6 +164,7 @@ export function BookingWizard({
 
   function reset() {
     setStep("service");
+    setQuery("");
     setServiceId(null);
     setDoctorId(null);
     setDate("");
@@ -230,7 +238,7 @@ export function BookingWizard({
   // ------------------------------------------------------------------ done
   if (step === "done" && result) {
     return (
-      <div className="surface-card rounded-[1.75rem] p-8 text-center">
+      <div className="surface-card rise rounded-[1.75rem] p-8 text-center">
         <p
           className={`text-2xl font-semibold ${
             result.message === "confirmed"
@@ -289,11 +297,11 @@ export function BookingWizard({
   const stepIndex = STEP_ORDER.indexOf(step);
 
   return (
-    <div className="surface-raised rise rounded-[1.75rem] p-6 sm:p-8">
+    <div className="booking-flow surface-raised rounded-[1.75rem] p-5 sm:p-8">
       {/* progress */}
-      <ol className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium">
+      <ol className="booking-progress">
         {STEP_ORDER.map((s, i) => (
-          <li key={s} className="flex items-center gap-2">
+          <li key={s} aria-current={i === stepIndex ? "step" : undefined} className="flex items-center gap-2">
             <span
               className={`flex h-7 w-7 items-center justify-center rounded-full font-semibold transition-all duration-300 ${
                 i <= stepIndex
@@ -336,15 +344,21 @@ export function BookingWizard({
 
       {/* ------------------------------------------------------- 1. service */}
       {step === "service" && (
-        <div>
+        <div key={step}>
           <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseService")}</h2>
+          <label className="booking-search">
+            <Search size={18} />
+            <input type="search" aria-label={labels("searchService")} placeholder={labels("searchService")}
+              value={query} onChange={e => setQuery(e.target.value)} />
+          </label>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {services.map((s) => (
+            {matches.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => {
                   setServiceId(s.id);
+                  setSelectedSlot(null);
                   goNext("service");
                 }}
                 className={`rounded-2xl border border-[var(--glass-edge)] p-4 text-left lift surface-card hover:border-[var(--primary)] ${
@@ -353,15 +367,15 @@ export function BookingWizard({
                     : "border-[var(--border)]"
                 }`}
               >
-                <span className="block font-medium">{pick(s, locale, "name")}</span>
+                <span className="flex items-center justify-between gap-2 font-semibold">{pick(s, locale, "name")}<ArrowUpRight size={16} /></span>
                 <span className="mt-1 block text-xs text-[var(--muted-foreground)]">
                   {pick(s.specialty, locale, "name")} · {s.defaultDurationMin} min
                 </span>
               </button>
             ))}
-            {services.length === 0 && (
+            {matches.length === 0 && (
               <p className="text-sm text-[var(--muted-foreground)]">
-                {tCommon("noResults")}
+                {labels("noService")}
               </p>
             )}
           </div>
@@ -370,15 +384,16 @@ export function BookingWizard({
 
       {/* -------------------------------------------------------- 2. doctor */}
       {step === "doctor" && (
-        <div>
+        <div key={step}>
           <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseDoctor")}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {doctors.map((d, i) => (
+            {doctors.map((d) => (
               <button
                 key={d.id}
                 type="button"
                 onClick={() => {
                   setDoctorId(d.id);
+                  setSelectedSlot(null);
                   goNext("doctor");
                 }}
                 className={`flex items-center gap-3 rounded-2xl border border-[var(--glass-edge)] p-4 text-left lift surface-card hover:border-[var(--primary)] ${
@@ -387,13 +402,9 @@ export function BookingWizard({
                     : "border-[var(--border)]"
                 }`}
               >
-                <Image
-                  src={doctorImage(d.photoUrl, i)}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="h-12 w-12 rounded-full object-cover"
-                />
+                {d.photoUrl && !d.photoUrl.startsWith("/images/doctors/") ? (
+                  <Image src={d.photoUrl} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
+                ) : <span className="doctor-avatar" aria-hidden data-initials={d.firstName[0] + d.lastName[0]} />}
                 <span>
                   <span className="block font-medium">
                     Dr. {d.firstName} {d.lastName}
@@ -420,7 +431,7 @@ export function BookingWizard({
 
       {/* ----------------------------------------------------- 3. date+slot */}
       {step === "date" && (
-        <div>
+        <div key={step}>
           <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseDate")}</h2>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
             {service ? pick(service, locale, "name") : ""}
@@ -432,7 +443,7 @@ export function BookingWizard({
               id="book-date"
               type="date"
               value={date}
-              min={todayKey()}
+              min={today}
               max={maxAdvanceKey()}
               onChange={(e) => {
                 setDate(e.target.value);
@@ -441,6 +452,20 @@ export function BookingWizard({
             />
           </div>
 
+          <div className="date-strip">
+            {Array.from({ length: 7 }, (_, index) => {
+              const day = new Date(Date.parse(today) + index * 86400000);
+              const key = day.toISOString().slice(0,10);
+              return (
+                <button key={key} type="button" aria-label={fmtDateLabel(key, locale)}
+                  aria-pressed={key === date}
+                  onClick={() => { setDate(key); setSelectedSlot(null); }}>
+                  {day.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" })}
+                  <strong>{day.getUTCDate()}</strong>
+                </button>
+              );
+            })}
+          </div>
           {!date && (
             <p className="mt-4 text-sm text-[var(--muted-foreground)]">
               {t("pickDate")}
@@ -474,6 +499,7 @@ export function BookingWizard({
                   <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
                     {day.slots.map((slot) => (
                       <button
+                        aria-pressed={selectedSlot === slot.startsAt}
                         key={slot.startsAt}
                         type="button"
                         disabled={!slot.available}

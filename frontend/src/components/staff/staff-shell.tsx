@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Brand } from "@/components/brand";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -126,7 +127,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
   const visible = NAV_ITEMS.filter(
     (item) => !item.perms || item.perms.some((p) => hasPermission(p)),
-  );
+  ).map(item => item.labelKey === "calendar" && user.staff?.doctorId
+    ? { ...item, href: "/doctor" }
+    : item);
 
   // Sheet (mobile) nav keeps light styling; the desktop rail is ink.
   const navLinkClass = (active: boolean) =>
@@ -148,22 +151,19 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      {/* Light rail (v5 "Lumen") — white sidebar, pill active state, coral dot */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-[var(--glass-edge)] bg-[var(--glass)] p-4 backdrop-blur-2xl text-[var(--shell-foreground)] md:flex">
+
+      <aside className="staff-rail sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-e border-[var(--glass-edge)] bg-[var(--glass)] p-4 backdrop-blur-2xl text-[var(--shell-foreground)] md:flex">
         <Link href="/staff" className="mb-7 flex items-center gap-2.5 px-2 pt-1">
+          <Brand />
           <span className="font-display text-xl font-bold tracking-tight">
             Carevia
           </span>
-          <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">
-            staff
-          </span>
+
         </Link>
         <nav className="flex-1 space-y-1 overflow-y-auto">
           {visible.map((item) => {
             const active =
-              item.href === "/staff"
-                ? pathname === "/staff"
-                : pathname.startsWith(item.href);
+              isActive(item);
             const Icon = NAV_ICONS[item.labelKey];
             return (
               <Link
@@ -179,7 +179,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
                 <Icon className="size-[18px] shrink-0" aria-hidden />
                 <span className="flex-1">{t(item.labelKey)}</span>
                 {active && (
-                  <span aria-hidden className="size-1.5 rounded-full bg-[var(--brass)]" />
+                  <span aria-hidden className="size-1.5 rounded-full bg-[var(--primary)]" />
                 )}
               </Link>
             );
@@ -204,7 +204,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
 
       {/* main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass-bar sticky top-3 z-30 mx-3 mt-3 flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 sm:mx-6 sm:px-5">
+        <header className="glass-bar sticky top-3 z-30 mx-3 mt-3 flex items-center justify-between gap-2 rounded-2xl px-2 py-2.5 sm:mx-6 sm:px-5">
           {/* mobile nav — sheet menu */}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <Button
@@ -262,7 +262,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </header>
-        <main className="rise mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8">{children}</main>
+        <main className="rise mx-auto w-full max-w-[1720px] flex-1 px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>
   );

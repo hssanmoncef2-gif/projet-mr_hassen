@@ -1,5 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Carevia logo">
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#234C3D"/>
-  <path d="M32 18v28M18 32h28" stroke="#F7F5EF" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="49" cy="15" r="6" fill="#C47C61"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <title>Carevia logo</title>
+  <desc>Carevia healthcare logo with a forest-green abstract care mark and wordmark.</desc>
+  <rect width="1200" height="360" fill="#FFFDF8"/>
+  <g transform="translate(54 40)">
+    <rect x="0" y="0" width="280" height="280" rx="76" fill="#164E41"/>
+    <path d="M140 56c-43 0-77 34-77 77 0 48 36 89 77 112 41-23 77-64 77-112 0-43-34-77-77-77Z" fill="none" stroke="#DCE9DF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 101v91M94.5 146.5h91" stroke="#FFFDF8" stroke-width="18" stroke-linecap="round"/>
+    <path d="M140 192c-21-16-38-35-47-58" fill="none" stroke="#A8BDAE" stroke-width="10" stroke-linecap="round"/>
+    <path d="M140 192c20-16 37-35 46-58" fill="none" stroke="#A8BDAE" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(390 0)">
+    <text x="0" y="190" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="700" letter-spacing="-4" fill="#164E41">Carevia</text>
+    <rect x="4" y="224" width="82" height="7" rx="3.5" fill="#A8BDAE"/>
+    <text x="4" y="279" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="500" letter-spacing="3.2" fill="#778179">BETTER CARE. A HEALTHIER TOMORROW.</text>
+  </g>
 </svg>

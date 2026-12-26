@@ -37,29 +37,7 @@ import {
 } from "@/components/staff/appointment-detail-card";
 import type { Doctor } from "@/lib/content";
 
-/**
- * Staff calendar (spec §16 + "Ink & Brass" board redesign): FullCalendar 7
- * free core (dayGrid + timeGrid + interaction), DB-backed events rendered as
- * reference-style tinted blocks (patient name chip + time + doctor +
- * service), drag-and-drop rescheduling with conflict revert, click for the
- * floating detail card with status actions. Times are clinic-local stored
- * UTC-naive → timeZone: "UTC" renders wall-clock times as-is.
- */
-
-interface ApiAppointment {
-  id: string;
-  reference: string;
-  status: string;
-  startsAt: string;
-  endsAt: string;
-  doctor: { id: string; firstName: string; lastName: string };
-  service: { id: string; nameFr: string; nameEn: string };
-  patient: { firstName: string; lastName: string } | null;
-  guestFullName: string | null;
-  guestEmail: string | null;
-}
-
-/** Vivid gradient chip per status (see .cal-ev-* in globals.css). */
+import { toDetail, timeLabel, type ApiAppointment } from "./calendar-data";
 
 /** True below md breakpoint — drives the mobile agenda view. */
 function useIsMobile(): boolean {
@@ -74,24 +52,17 @@ function useIsMobile(): boolean {
   return mobile;
 }
 
-function patientLabel(a: ApiAppointment): string {
-  return a.patient
-    ? `${a.patient.firstName} ${a.patient.lastName}`
-    : (a.guestFullName ?? "—");
-}
-
-function fmtHM(d: Date | null | undefined): string {
-  if (!d) return "";
-  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(
-    d.getUTCMinutes(),
-  ).padStart(2, "0")}`;
-}
-
 export function StaffCalendar({
   doctors,
+  initialDate,
+  onDateChange,
+  initialView = "timeGridWeek",
   lockedDoctorId,
 }: {
   doctors: Doctor[];
+  initialDate?: string;
+  onDateChange?: (date: string) => void;
+  initialView?: string;
   /** Doctor dashboard: force the calendar to this doctor, hide the filter. */
   lockedDoctorId?: string;
 }) {
@@ -103,6 +74,7 @@ export function StaffCalendar({
   const [doctorFilter, setDoctorFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [reloadN, setReloadN] = useState(0);
+  const [date, setDate] = useState(initialDate);
   const [selected, setSelected] = useState<DetailAppointment | null>(null);
   const [anchor, setAnchor] = useState<CardAnchor | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -141,8 +113,8 @@ export function StaffCalendar({
           </div>
         );
       }
-      const range = arg.event.end
-        ? `${fmtHM(arg.event.start)} – ${fmtHM(arg.event.end)}`
+      const range = arg.event.start && arg.event.end
+        ? `${timeLabel(arg.event.start)} – ${timeLabel(arg.event.end)}`
         : arg.timeText;
       if (mid) {
         const meta = [range, p.doctorName, p.serviceName, statusLabel]
@@ -172,10 +144,7 @@ export function StaffCalendar({
   const fetchEvents = useCallback(
     async (info: EventSourceFuncInfo): Promise<EventInput[]> => {
       const { startStr, endStr } = info;
-      // backend `to` filter is exclusive (< toT00:00Z) → add one day
-      const to = new Date(new Date(endStr).getTime() + 86_400_000)
-        .toISOString()
-        .slice(0, 10);
+      const to = endStr.slice(0, 10);
       const params = new URLSearchParams({
         from: startStr.slice(0, 10),
         to,
@@ -189,20 +158,16 @@ export function StaffCalendar({
         { headers: authHeaders() },
       );
       return res.items.map((a) => {
+        const detail = toDetail(a, locale);
         return {
           id: a.id,
-          title: patientLabel(a),
+          title: detail.patientName,
           start: a.startsAt,
           end: a.endsAt,
           className: calClass(a.status),
           extendedProps: {
             doctorId: a.doctor.id,
-            status: a.status,
-            reference: a.reference,
-            doctorName: `Dr. ${a.doctor.firstName} ${a.doctor.lastName}`,
-            serviceName: locale === "en" ? a.service.nameEn : a.service.nameFr,
-            patientName: patientLabel(a),
-            guestEmail: a.guestEmail,
+            ...detail,
           },
         };
       });
@@ -340,7 +305,17 @@ export function StaffCalendar({
         <FullCalendar
           key={`${lockedDoctorId ?? doctorFilter}|${statusFilter}|${reloadN}|${isMobile ? "m" : "d"}`}
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-          initialView={isMobile ? "listWeek" : "timeGridWeek"}
+          initialDate={date}
+          datesSet={(info) => {
+            const start = info.view.currentStart.toISOString().slice(0, 10);
+            const end = info.view.currentEnd.toISOString().slice(0, 10);
+            if (!date || date < start || date >= end) {
+              setDate(start);
+              onDateChange?.(start);
+            }
+          }}
+          eventDurationEditable={false}
+          initialView={isMobile ? "listWeek" : initialView}
           locale={locale === "en" ? undefined : frLocale}
           timeZone="UTC"
           headerToolbar={{

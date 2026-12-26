@@ -4,14 +4,10 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 
 const variants: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 32 },
+  visible: { opacity: 1, y: 0 },
 };
 
-/**
- * Subtle on-mount entrance (spec: smooth, never excessive). Content is
- * visible without scrolling; reduced-motion users get a static render.
- */
 export function Reveal({
   children,
   className,
@@ -30,8 +26,9 @@ export function Reveal({
       className={className}
       variants={variants}
       initial="hidden"
-      animate="visible"
-      transition={{ delay }}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ delay, duration: 0.72, ease: [0.2, 0.75, 0.2, 1] }}
     >
       {children}
     </motion.div>

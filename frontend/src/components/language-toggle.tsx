@@ -10,8 +10,7 @@ import {
   type Locale,
 } from "@/i18n/config";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { API_BASE_URL } from "@/lib/api";
 
 function writeLocaleCookie(next: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=31536000;samesite=lax`;
@@ -36,7 +35,7 @@ export function LanguageToggle() {
         ? window.localStorage.getItem(ACCESS_TOKEN_KEY)
         : null;
     if (token) {
-      fetch(`${API_BASE}/api/auth/me`, {
+      fetch(`${API_BASE_URL}/api/auth/me`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

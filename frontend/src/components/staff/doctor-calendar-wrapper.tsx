@@ -1,14 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { StaffCalendar } from "@/components/staff/staff-calendar";
+import { CalendarTabs } from "./calendar-tabs";
+import type { Doctor } from "@/lib/content";
 import { useAuth } from "@/lib/auth-client";
 
 /**
  * Doctor dashboard calendar (spec §10/§26): own appointments only, filtered
  * by the doctorId from the staff session.
  */
-export function DoctorCalendarWrapper() {
+export function DoctorCalendarWrapper({ doctors }: { doctors: Doctor[] }) {
   const tCommon = useTranslations("common");
   const { user, loading } = useAuth();
 
@@ -25,5 +26,5 @@ export function DoctorCalendarWrapper() {
       </p>
     );
   }
-  return <StaffCalendar doctors={[]} lockedDoctorId={doctorId} />;
+  return <CalendarTabs doctors={doctors} />;
 }

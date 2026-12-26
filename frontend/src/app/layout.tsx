@@ -8,9 +8,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { AnchorSmoothScroll } from "@/components/anchor-smooth-scroll";
 import "./globals.css";
 
-// v6 "Forest & Ivory": Outfit (geometric display) for headings, page titles and
-// prominent figures; DM Sans (quiet, legible) for body/UI; mono for reference
-// codes. Noto Sans Arabic kept in the font stack fallback for RTL locales.
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin", "latin-ext"],

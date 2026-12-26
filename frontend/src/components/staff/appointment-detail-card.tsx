@@ -181,7 +181,7 @@ export function AppointmentDetailCard({
       role="dialog"
       aria-label={appointment.patientName}
       className="appt-card"
-      style={{ left, top, width: CARD_W }}
+      style={{ left, top, width: Math.min(CARD_W, vw - 16), maxHeight: vh - top - 8, overflowY: "auto" }}
     >
       {/* Patient header — avatar initials, name, reference, status pill */}
       <div className="flex items-start gap-3 border-b border-[var(--border)] p-4">

@@ -1,50 +1,381 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { StaffCalendar } from "@/components/staff/staff-calendar";
-import { DoctorDayGrid } from "@/components/staff/doctor-day-grid";
+import { useState, type MouseEvent, type CSSProperties } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight, Search, CalendarDays } from "lucide-react";
+import { normalizeSearch } from "@/lib/booking";
+import { useAuth } from "@/lib/auth-client";
 import type { Doctor } from "@/lib/content";
+import { StatusBadge } from "@/components/status-badge";
+import { StaffCalendar } from "./staff-calendar";
+import {
+  AppointmentDetailCard,
+  calClass,
+  STATUS_I18N,
+  type DetailAppointment,
+  type CardAnchor,
+} from "./appointment-detail-card";
+import {
+  shiftDay,
+  weekDays,
+  toDetail,
+  slotPosition,
+  timeLabel,
+  type ApiAppointment,
+} from "./calendar-data";
+import { useBoard } from "./use-board";
+import "./board.css";
 
-/** Tab switch between the FullCalendar view and the per-doctor day grid. */
+const hours = Array.from({ length: 16 }, (_, i) => i + 6);
+const views = ["day", "week", "agenda", "month"] as const;
+type View = (typeof views)[number];
+
 export function CalendarTabs({ doctors }: { doctors: Doctor[] }) {
+  const { user } = useAuth();
+  const lockedId = user?.staff?.doctorId;
+  const visible = doctors.filter((d) => !lockedId || d.id === lockedId);
+  const [view, setView] = useState<View>("day");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const t = useTranslations("calendar");
-  const [tab, setTab] = useState<"calendar" | "perDoctor">("calendar");
 
   return (
-    <div className="space-y-4">
-      <div
-        role="tablist"
-        className="surface-card inline-flex items-center gap-0.5 rounded-xl p-0.5 text-sm font-medium"
-      >
-        {(
-          [
-            ["calendar", t("title")],
-            ["perDoctor", t("perDoctor")],
-          ] as const
-        ).map(([key, label]) => (
+    <div className="schedule">
+      <div className="board-switch" role="group" aria-label={t("title")}>
+        {views.map((key) => (
           <button
             key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`rounded-xl px-4 py-1.5 transition-colors ${
-              tab === key
-                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            }`}
+            aria-pressed={view === key}
+            onClick={() => setView(key)}
           >
-            {label}
+            {t(key)}
           </button>
         ))}
       </div>
-
-      {tab === "calendar" ? (
-        <StaffCalendar doctors={doctors} />
+      {view === "month" ? (
+        <StaffCalendar
+          onDateChange={setDate}
+          initialView="dayGridMonth"
+          doctors={visible}
+          lockedDoctorId={lockedId ?? undefined}
+          initialDate={date}
+        />
       ) : (
-        <DoctorDayGrid doctors={doctors} />
+        <Board
+          doctors={visible}
+          view={view}
+          date={date}
+          setDate={setDate}
+          lockedId={lockedId}
+        />
       )}
     </div>
+  );
+}
+
+function Board({
+  doctors,
+  view,
+  date,
+  setDate,
+  lockedId,
+}: {
+  doctors: Doctor[];
+  view: Exclude<View, "month">;
+  date: string;
+  setDate: (date: string) => void;
+  lockedId?: string | null;
+}) {
+  const t = useTranslations("calendar");
+  const common = useTranslations("common");
+  const statusText = useTranslations("status");
+  const locale = useLocale();
+  const [doctor, setDoctor] = useState("");
+  const [status, setStatus] = useState("");
+  const [query, setQuery] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [selected, setSelected] = useState<{
+    appointment: DetailAppointment;
+    anchor: CardAnchor;
+  } | null>(null);
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const days = view === "day" ? [date] : weekDays(date);
+  const from = days[0];
+  const last = days[days.length - 1];
+  const { appointments, error } = useBoard(
+    from,
+    shiftDay(last, 1),
+    lockedId || doctor,
+    revision,
+  );
+  const columns = doctors.filter((d) => !doctor || d.id === doctor);
+  const format = (key: string, short = false) =>
+    new Date(key + "T00:00:00Z").toLocaleDateString(
+      locale === "en" ? "en-GB" : "fr-FR",
+      {
+        weekday: short ? "short" : "long",
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      },
+    );
+  const search = normalizeSearch(query);
+  const matches = (appointments ?? []).filter((a) => {
+    const info = toDetail(a, locale);
+    return [info.patientName, info.serviceName, info.reference].some((value) =>
+      normalizeSearch(value).includes(search),
+    );
+  });
+  const filtered = matches.filter((a) => !status || a.status === status);
+  const refresh = () => setRevision((n) => n + 1);
+
+  function event(a: ApiAppointment, compact = false) {
+    const info = toDetail(a, locale);
+    const range = timeLabel(a.startsAt) + " – " + timeLabel(a.endsAt);
+    const label = [
+      info.patientName,
+      range,
+      info.serviceName,
+      info.doctorName,
+      statusText(STATUS_I18N[a.status]),
+    ].join(" · ");
+    const pos = slotPosition(a);
+    const timed = compact && view === "day";
+    if (timed && pos.height <= 0) return null;
+    return (
+      <button
+        key={a.id}
+        title={label}
+        aria-label={label}
+        className={
+          calClass(a.status) + " board-event" + (timed ? " timed" : "")
+        }
+        style={
+          timed ? { top: pos.top + "%", height: pos.height + "%" } : undefined
+        }
+        onClick={(e: MouseEvent<HTMLButtonElement>) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setSelected({
+            appointment: info,
+            anchor: { x: rect.right, y: rect.top },
+          });
+        }}
+      >
+        <span>
+          <strong>{info.patientName}</strong>
+          <time>{timeLabel(a.startsAt)}</time>
+        </span>
+        {(!timed || pos.height >= 3) && <small>{info.serviceName}</small>}
+        {!compact && (
+          <>
+            <small>
+              {info.doctorName} · {range}
+            </small>
+            <StatusBadge status={a.status} />
+          </>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <>
+      <div className="board-tools">
+        <div className="board-date">
+          <button onClick={() => setDate(today)}>{t("today")}</button>
+          <button
+            aria-label={t("previous")}
+            onClick={() => setDate(shiftDay(date, -days.length))}
+          >
+            <ChevronLeft />
+          </button>
+          <label>
+            <CalendarDays size={17} />
+            {format(from)}
+            {from !== last && " – " + format(last, true)}
+            <input
+              type="date"
+              aria-label={t("pickDate")}
+              value={date}
+              onChange={(e) => {
+                if (e.target.value) setDate(e.target.value);
+              }}
+            />
+          </label>
+          <button
+            aria-label={t("next")}
+            onClick={() => setDate(shiftDay(date, days.length))}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+        {!lockedId && (
+          <select
+            aria-label={t("filterDoctor")}
+            value={doctor}
+            onChange={(e) => setDoctor(e.target.value)}
+          >
+            <option value="">{t("allDoctors")}</option>
+            {doctors.map((d) => (
+              <option key={d.id} value={d.id}>
+                Dr. {d.firstName} {d.lastName}
+              </option>
+            ))}
+          </select>
+        )}
+        <label className="board-search">
+          <Search size={17} />
+          <input
+            type="search"
+            placeholder={t("search")}
+            aria-label={t("search")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      {error && (
+        <p role="alert">
+          {t("loadError")} <button onClick={refresh}>{t("retry")}</button>
+        </p>
+      )}
+      {!appointments && !error && <p role="status">{common("loading")}</p>}
+      {appointments && (
+        <div className="board-layout">
+          <aside className="board-queue">
+            <div className="board-counts">
+              {["", ...Object.keys(STATUS_I18N)].map((key) => {
+                const count = key
+                  ? matches.filter((a) => a.status === key).length
+                  : matches.length;
+                if (key && !count && status !== key) return null;
+                return (
+                  <button
+                    key={key}
+                    aria-pressed={key === status}
+                    onClick={() => setStatus(key)}
+                    className={key ? calClass(key) : ""}
+                  >
+                    {key ? statusText(STATUS_I18N[key]) : t("all")}{" "}
+                    <b>{count}</b>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="board-list">
+              {!filtered.length && (
+                <p>
+                  {matches.length || search
+                    ? t("noMatch")
+                    : t("noAppointments")}
+                </p>
+              )}
+              {days.map((day) => {
+                const items = filtered.filter((a) =>
+                  a.startsAt.startsWith(day),
+                );
+                return (
+                  items.length > 0 && (
+                    <section key={day}>
+                      {days.length > 1 && <h3>{format(day)}</h3>}
+                      {items.map((a) => event(a))}
+                    </section>
+                  )
+                );
+              })}
+            </div>
+          </aside>
+          {view !== "agenda" && (
+            <div
+              className="board-scroll"
+              key={view}
+              ref={(element) => {
+                if (element && view === "day") element.scrollTop = 144;
+              }}
+            >
+              <div
+                className={view === "day" ? "day-board" : "week-board"}
+                style={
+                  { "--doctors": Math.max(1, columns.length) } as CSSProperties
+                }
+              >
+                <div className="board-heading">
+                  <span>{view === "day" ? "" : common("doctors")}</span>
+                  {view === "day"
+                    ? columns.map((d) => (
+                        <div key={d.id}>
+                          <b>
+                            {d.firstName[0]}
+                            {d.lastName[0]}
+                          </b>
+                          <strong title={d.firstName + " " + d.lastName}>
+                            Dr. {d.firstName} {d.lastName}
+                          </strong>
+                          <small>
+                            {
+                              filtered.filter((a) => a.doctor.id === d.id)
+                                .length
+                            }
+                          </small>
+                        </div>
+                      ))
+                    : days.map((day) => (
+                        <div
+                          key={day}
+                          className={day === today ? "current-day" : ""}
+                        >
+                          {format(day, true)}
+                        </div>
+                      ))}
+                </div>
+                {view === "day" ? (
+                  <div className="board-timeline">
+                    <div>
+                      {hours.map((h) => (
+                        <time key={h}>{String(h).padStart(2, "0")}:00</time>
+                      ))}
+                    </div>
+                    {columns.map((d) => (
+                      <div key={d.id}>
+                        {filtered
+                          .filter((a) => a.doctor.id === d.id)
+                          .map((a) => event(a, true))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  columns.map((d) => (
+                    <div key={d.id} className="board-week-row">
+                      <strong>
+                        Dr. {d.firstName} {d.lastName}
+                      </strong>
+                      {days.map((day) => (
+                        <div key={day}>
+                          {filtered
+                            .filter(
+                              (a) =>
+                                a.doctor.id === d.id &&
+                                a.startsAt.startsWith(day),
+                            )
+                            .map((a) => event(a, true))}
+                        </div>
+                      ))}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      <AppointmentDetailCard
+        key={selected?.appointment.id}
+        appointment={selected?.appointment ?? null}
+        anchor={selected?.anchor ?? null}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+        onChanged={refresh}
+      />
+    </>
   );
 }

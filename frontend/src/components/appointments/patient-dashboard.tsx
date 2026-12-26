@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { CalendarPlus, CalendarDays, LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -108,7 +109,7 @@ export function PatientDashboard() {
   const tAuth = useTranslations("auth");
   const tNav = useTranslations("nav");
   const locale: "fr" | "en" = useLocale() === "en" ? "en" : "fr";
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
 
   const [data, setData] = useState<{
     appointments: Appointment[];
@@ -380,7 +381,13 @@ export function PatientDashboard() {
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 patient-workspace">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-semibold">{user.firstName} {user.lastName}</span>
+        <Button variant="ghost" size="sm" onClick={() => logout()}>
+          <LogOut />{tCommon("logout")}
+        </Button>
+      </div>
       {banner && (
         <p
           role="status"
@@ -401,24 +408,25 @@ export function PatientDashboard() {
 
       {/* ------------------------------------------------------- upcoming */}
       <section className="surface-card rise rounded-3xl p-6">
-        <h2 className="font-display text-xl font-bold tracking-tight">{t("upcoming")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="font-display text-2xl font-bold tracking-tight">{t("upcoming")}</h2>
+          <Link href="/book" className={buttonVariants()}><CalendarPlus />{tB("title")}</Link>
+        </div>
         {upcoming.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">
-            {t("noAppointments")}{" "}
-            <Link href="/book" className="font-medium text-[var(--primary)] hover:underline">
-              {tB("title")}
-            </Link>
+            {t("noAppointments")}
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
             {upcoming.map((a) => (
-              <li key={a.id} className="rounded-2xl border border-[var(--border)] p-4">
+              <li key={a.id} className="patient-visit rounded-2xl border border-[var(--border)] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-medium">
+                    <p className="flex items-center gap-2 font-semibold">
+                      <CalendarDays size={18} className="text-primary" />
                       {fmtDate(a.startsAt, locale)} · {fmtTime(a.startsAt)}–{fmtTime(a.endsAt)}
                     </p>
-                    <p className="mt-0.5 text-sm text-[var(--muted-foreground)]">
+                    <p className="mt-2 text-sm text-[var(--muted-foreground)]">
                       Dr. {a.doctor.firstName} {a.doctor.lastName} ·{" "}
                       {locale === "en" ? a.service.nameEn : a.service.nameFr} ·{" "}
                       <span className="font-mono text-xs">{a.reference}</span>

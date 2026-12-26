@@ -70,7 +70,7 @@ interface TodayAppointment {
   doctor: { firstName: string; lastName: string };
 }
 
-function useTodayAppointments(enabled: boolean) {
+function useTodayAppointments(enabled: boolean, doctorId?: string | null) {
   const [items, setItems] = useState<TodayAppointment[] | null>(null);
   useEffect(() => {
     if (!enabled) return;
@@ -80,12 +80,12 @@ function useTodayAppointments(enabled: boolean) {
       .toISOString()
       .slice(0, 10);
     apiFetch<{ items: TodayAppointment[] }>(
-      `/api/appointments?from=${today}&to=${tomorrow}&pageSize=200`,
+      `/api/appointments?from=${today}&to=${tomorrow}&pageSize=200${doctorId ? "&doctorId=" + encodeURIComponent(doctorId) : ""}`,
       { headers: authHeaders() },
     )
       .then((r) => setItems(r.items))
       .catch(() => setItems([]));
-  }, [enabled]);
+  }, [enabled, doctorId]);
   return items;
 }
 
@@ -95,7 +95,7 @@ export function StaffHome() {
   const locale = useLocale();
   const { user, hasPermission } = useAuth();
   const canManage = hasPermission("APPOINTMENTS_MANAGE");
-  const today = useTodayAppointments(canManage);
+  const today = useTodayAppointments(canManage, user?.staff?.doctorId);
 
   if (!user?.staff) return null;
 
@@ -126,7 +126,7 @@ export function StaffHome() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight">
+        <h1 className="font-display text-4xl font-bold tracking-tight">
           {t("welcome", { name: user.firstName })}
         </h1>
         <p className="mt-1 text-sm capitalize text-[var(--muted-foreground)]">
@@ -140,7 +140,7 @@ export function StaffHome() {
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-lg font-bold tracking-tight">{t("todayTitle")}</h2>
             <Link
-              href="/staff/calendar"
+              href={user.staff.doctorId ? "/doctor" : "/staff/calendar"}
               className="text-sm font-medium text-[var(--primary)] hover:underline"
             >
               {t("calendar")}
@@ -190,14 +190,14 @@ export function StaffHome() {
         </section>
         )}
 
-        <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-2">
+        <div className="workspace-grid grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-2">
           {stats.map((s) => (
-            <div key={s.label} className="surface-card rounded-xl p-4">
+            <div key={s.label} className="surface-card rounded-2xl p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="eyebrow">{s.label}</span>
-                <s.icon className="size-4 text-[var(--primary)]" aria-hidden />
+                <s.icon className="size-6 text-[var(--primary)]" aria-hidden />
               </div>
-              <p className="font-display mt-2 text-3xl font-bold tabular-nums tracking-tight">
+              <p className="font-display mt-3 text-4xl font-bold tabular-nums tracking-tight">
                 {s.value}
               </p>
             </div>
@@ -205,11 +205,11 @@ export function StaffHome() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="workspace-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((c) => (
           <Link
             key={c.href}
-            href={c.href}
+            href={c.labelKey === "calendar" && user.staff?.doctorId ? "/doctor" : c.href}
             className="surface-card flex items-center gap-3 rounded-xl p-4 text-sm font-medium lift hover:border-[var(--primary)] hover:text-[var(--primary)]"
           >
             <c.icon className="size-4 shrink-0 text-[var(--primary)]" aria-hidden />

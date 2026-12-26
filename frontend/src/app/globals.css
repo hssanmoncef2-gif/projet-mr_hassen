@@ -4,209 +4,122 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Carevia design system v6 — "Forest & Ivory" (premium healthcare SaaS).
- * Forest-green primary on a warm ivory canvas, sage secondary surfaces,
- * one warm-brass signal accent. Outfit display over DM Sans body. Solid
- * soft-white panels with refined hairline borders and low warm shadows;
- * tonal backgrounds instead of card-on-card stacking. Semantic tokens drive
- * light AND dark themes; status is never color-only. Token NAMES are
- * unchanged so every existing var(--…) reference keeps working. Layout uses
- * logical properties so the shell flips cleanly under dir="rtl".
- */
-
+/* Shared colors for patient and clinic workspaces. */
 :root {
-  /* Brand — forest green */
-  --primary: #164e41;
-  --primary-foreground: #fffdf8;
-  --primary-strong: #103b32;
-  --primary-soft: #dce9df;
-
-  /* Surfaces — warm ivory canvas, soft-white elevation */
-  --background: #f7f6f0;
-  --foreground: #202923;
-  --card: #fffdf8;
-  --card-foreground: #202923;
-  --popover: #fffdf8;
-  --popover-foreground: #202923;
-  --surface-2: #efeee5;
-
-  /* Neutrals */
-  --secondary: #edecd3;
-  --secondary-foreground: #202923;
-  --muted: #efede4;
-  --muted-foreground: #778179;
-  --accent: #dce9df;
-  --accent-foreground: #164e41;
-  --border: #e4e7df;
-  --input: #c9d2c6;
-  --ring: #164e41;
-
-  /* Signal accent — warm brass (token keeps its v4 name) */
-  --brass: #c58a37;
-  --brass-soft: #f4e9d6;
-
-  /* Staff shell sidebar (light in light mode) */
-  --shell: #fffdf8;
-  --shell-foreground: #202923;
-  --shell-muted: #778179;
-  --shell-line: #e4e7df;
-  --shell-active: #dce9df;
-
-  /* Feedback */
-  --destructive: #c65c55;
-  --destructive-foreground: #fffdf8;
-  --success: #27845d;
-  --warning: #c58a37;
-  --info: #2a7f76;
-  --overlay: rgba(32, 41, 35, 0.45);
-
-  /* Charts */
-  --chart-1: #164e41;
-  --chart-2: #c58a37;
-  --chart-3: #27845d;
-  --chart-4: #a8bdae;
-  --chart-5: #c65c55;
-
-  /* Elevation — soft, warm, low */
-  --shadow-card: 0 1px 2px rgba(32, 41, 35, 0.05), 0 2px 10px -6px rgba(32, 41, 35, 0.08);
-  --shadow-raised: 0 4px 14px rgba(32, 41, 35, 0.1), 0 24px 48px -24px rgba(32, 41, 35, 0.26);
-  --shadow-focus: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
-
-  /* Appointment status (tint / text / bar) */
-  --status-pending: #8a6120;
-  --status-pending-bg: #f6ebd8;
-  --status-pending-bar: #c58a37;
-  --status-confirmed: #1f6b4b;
-  --status-confirmed-bg: #dfefe4;
-  --status-confirmed-bar: #27845d;
-  --status-completed: #5a6b5e;
-  --status-completed-bg: #e9ede7;
-  --status-completed-bar: #8fa596;
-  --status-cancelled: #6e7770;
-  --status-cancelled-bg: #ececE4;
-  --status-cancelled-bar: #a8bdae;
-  --status-rejected: #a8483f;
-  --status-rejected-bg: #f7e4e1;
-  --status-rejected-bar: #c65c55;
-  --status-noshow: #8f5426;
-  --status-noshow-bg: #f5e7d9;
-  --status-noshow-bar: #c0662f;
-
-  --radius: 0.75rem;
-
-  --sidebar: #fffdf8;
-  --sidebar-foreground: #202923;
-  --sidebar-primary: #164e41;
-  --sidebar-primary-foreground: #fffdf8;
-  --sidebar-accent: #dce9df;
-  --sidebar-accent-foreground: #164e41;
-  --sidebar-border: #e4e7df;
-  --sidebar-ring: #164e41;
-  /* Tonal washes — quiet static backdrop tints (no drifting blobs) */
-  --glass: var(--card);
-  --glass-strong: var(--popover);
-  --glass-edge: var(--border);
-  --glass-shadow: var(--shadow-card);
-  --blob-a: #dce9df;
-  --blob-b: #f4e9d6;
-  --blob-c: #e9ede7;
+  --primary: #2856ed;
+  --primary-foreground: #fff;
+  --primary-strong: #1742cd;
+  --primary-soft: #e6edff;
+  --background: #f4f7fc;
+  --foreground: #132344;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --surface-2: #edf2fb;
+  --muted: #edf2fb;
+  --muted-foreground: #586986;
+  --border: #dfe6f2;
+  --input: #ced9eb;
+  --brass: #416be8;
+  --brass-soft: #ecf1ff;
+  --shell: #fff;
+  --shell-foreground: #17294a;
+  --shell-muted: #64738e;
+  --shell-active: #e6edff;
+  --destructive: #bb3b51;
+  --success: #0b855d;
+  --warning: #956308;
+  --info: #2856ed;
+  --overlay: rgba(14, 29, 65, .42);
+  --shadow-card: 0 4px 16px -8px #19357514;
+  --shadow-raised: 0 18px 58px -24px #19357536, 0 2px 6px #19357508;
+  --status-pending: #825509;
+  --status-pending-bg: #ffefbf;
+  --status-pending-bar: #dfa630;
+  --status-confirmed: #09654f;
+  --status-confirmed-bg: #c4f4e7;
+  --status-confirmed-bar: #23a783;
+  --status-completed: #5439a3;
+  --status-completed-bg: #e7e0ff;
+  --status-completed-bar: #9278e2;
+  --status-cancelled: #596780;
+  --status-cancelled-bg: #e7ecf5;
+  --status-cancelled-bar: #8491ac;
+  --status-rejected: #b63349;
+  --status-rejected-bg: #ffdee2;
+  --status-rejected-bar: #ed7486;
+  --status-noshow: #92461d;
+  --status-noshow-bg: #ffe2d1;
+  --status-noshow-bar: #ea9057;
+  --radius: 1rem;
+  --chart-1: #2856ed;
+  --chart-2: #9278e2;
+  --chart-3: #20a685;
+  --chart-4: #f5b646;
+  --chart-5: #ed7486;
 }
-
 .dark {
-  /* Brand — soft forest on deep pine */
-  --primary: #8fc7ae;
-  --primary-foreground: #0c1a15;
-  --primary-strong: #a9d8c2;
-  --primary-soft: #17352b;
-
-  /* Surfaces */
-  --background: #101613;
-  --foreground: #e8eee8;
-  --card: #171f1a;
-  --card-foreground: #e8eee8;
-  --popover: #1b241e;
-  --popover-foreground: #e8eee8;
-  --surface-2: #1b241e;
-
-  /* Neutrals */
-  --secondary: #1e2822;
-  --secondary-foreground: #e8eee8;
-  --muted: #1c2520;
-  --muted-foreground: #93a096;
-  --accent: #17352b;
-  --accent-foreground: #bfe3d2;
-  --border: #2a352d;
-  --input: #35413a;
-  --ring: #8fc7ae;
-
-  /* Signal accent */
-  --brass: #d9a557;
-  --brass-soft: rgba(217, 165, 87, 0.16);
-
-  /* Staff shell */
-  --shell: #131b16;
-  --shell-foreground: #e8eee8;
-  --shell-muted: #93a096;
-  --shell-line: #2a352d;
-  --shell-active: #17352b;
-
-  /* Feedback */
-  --destructive: #e08a83;
-  --destructive-foreground: #2a1412;
-  --success: #6cc49a;
-  --warning: #d9a557;
-  --info: #7fc4bc;
-  --overlay: rgba(6, 10, 8, 0.66);
-
-  /* Charts */
-  --chart-1: #8fc7ae;
-  --chart-2: #d9a557;
-  --chart-3: #6cc49a;
-  --chart-4: #a8bdae;
-  --chart-5: #e08a83;
-
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.5), 0 24px 48px -20px rgba(0, 0, 0, 0.7);
-  --shadow-focus: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent);
-
-  /* Status */
-  --status-pending: #efc368;
-  --status-pending-bg: rgba(197, 138, 55, 0.2);
-  --status-pending-bar: #d9a557;
-  --status-confirmed: #7fd4ac;
-  --status-confirmed-bg: rgba(39, 132, 93, 0.28);
-  --status-confirmed-bar: #4cae83;
-  --status-completed: #b9c6bc;
-  --status-completed-bg: rgba(143, 165, 150, 0.22);
-  --status-completed-bar: #8fa596;
-  --status-cancelled: #a9b3ab;
-  --status-cancelled-bg: rgba(168, 189, 174, 0.16);
-  --status-cancelled-bar: #8fa596;
-  --status-rejected: #efa09a;
-  --status-rejected-bg: rgba(198, 92, 85, 0.26);
-  --status-rejected-bar: #d97f78;
-  --status-noshow: #e8b489;
-  --status-noshow-bg: rgba(192, 102, 47, 0.24);
-  --status-noshow-bar: #d08548;
-
-  --sidebar: #131b16;
-  --sidebar-foreground: #e8eee8;
-  --sidebar-primary: #8fc7ae;
-  --sidebar-primary-foreground: #0c1a15;
-  --sidebar-accent: #17352b;
-  --sidebar-accent-foreground: #e8eee8;
-  --sidebar-border: #2a352d;
-  --sidebar-ring: #8fc7ae;
-  /* Tonal washes */
+  --primary: #90aeff;
+  --primary-foreground: #101a35;
+  --primary-strong: #acc4ff;
+  --primary-soft: #203868;
+  --background: #0c1427;
+  --foreground: #eef4ff;
+  --card: #15213a;
+  --popover: #192745;
+  --surface-2: #1e2d49;
+  --muted: #1c2943;
+  --muted-foreground: #a9b9d4;
+  --border: #2c3d5d;
+  --input: #3b4b6b;
+  --brass: #98b3ff;
+  --brass-soft: #253a63;
+  --shell: #101d34;
+  --shell-foreground: #eef4ff;
+  --shell-muted: #a8b9d8;
+  --shell-active: #203868;
+  --destructive: #ff9aab;
+  --success: #77e2bd;
+  --warning: #f8cb76;
+  --info: #94b4ff;
+  --overlay: #030816a8;
+  --shadow-card: 0 4px 16px -8px #0006;
+  --shadow-raised: 0 18px 58px -24px #0009;
+  --status-pending: #ffdc86;
+  --status-pending-bg: #4a3d26;
+  --status-confirmed: #80e3c6;
+  --status-confirmed-bg: #16483f;
+  --status-completed: #c8b9ff;
+  --status-completed-bg: #362d60;
+  --status-cancelled: #b6c6e2;
+  --status-cancelled-bg: #283650;
+  --status-rejected: #ffadba;
+  --status-rejected-bg: #4c293b;
+  --status-noshow: #ffbc8e;
+  --status-noshow-bg: #513128;
+}
+:root, .dark {
+  --ring: var(--primary);
+  --accent: var(--primary-soft);
+  --accent-foreground: var(--primary);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--foreground);
+  --destructive-foreground: var(--card);
+  --shell-line: var(--border);
+  --sidebar: var(--shell);
+  --sidebar-foreground: var(--shell-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--primary-soft);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   --glass: var(--card);
   --glass-strong: var(--popover);
   --glass-edge: var(--border);
   --glass-shadow: var(--shadow-card);
-  --blob-a: #17352b;
-  --blob-b: #2a2417;
-  --blob-c: #1b2a22;
+  --shadow-focus: 0 0 0 4px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 @theme inline {
@@ -419,11 +332,14 @@
   display: none;
 }
 
-/* Sticky bar (header / staff top bar): near-solid surface, hairline, soft shadow */
+/* Sticky bar (header / staff top bar): near-solid surface, hairline, soft
+   shadow + a faint top-edge highlight so the bar reads as a physical layer */
 @utility glass-bar {
   background: color-mix(in oklab, var(--card) 92%, transparent);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 color-mix(in oklab, var(--foreground) 5%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -463,6 +379,29 @@
     transparent 1px
   );
   background-size: 22px 22px;
+}
+
+/* ------------------------------------------------------------------ */
+/* v7 landing — editorial additions (additive; token names unchanged)   */
+/* ------------------------------------------------------------------ */
+
+@utility forest-band {
+  background: #102044;
+  color: white;
+}
+/* Faint ivory dot texture for forest bands */
+@utility forest-dots {
+  background-image: radial-gradient(
+    rgba(237, 238, 228, 0.13) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Ledger row wash — highlights today's opening-hours row */
+@utility ledger-today {
+  background: color-mix(in oklab, var(--brass) 9%, transparent);
+  border-inline-start: 2px solid var(--brass);
 }
 
 /* ------------------------------------------------------------------ */
@@ -812,4 +751,162 @@
   background: var(--overlay);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+}
+
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #529aff, #254cea);
+  box-shadow: 0 6px 15px #234fcf26;
+}
+.brand-mark i {
+  position: absolute;
+  height: 7px;
+  width: 22px;
+  border-radius: 20px;
+  background: white;
+}
+.brand-mark i + i { transform: rotate(90deg); }
+.clinic-header {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+.clinic-header .header-cta { padding: 12px 20px; }
+.clinic-header nav a { position: relative; }
+.clinic-header nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 15% 0;
+  height: 2px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+.clinic-header nav a:hover::after { transform: scaleX(1); }
+.staff-rail {
+  background: var(--card);
+  border-color: var(--border);
+}
+.staff-rail nav a { min-height: 46px; }
+.staff-rail nav a[aria-current=page] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 9px 20px -10px #2557dc8c;
+}
+.staff-rail nav a[aria-current=page] > span:last-child { background: currentColor; }
+.staff-rail nav a svg { transition: transform .3s; }
+.staff-rail nav a:hover svg { transform: scale(1.12); }
+.booking-search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--muted-foreground);
+}
+.booking-search input {
+  flex: 1;
+  min-width: 0;
+  color: var(--foreground);
+  outline: none;
+}
+.booking-search:focus-within { box-shadow: var(--shadow-focus); }
+.booking-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+.booking-progress li[aria-current=step] > span:first-child { box-shadow: var(--shadow-focus); }
+.booking-flow button.lift { padding: 20px; }
+.booking-flow button.lift:hover { background: var(--primary-soft); }
+.booking-flow button.lift svg { color: var(--primary); }
+.doctor-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.doctor-avatar::before { content: attr(data-initials); }
+.booking-flow > div, .workspace-grid > * {
+  animation: flow-in .52s cubic-bezier(.2,.8,.2,1) both;
+}
+.workspace-grid > *:nth-child(2) { animation-delay: .06s; }
+.workspace-grid > *:nth-child(3) { animation-delay: .12s; }
+.workspace-grid > *:nth-child(4) { animation-delay: .18s; }
+@keyframes flow-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+.btn-primary { border-radius: 999px; }
+.btn-primary svg { transition: transform .3s; }
+.btn-primary:hover svg:last-child { transform: translateX(3px); }
+@media (max-width: 760px) {
+  .clinic-header .header-cta { display: none; }
+  .clinic-header > div > div { padding-inline: 12px; }
+  .clinic-header a:first-child { font-size: 16px; }
+  .clinic-header .brand-mark { width: 30px; height: 30px; }
+  .booking-progress li > span:nth-child(2) { display: none; }
+  .booking-progress li:not(:last-child) { flex: 1; }
+  .booking-progress li > span:nth-child(3) { flex: 1; }
+  .booking-progress { margin-bottom: 20px; }
+  .staff-rail + div > header { padding-inline: 6px; gap: 2px; }
+  .staff-rail + div > header > div:last-child { gap: 4px; }
+}
+
+.date-strip {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  gap: 7px;
+  margin-top: 18px;
+}
+.date-strip button {
+  padding: 12px 3px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  transition: transform .3s, background .3s;
+}
+.date-strip strong { display: block; font-size: 19px; color: var(--foreground); }
+.date-strip button:hover { transform: translateY(-2px); background: var(--primary-soft); }
+.date-strip button[aria-pressed=true] { color: var(--primary-foreground); background: var(--primary); }
+.date-strip button[aria-pressed=true] strong { color: inherit; }
+.patient-visit { background: var(--background); transition: background .28s; }
+.patient-visit:hover { background: var(--surface-2); }
+.patient-workspace section { box-shadow: var(--shadow-card); }
+@media (max-width: 520px) {
+  .date-strip { gap: 4px; }
+  .date-strip button { font-size: 10px; padding: 8px 1px; border-radius: 10px; }
+  .date-strip strong { font-size: 16px; }
+}
+
+@media (max-width: 760px) {
+  .clinic-header > div > div { padding-block: 11px; gap: 8px; }
+  .clinic-header > div > div > div { flex: 1; justify-content: flex-end; }
+  .clinic-header a:first-child { font-size: 15px; }
+  .clinic-header a[href="/login"] { font-size: 12px; padding-inline: 4px; }
+  .clinic-header .brand-mark { width: 28px; height: 28px; border-radius: 10px; }
+  .clinic-header .brand-mark i { width: 17px; height: 5px; }
+}
+@media (max-width: 360px) {
+  .clinic-header > div > div > div { justify-content: flex-start; }
 }
