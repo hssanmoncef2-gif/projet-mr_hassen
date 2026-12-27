@@ -8,8 +8,8 @@ import { expect, test } from "@playwright/test";
 
 test("patient signs in and sees the dashboard", async ({ page }) => {
   await page.goto("/login");
-  await page.locator("#login-email").fill("patient@carevia-demo.local");
-  await page.locator("#login-password").fill("CareviaDemo123!");
+  await page.locator("#login-email").fill("ines@carevia-demo.local");
+  await page.locator("#login-password").fill(process.env.CAREVIA_PATIENT1!);
   await page.locator("#login-password").press("Enter");
 
   await page.waitForURL("**/appointments", { timeout: 20_000 });
@@ -47,8 +47,8 @@ test("language toggle switches FR → EN", async ({ page }) => {
 
 test("staff signs in and reaches the overview", async ({ page }) => {
   await page.goto("/staff/login");
-  await page.locator("#staff-email").fill("admin@carevia-demo.local");
-  await page.locator("#staff-password").fill("CareviaDemo123!");
+  await page.locator("#staff-email").fill("moncefhssan@carevia-demo.local");
+  await page.locator("#staff-password").fill(process.env.CAREVIA_MONCEFHSSAN!);
   await page.locator("#staff-password").press("Enter");
 
   // admin role lands on /admin (role-aware redirect)

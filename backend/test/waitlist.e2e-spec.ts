@@ -21,7 +21,7 @@ describe('Waitlist & requests (e2e)', () => {
   const createdWaitlist: string[] = [];
   const createdRequests: string[] = [];
 
-  const DOCTOR = 'doc_amina';
+  const DOCTOR = 'doc_medalitrad';
   const SERVICE = 'svc_general_consult'; // autoConfirm
 
   beforeAll(async () => {
@@ -38,7 +38,7 @@ describe('Waitlist & requests (e2e)', () => {
 
     const login = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
-      .send({ email: 'admin@carevia-demo.local', password: 'CareviaDemo123!' })
+      .send({ email: 'moncefhssan@carevia-demo.local', password: process.env.CAREVIA_MONCEFHSSAN })
       .expect(200);
     adminToken = login.body.accessToken;
   });
@@ -104,7 +104,7 @@ describe('Waitlist & requests (e2e)', () => {
     const appt = await prisma.appointment.findUniqueOrThrow({
       where: { reference: booking.reference },
     });
-    await appointments.changeStatus(appt.id, 'user_reception', 'CANCELLED', 'test');
+    await appointments.changeStatus(appt.id, 'user_medaziz', 'CANCELLED', 'test');
 
     // 3. The waiter gets notified with a claim token
     await waitFor(async () => {
@@ -146,7 +146,7 @@ describe('Waitlist & requests (e2e)', () => {
     const appt = await prisma.appointment.findUniqueOrThrow({
       where: { reference: booking.reference },
     });
-    await appointments.changeStatus(appt.id, 'user_reception', 'CANCELLED');
+    await appointments.changeStatus(appt.id, 'user_medaziz', 'CANCELLED');
 
     await waitFor(async () => {
       const e = await prisma.waitlistEntry.findUnique({ where: { id: joined.id } });
@@ -178,7 +178,7 @@ describe('Waitlist & requests (e2e)', () => {
     const appt = await prisma.appointment.findUniqueOrThrow({
       where: { reference: booking.reference },
     });
-    await appointments.changeStatus(appt.id, 'user_reception', 'CANCELLED');
+    await appointments.changeStatus(appt.id, 'user_medaziz', 'CANCELLED');
 
     await waitFor(async () => {
       const e = await prisma.waitlistEntry.findUnique({ where: { id: joined.id } });
@@ -212,7 +212,7 @@ describe('Waitlist & requests (e2e)', () => {
       .post('/api/booking-requests')
       .send({
         serviceId: 'svc_cardio',
-        doctorId: 'doc_leila',
+        doctorId: 'doc_medalitrad',
         preferredDates: [futureWeekdayDate(4, 9, 0).toISOString().slice(0, 10)],
         preferredTimes: ['09:00'],
         guestFullName: 'Request Guest',

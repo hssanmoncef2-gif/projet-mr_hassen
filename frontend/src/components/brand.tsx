@@ -1,8 +1,5 @@
+import Image from "next/image";
+
 export function Brand() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <i />
-      <i />
-    </span>
-  );
+  return <Image src="/logos/carevia.png" alt="" width={40} height={40} className="brand-mark" />;
 }

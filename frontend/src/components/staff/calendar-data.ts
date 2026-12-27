@@ -4,6 +4,7 @@ export interface ApiAppointment {
   id: string;
   reference: string;
   status: string;
+  checkedInAt?: string | null;
   startsAt: string;
   endsAt: string;
   doctor: { id: string; firstName: string; lastName: string };
@@ -24,6 +25,7 @@ export function toDetail(a: ApiAppointment, locale: string): DetailAppointment {
     id: a.id,
     reference: a.reference,
     status: a.status,
+    checkedInAt: a.checkedInAt,
     startsAt: a.startsAt,
     endsAt: a.endsAt,
     doctorName,
@@ -83,4 +85,46 @@ export function slotPosition(a: ApiAppointment): {
   const height = ((clampedEnd - clampedStart) / gridDuration) * 100;
 
   return { top, height };
+}
+
+export function summarizeWeek(
+  appointments: ApiAppointment[],
+  days: string[],
+  date: string,
+): {
+  counts: number[];
+  selected: ApiAppointment[];
+  confirmed: number;
+  pending: number;
+  completed: number;
+  total: number;
+} {
+  const counts = days.map(
+    (day) => appointments.filter((a) => a.startsAt.slice(0, 10) === day).length,
+  );
+
+  const selected = appointments.filter((a) => a.startsAt.slice(0, 10) === date);
+
+  const confirmed = selected.filter((a) => a.status === "CONFIRMED").length;
+  const pending = selected.filter((a) => a.status === "PENDING").length;
+  const completed = selected.filter((a) => a.status === "COMPLETED").length;
+
+  return {
+    counts,
+    selected,
+    confirmed,
+    pending,
+    completed,
+    total: appointments.length,
+  };
+}
+
+export function dayLabel(date: string, locale: string, short = false): string {
+  const d = new Date(date + "T00:00:00Z");
+  return new Intl.DateTimeFormat(locale, {
+    weekday: short ? "short" : "long",
+    day: "numeric",
+    month: short ? "short" : "long",
+    timeZone: "UTC",
+  }).format(d);
 }

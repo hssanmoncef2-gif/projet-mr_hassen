@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type MouseEvent, type CSSProperties } from "react";
+import { Suspense, useState, type MouseEvent, type CSSProperties } from "react";
+import { useSearchParams } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Search, CalendarDays } from "lucide-react";
 import { normalizeSearch } from "@/lib/booking";
@@ -31,11 +33,26 @@ const views = ["day", "week", "agenda", "month"] as const;
 type View = (typeof views)[number];
 
 export function CalendarTabs({ doctors }: { doctors: Doctor[] }) {
+  return <Suspense><CalendarView doctors={doctors} /></Suspense>;
+}
+
+function CalendarView({ doctors }: { doctors: Doctor[] }) {
   const { user } = useAuth();
   const lockedId = user?.staff?.doctorId;
   const visible = doctors.filter((d) => !lockedId || d.id === lockedId);
   const [view, setView] = useState<View>("day");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const reduced = useReducedMotion();
+  const selected = useSearchParams().get("date");
+  const [date, setDate] = useState(() => {
+    if (
+      selected &&
+      /^\d{4}-\d{2}-\d{2}$/.test(selected) &&
+      Number.isFinite(Date.parse(selected)) &&
+      new Date(selected).toISOString().slice(0, 10) === selected
+    )
+      return selected;
+    return new Date().toISOString().slice(0, 10);
+  });
   const t = useTranslations("calendar");
 
   return (
@@ -47,6 +64,17 @@ export function CalendarTabs({ doctors }: { doctors: Doctor[] }) {
             aria-pressed={view === key}
             onClick={() => setView(key)}
           >
+            {view === key && (
+              <motion.span
+                layoutId="calendar-tab"
+                className="board-tab-bg"
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 440, damping: 37 }
+                }
+              />
+            )}
             {t(key)}
           </button>
         ))}
@@ -137,7 +165,8 @@ function Board({
       info.serviceName,
       info.doctorName,
       statusText(STATUS_I18N[a.status]),
-    ].join(" · ");
+      a.checkedInAt ? t("checkedIn") : null,
+    ].filter(Boolean).join(" · ");
     const pos = slotPosition(a);
     const timed = compact && view === "day";
     if (timed && pos.height <= 0) return null;
@@ -171,6 +200,7 @@ function Board({
               {info.doctorName} · {range}
             </small>
             <StatusBadge status={a.status} />
+            {a.checkedInAt && <small>{t("checkedIn")}</small>}
           </>
         )}
       </button>

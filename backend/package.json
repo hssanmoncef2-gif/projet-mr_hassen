@@ -24,7 +24,8 @@
     "prisma:migrate": "prisma migrate dev --config prisma7.config.ts",
     "prisma:deploy": "prisma migrate deploy --config prisma7.config.ts",
     "prisma:studio": "prisma studio --config prisma7.config.ts",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "seed:test": "tsx prisma/seed.ts --fixtures"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

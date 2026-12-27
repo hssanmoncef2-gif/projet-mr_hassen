@@ -755,24 +755,16 @@
 
 
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
-  position: relative;
-  width: 36px;
-  height: 36px;
   flex: none;
-  border-radius: 13px;
-  background: linear-gradient(145deg, #529aff, #254cea);
-  box-shadow: 0 6px 15px #234fcf26;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
-.brand-mark i {
-  position: absolute;
-  height: 7px;
-  width: 22px;
-  border-radius: 20px;
+.dark .brand-mark, .staff-rail .brand-mark, .forest-band .brand-mark {
   background: white;
+  border-radius: 12px;
+  padding: 2px;
 }
-.brand-mark i + i { transform: rotate(90deg); }
 .clinic-header {
   background: color-mix(in srgb, var(--card) 92%, transparent);
   border-bottom: 1px solid var(--border);
@@ -905,7 +897,7 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
   .clinic-header a:first-child { font-size: 15px; }
   .clinic-header a[href="/login"] { font-size: 12px; padding-inline: 4px; }
   .clinic-header .brand-mark { width: 28px; height: 28px; border-radius: 10px; }
-  .clinic-header .brand-mark i { width: 17px; height: 5px; }
+
 }
 @media (max-width: 360px) {
   .clinic-header > div > div > div { justify-content: flex-start; }

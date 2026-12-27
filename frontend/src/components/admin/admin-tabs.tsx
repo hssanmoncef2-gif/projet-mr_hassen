@@ -1,5 +1,13 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Building2,
+  PanelsTopLeft,
+  Stethoscope,
+  Layers3,
+  UsersRound,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AdminClinic } from "@/components/admin/admin-clinic";
@@ -33,6 +41,14 @@ export function AdminTabs({
   specialties: Specialty[];
 }) {
   const t = useTranslations("admin");
+  const reduced = useReducedMotion();
+  const icons = {
+    clinic: Building2,
+    landing: PanelsTopLeft,
+    doctors: Stethoscope,
+    catalog: Layers3,
+    staff: UsersRound,
+  };
   const { hasPermission } = useAuth();
   const available = (Object.keys(TAB_PERMS) as TabKey[]).filter((k) =>
     TAB_PERMS[k].some((p) => hasPermission(p)),
@@ -49,41 +65,49 @@ export function AdminTabs({
 
   return (
     <div className="space-y-5">
-      <div
-        role="tablist"
-        className="surface-card inline-flex flex-wrap items-center gap-0.5 rounded-xl p-0.5 text-sm font-medium"
-      >
-        {available.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={`rounded-xl px-4 py-1.5 transition-colors ${
-              tab === k
-                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            }`}
-          >
-            {labels[k]}
-          </button>
-        ))}
+      <div role="tablist" className="admin-nav">
+        {available.map((k) => {
+          const Icon = icons[k];
+          return (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+            >
+              {tab === k && (
+                <motion.span
+                  layoutId="admin-active"
+                  className="admin-active"
+                  transition={
+                    reduced
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 380, damping: 32 }
+                  }
+                />
+              )}
+              <Icon size={19} />
+              {labels[k]}
+            </button>
+          );
+        })}
       </div>
-
-      {tab === "clinic" && <AdminClinic />}
-      {tab === "landing" && <AdminLanding />}
-      {tab === "doctors" && <AdminDoctors specialties={specialties} />}
-      {tab === "catalog" && <AdminCatalog specialties={specialties} />}
-      {tab === "staff" && (
-        <AdminStaff
-          doctors={doctors.map((d) => ({
-            id: d.id,
-            firstName: d.firstName,
-            lastName: d.lastName,
-          }))}
-        />
-      )}
+      <div className="admin-page" key={tab}>
+        {tab === "clinic" && <AdminClinic />}
+        {tab === "landing" && <AdminLanding />}
+        {tab === "doctors" && <AdminDoctors specialties={specialties} />}
+        {tab === "catalog" && <AdminCatalog specialties={specialties} />}
+        {tab === "staff" && (
+          <AdminStaff
+            doctors={doctors.map((d) => ({
+              id: d.id,
+              firstName: d.firstName,
+              lastName: d.lastName,
+            }))}
+          />
+        )}
+      </div>
     </div>
   );
 }

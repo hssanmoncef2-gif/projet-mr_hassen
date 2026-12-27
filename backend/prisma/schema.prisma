@@ -334,6 +334,7 @@ model Appointment {
   startsAt DateTime
   endsAt   DateTime
   status   AppointmentStatus @default(PENDING)
+  checkedInAt DateTime?
 
   // Snapshot of optional additional info at booking time (spec §17)
   additionalInfoEnabled Boolean @default(false)

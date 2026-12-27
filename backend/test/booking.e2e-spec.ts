@@ -16,7 +16,7 @@ describe('Booking engine (e2e)', () => {
   let appointments: AppointmentsService;
   const createdRefs: string[] = [];
 
-  const DOCTOR_ID = 'doc_amina';
+  const DOCTOR_ID = 'doc_medalitrad';
   const AUTO_SERVICE = 'svc_general_consult'; // autoConfirm: true
   const APPROVAL_SERVICE = 'svc_dental_checkup'; // autoConfirm: false (but different doctor...)
 
@@ -104,10 +104,10 @@ describe('Booking engine (e2e)', () => {
   });
 
   it('books an approval-required service as PENDING', async () => {
-    // dental checkup belongs to dentistry (doc_youssef)
+    // dental checkup belongs to dentistry (doc_medalitrad)
     const startsAt = futureWeekday(2, 4, 15);
     const result = await book({
-      doctorId: 'doc_youssef',
+      doctorId: 'doc_medalitrad',
       serviceId: 'svc_dental_checkup',
       startsAt,
       patientId: 'user_patient1',
@@ -186,7 +186,7 @@ describe('Booking engine (e2e)', () => {
   it('allows the same time for a different doctor', async () => {
     const startsAt = futureWeekday(1, 3, 16);
     const result = await book({
-      doctorId: 'doc_karim', // also works Mondays
+      doctorId: 'doc_parallel', // also works Mondays
       serviceId: AUTO_SERVICE,
       startsAt,
       guest: {
@@ -242,7 +242,7 @@ describe('Booking engine (e2e)', () => {
   it('approves a PENDING appointment and notifies', async () => {
     const startsAt = futureWeekday(3, 9, 10);
     const created = await book({
-      doctorId: 'doc_youssef',
+      doctorId: 'doc_medalitrad',
       serviceId: 'svc_dental_checkup',
       startsAt,
       patientId: 'user_patient2',
@@ -254,7 +254,7 @@ describe('Booking engine (e2e)', () => {
     });
     const updated = await appointments.changeStatus(
       appt.id,
-      'user_reception',
+      'user_medaziz',
       'CONFIRMED',
     );
     expect(updated.status).toBe('CONFIRMED');
@@ -266,7 +266,7 @@ describe('Booking engine (e2e)', () => {
 
     // Terminal states reject further transitions.
     await expect(
-      appointments.changeStatus(appt.id, 'user_reception', 'REJECTED'),
+      appointments.changeStatus(appt.id, 'user_medaziz', 'REJECTED'),
     ).rejects.toThrow(/Cannot move/i);
   });
 

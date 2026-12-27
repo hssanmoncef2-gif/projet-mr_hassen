@@ -1,222 +1,241 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { motion, useReducedMotion } from "motion/react";
 import {
+  ArrowUpRight,
   CalendarDays,
-  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
-  Clock3,
   Inbox,
   Hourglass,
   Users,
-  ScrollText,
   BarChart3,
   Settings,
-  type LucideIcon,
+  CalendarCheck,
 } from "lucide-react";
-import { useAuth, authHeaders } from "@/lib/auth-client";
-import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth-client";
 import { StatusBadge } from "@/components/status-badge";
+import { useBoard } from "./use-board";
+import {
+  dayLabel,
+  shiftDay,
+  summarizeWeek,
+  timeLabel,
+  toDetail,
+  weekDays,
+} from "./calendar-data";
 
-/**
- * Staff overview: welcome, today's agenda (permission-gated) and
- * permission-filtered workspace shortcuts. Queues live on linked pages.
- */
-
-const CARDS: Array<{
-  href: string;
-  labelKey:
-    | "calendar"
-    | "approvals"
-    | "requests"
-    | "waitlist"
-    | "patients"
-    | "audit"
-    | "analytics"
-    | "admin";
-  icon: LucideIcon;
-  perms?: string[];
-}> = [
-  { href: "/staff/calendar", labelKey: "calendar", icon: CalendarDays, perms: ["APPOINTMENTS_MANAGE"] },
-  { href: "/staff/approvals", labelKey: "approvals", icon: ClipboardCheck, perms: ["APPOINTMENTS_MANAGE"] },
-  { href: "/staff/requests", labelKey: "requests", icon: Inbox, perms: ["REQUESTS_MANAGE"] },
-  { href: "/staff/waitlist", labelKey: "waitlist", icon: Hourglass, perms: ["WAITLIST_MANAGE"] },
-  { href: "/staff/patients", labelKey: "patients", icon: Users, perms: ["PATIENTS_MANAGE"] },
-  { href: "/staff/audit", labelKey: "audit", icon: ScrollText, perms: ["AUDIT_VIEW"] },
-  { href: "/staff/analytics", labelKey: "analytics", icon: BarChart3, perms: ["ANALYTICS_VIEW"] },
-  {
-    href: "/admin",
-    labelKey: "admin",
-    icon: Settings,
-    perms: [
-      "SETTINGS_MANAGE",
-      "STAFF_MANAGE",
-      "ROLES_MANAGE",
-      "DOCTORS_MANAGE",
-      "SERVICES_MANAGE",
-      "LANDING_MANAGE",
-    ],
-  },
-];
-
-interface TodayAppointment {
-  id: string;
-  startsAt: string;
-  status: string;
-  patient: { firstName: string; lastName: string } | null;
-  guestFullName: string | null;
-  doctor: { firstName: string; lastName: string };
-}
-
-function useTodayAppointments(enabled: boolean, doctorId?: string | null) {
-  const [items, setItems] = useState<TodayAppointment[] | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    // backend `to` filter is exclusive (< toT00:00Z) → range needs +1 day
-    const today = new Date().toISOString().slice(0, 10);
-    const tomorrow = new Date(Date.now() + 86_400_000)
-      .toISOString()
-      .slice(0, 10);
-    apiFetch<{ items: TodayAppointment[] }>(
-      `/api/appointments?from=${today}&to=${tomorrow}&pageSize=200${doctorId ? "&doctorId=" + encodeURIComponent(doctorId) : ""}`,
-      { headers: authHeaders() },
-    )
-      .then((r) => setItems(r.items))
-      .catch(() => setItems([]));
-  }, [enabled, doctorId]);
-  return items;
-}
+const shortcuts = [
+  ["approvals", "APPOINTMENTS_MANAGE", ClipboardCheck],
+  ["requests", "REQUESTS_MANAGE", Inbox],
+  ["waitlist", "WAITLIST_MANAGE", Hourglass],
+  ["patients", "PATIENTS_MANAGE", Users],
+  ["analytics", "ANALYTICS_VIEW", BarChart3],
+  ["admin", "SETTINGS_MANAGE", Settings],
+] as const;
 
 export function StaffHome() {
   const t = useTranslations("staff");
-  const tStatus = useTranslations("status");
   const locale = useLocale();
   const { user, hasPermission } = useAuth();
-  const canManage = hasPermission("APPOINTMENTS_MANAGE");
-  const today = useTodayAppointments(canManage, user?.staff?.doctorId);
-
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
   if (!user?.staff) return null;
-
-  const visible = CARDS.filter(
-    (c) => !c.perms || c.perms.some((p) => hasPermission(p)),
-  );
-
-  const dayName = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
-
-  const pending = (today ?? []).filter((a) => a.status === "PENDING");
-  const confirmed = (today ?? []).filter((a) => a.status === "CONFIRMED");
-  const completed = (today ?? []).filter((a) => a.status === "COMPLETED");
-  const sorted = [...(today ?? [])].sort((a, b) =>
-    a.startsAt.localeCompare(b.startsAt),
-  );
-
-  const stats = [
-    { label: t("todayTitle"), value: (today ?? []).length, icon: CalendarDays },
-    { label: tStatus("confirmed"), value: confirmed.length, icon: CheckCircle2 },
-    { label: tStatus("pending"), value: pending.length, icon: Clock3 },
-    { label: tStatus("completed"), value: completed.length, icon: Hourglass },
-  ];
+  const canManage = hasPermission("APPOINTMENTS_MANAGE");
+  const agenda = user.staff.doctorId ? "/doctor" : "/staff/calendar";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-4xl font-bold tracking-tight">
-          {t("welcome", { name: user.firstName })}
-        </h1>
-        <p className="mt-1 text-sm capitalize text-[var(--muted-foreground)]">
-          {dayName}
-        </p>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {canManage && (
-        <section className="surface-card rounded-xl p-6 lg:col-span-2">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-lg font-bold tracking-tight">{t("todayTitle")}</h2>
-            <Link
-              href={user.staff.doctorId ? "/doctor" : "/staff/calendar"}
-              className="text-sm font-medium text-[var(--primary)] hover:underline"
-            >
-              {t("calendar")}
-            </Link>
-          </div>
-          {today === null ? (
-            <p className="mt-4 text-sm text-[var(--muted-foreground)]">…</p>
-          ) : sorted.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--muted-foreground)]">
-              {t("todayEmpty")}
-            </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-[var(--border)]">
-              {sorted.slice(0, 6).map((a) => {
-                const time = new Intl.DateTimeFormat(
-                  locale === "fr" ? "fr-FR" : "en-GB",
-                  { hour: "2-digit", minute: "2-digit", timeZone: "UTC" },
-                ).format(new Date(a.startsAt));
-                const name = a.patient
-                  ? `${a.patient.firstName} ${a.patient.lastName}`
-                  : (a.guestFullName ?? "—");
-                return (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between gap-4 py-2.5"
-                  >
-                    <span className="text-sm tabular-nums font-semibold text-[var(--muted-foreground)]">
-                      {time}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                      {name}
-                    </span>
-                    <span className="hidden truncate text-sm text-[var(--muted-foreground)] sm:block">
-                      Dr {a.doctor.firstName} {a.doctor.lastName}
-                    </span>
-                    <StatusBadge status={a.status} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {pending.length > 0 && (
-            <p className="mt-4 text-sm text-[var(--warning)]">
-              {pending.length} · {t("pendingTitle")}
-            </p>
-          )}
-        </section>
-        )}
-
-        <div className="workspace-grid grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-2">
-          {stats.map((s) => (
-            <div key={s.label} className="surface-card rounded-2xl p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="eyebrow">{s.label}</span>
-                <s.icon className="size-6 text-[var(--primary)]" aria-hidden />
-              </div>
-              <p className="font-display mt-3 text-4xl font-bold tabular-nums tracking-tight">
-                {s.value}
-              </p>
-            </div>
-          ))}
+    <div className="staff-overview">
+      <section className="workspace-banner">
+        <div className="banner-date">
+          <CalendarDays size={17} />
+          {dayLabel(today, locale)}
         </div>
-      </div>
-
-      <div className="workspace-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((c) => (
-          <Link
-            key={c.href}
-            href={c.labelKey === "calendar" && user.staff?.doctorId ? "/doctor" : c.href}
-            className="surface-card flex items-center gap-3 rounded-xl p-4 text-sm font-medium lift hover:border-[var(--primary)] hover:text-[var(--primary)]"
-          >
-            <c.icon className="size-4 shrink-0 text-[var(--primary)]" aria-hidden />
-            {t(c.labelKey)}
+        <h1>{t("welcome", { name: user.firstName })}</h1>
+        {canManage && (
+          <Link href={agenda}>
+            {t("calendar")} <ArrowUpRight size={18} />
           </Link>
-        ))}
-      </div>
+        )}
+      </section>
+      {canManage && (
+        <WeekOverview
+          today={today}
+          doctorId={user.staff.doctorId ?? ""}
+          agenda={agenda}
+        />
+      )}
+      <nav className="workspace-shortcuts" aria-label={t("overview")}>
+        {shortcuts
+          .filter(([, permission]) => hasPermission(permission))
+          .map(([key, , Icon]) => (
+            <Link href={key === "admin" ? "/admin" : "/staff/" + key} key={key}>
+              <Icon size={22} />
+              <span>{t(key)}</span>
+              <ArrowUpRight size={16} />
+            </Link>
+          ))}
+      </nav>
+    </div>
+  );
+}
+
+function WeekOverview({
+  today,
+  doctorId,
+  agenda,
+}: {
+  today: string;
+  doctorId: string;
+  agenda: string;
+}) {
+  const t = useTranslations("calendar");
+  const common = useTranslations("common");
+  const status = useTranslations("status");
+  const locale = useLocale();
+  const reduced = useReducedMotion();
+  const [date, setDate] = useState(today);
+  const [revision, setRevision] = useState(0);
+  const days = weekDays(date);
+  const { appointments, error } = useBoard(
+    days[0],
+    shiftDay(days[6], 1),
+    doctorId,
+    revision,
+  );
+  const { counts, selected, total, confirmed, pending, completed } =
+    summarizeWeek(appointments ?? [], days, date);
+  const max = Math.max(1, ...counts);
+  const moveWeek = (delta: number) => setDate(shiftDay(date, delta * 7));
+  const weekday = new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    timeZone: "UTC",
+  });
+
+  return (
+    <div className="week-overview">
+      <section className="week-chart">
+        <div className="panel-heading">
+          <div>
+            <h2>{t("appointments")}</h2>
+            <p>
+              {dayLabel(days[0], locale, true)} –{" "}
+              {dayLabel(days[6], locale, true)}
+            </p>
+          </div>
+          <div className="week-controls">
+            <button aria-label={t("previous")} onClick={() => moveWeek(-1)}>
+              <ChevronLeft />
+            </button>
+            <button onClick={() => setDate(today)}>{t("today")}</button>
+            <button aria-label={t("next")} onClick={() => moveWeek(1)}>
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+        {error ? (
+          <button onClick={() => setRevision((n) => n + 1)}>
+            {t("loadError")} · {t("retry")}
+          </button>
+        ) : !appointments ? (
+          <p role="status">{common("loading")}</p>
+        ) : (
+          <>
+            <div className="week-total">
+              <strong>{total}</strong> {t("weekTotal")}
+            </div>
+            <div className="week-columns">
+              {days.map((day, i) => (
+                <button
+                  key={day}
+                  aria-pressed={date === day}
+                  onClick={() => setDate(day)}
+                  aria-label={
+                    dayLabel(day, locale) +
+                    " · " +
+                    counts[i] +
+                    " " +
+                    t("appointments")
+                  }
+                >
+                  <span className="bar-track">
+                    <motion.span
+                      className="week-bar"
+                      initial={reduced ? false : { scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{
+                        delay: reduced ? 0 : i * 0.05,
+                        duration: reduced ? 0 : 0.65,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      style={{ height: (counts[i] / max) * 83 + "%" }}
+                    />
+                    <b>{counts[i]}</b>
+                  </span>
+                  <span>{weekday.format(new Date(day))}</span>
+                  <strong>{day.slice(-2)}</strong>
+                </button>
+              ))}
+            </div>
+            <div className="week-status">
+              <span>
+                {status("confirmed")} <b>{confirmed}</b>
+              </span>
+              <span>
+                {status("pending")} <b>{pending}</b>
+              </span>
+              <span>
+                {status("completed")} <b>{completed}</b>
+              </span>
+            </div>
+          </>
+        )}
+      </section>
+      <section className="day-preview">
+        <div className="panel-heading">
+          <div>
+            <h2>{date === today ? t("today") : dayLabel(date, locale)}</h2>
+            <p>
+              {selected.length} · {t("appointments")}
+            </p>
+          </div>
+          <Link
+            href={agenda + "?date=" + date}
+            aria-label={t("openDay")}
+            title={t("openDay")}
+          >
+            <ArrowUpRight />
+          </Link>
+        </div>
+        {appointments && (
+          <div className="preview-list" key={date}>
+            {!selected.length && (
+              <div className="day-empty">
+                <CalendarCheck size={38} />
+                <p>{t("noAppointments")}</p>
+              </div>
+            )}
+            {selected.map((a) => {
+              const info = toDetail(a, locale);
+              return (
+                <div key={a.id} className="preview-row">
+                  <time>{timeLabel(a.startsAt)}</time>
+                  <div>
+                    <b>{info.patientName}</b>
+                    <small>
+                      {info.serviceName} · {info.doctorName}
+                    </small>
+                  </div>
+                  <StatusBadge status={a.status} />
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

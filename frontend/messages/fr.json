@@ -236,6 +236,10 @@
     "viewAll": "Tout voir"
   },
   "calendar": {
+    "checkIn": "Enregistrer l’arrivée",
+    "checkedIn": "Patient arrivé",
+    "weekTotal": "cette semaine",
+    "openDay": "Ouvrir la journée",
     "today": "Aujourd'hui",
     "previous": "Précédent",
     "next": "Suivant",
@@ -308,6 +312,10 @@
     "password": "Mot de passe initial"
   },
   "admin": {
+    "website": "Site web",
+    "city": "Ville",
+    "tagline": "Slogan",
+    "intro": "Présentation",
     "clinic": "Clinique & règles",
     "landing": "Contenu vitrine",
     "doctorsTab": "Médecins",

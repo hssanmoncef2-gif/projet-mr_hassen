@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarDays, Mail, Stethoscope, Tag, X } from "lucide-react";
+import { UserCheck, CalendarDays, Mail, Stethoscope, Tag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,7 @@ export interface DetailAppointment {
   id: string;
   reference: string;
   status: string;
+  checkedInAt?: string | null;
   startsAt: string;
   endsAt: string;
   doctorName: string;
@@ -139,10 +140,11 @@ export function AppointmentDetailCard({
     }
     setBusy(true);
     try {
-      await apiFetch(`/api/appointments/${appointment.id}/status`, {
+      const checkIn = status === "check-in";
+      await apiFetch(`/api/appointments/${appointment.id}/${checkIn ? "check-in" : "status"}`, {
         method: "PATCH",
         headers: { ...authHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify(reason.trim() ? { status, reason: reason.trim() } : { status }),
+        body: checkIn ? undefined : JSON.stringify(reason.trim() ? { status, reason: reason.trim() } : { status }),
       });
       toast.success(t("updated"));
       setReason("");
@@ -235,6 +237,11 @@ export function AppointmentDetailCard({
         ) : null}
       </div>
 
+      {appointment.checkedInAt && (
+        <p className="flex items-center gap-2 px-4 pb-4 text-sm font-medium text-[var(--success)]">
+          <UserCheck size={17} />{t("checkedIn")} · {fmtDate(appointment.checkedInAt, locale)} {fmtTime(appointment.checkedInAt)}
+        </p>
+      )}
       {/* Status actions */}
       {visible.length > 0 && (
         <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface-2)] p-4">
@@ -250,6 +257,9 @@ export function AppointmentDetailCard({
             </div>
           )}
           <div className="flex flex-wrap gap-2">
+            {appointment.status === "CONFIRMED" && !appointment.checkedInAt && (
+              <Button size="sm" disabled={busy} onClick={() => act("check-in")}><UserCheck />{t("checkIn")}</Button>
+            )}
             {visible.map((a) => (
               <Button
                 key={a.status}

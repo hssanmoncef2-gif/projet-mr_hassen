@@ -220,6 +220,7 @@ export function StaffCalendar({
       serviceName: String(p.serviceName ?? ""),
       patientName: String(p.patientName ?? ""),
       guestEmail: p.guestEmail ?? null,
+      checkedInAt: p.checkedInAt ?? null,
     });
     setAnchor({ x: arg.jsEvent.clientX, y: arg.jsEvent.clientY });
   }

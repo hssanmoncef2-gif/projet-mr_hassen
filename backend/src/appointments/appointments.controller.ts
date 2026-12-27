@@ -221,6 +221,13 @@ export class AppointmentsController {
   }
 
   @RequirePermissions('APPOINTMENTS_MANAGE')
+  @Patch(':id/check-in')
+  @ApiOperation({ summary: 'Record the arrival of a confirmed patient' })
+  async checkIn(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.appointments.checkIn(id, user.id, user.doctorId);
+  }
+
+  @RequirePermissions('APPOINTMENTS_MANAGE')
   @Patch(':id/status')
   @ApiOperation({ summary: 'Approve / reject / complete / cancel / no-show' })
   async changeStatus(

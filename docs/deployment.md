@@ -90,6 +90,20 @@ Si le plan Render ne propose pas de commande de pré-déploiement, utiliser `pnp
 
 ---
 
+## Transfert de la démonstration
+
+Le fichier `render.yaml` configure l’API et PostgreSQL. Pour une restauration, créer la base en premier et attendre la fin de la restauration avant de démarrer le service. Choisir le plan avant de créer les ressources. Pour Vercel, définir `frontend` comme répertoire racine et fournir `API_ORIGIN` avant la compilation. Utiliser l’origine publique de Vercel pour `APP_URL` et `CORS_ORIGINS` sur Render.
+
+Pour transférer les réservations existantes, restaurer l’archive privée `.tmp/carevia-demo.dump` dans une base PostgreSQL vide **avant le premier démarrage de l’API**. L’archive contient les comptes, les mots de passe hachés et l’historique Prisma, sans les sessions ni les jetons de réinitialisation. Conserver cette archive hors Git. La configuration bloque les connexions externes par défaut. Pour la restauration, autoriser temporairement uniquement l’adresse IP du poste, utiliser une connexion externe Render avec SSL et un fichier de mots de passe PostgreSQL local, puis retirer cette autorisation.
+
+```bash
+pg_restore --exit-on-error --single-transaction --no-owner --no-acl --dbname="$RENDER_DATABASE_URL" .tmp/carevia-demo.dump
+```
+
+La restauration locale a confirmé 7 comptes, 26 rendez-vous, 2 arrivées et 4 migrations. Vérifier les migrations au démarrage et tester la connexion avec un compte de démonstration. Pour une semaine actualisée, utiliser la procédure de création ci-dessous sur une nouvelle base.
+
 ## Seed
 
 Le seed de données synthétiques de démonstration est **explicitement** déclenché manuellement si nécessaire. Aucune exécution automatique en production.
+
+Pour une nouvelle démonstration, définir les sept variables de mot de passe de `backend/.env.example` dans un environnement privé. Exécuter `pnpm prisma:deploy` puis `pnpm seed` depuis `backend`. Le script refuse de remplacer les comptes existants.

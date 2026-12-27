@@ -26,24 +26,24 @@ describe('RBAC matrix (e2e)', () => {
 
     const patient = await request(app.getHttpServer())
       .post('/api/auth/patient/login')
-      .send({ email: 'patient@carevia-demo.local', password: 'CareviaDemo123!' });
+      .send({ email: 'ines@carevia-demo.local', password: process.env.CAREVIA_PATIENT1 });
     tokens.patient = patient.body.accessToken;
 
     const admin = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
-      .send({ email: 'admin@carevia-demo.local', password: 'CareviaDemo123!' });
+      .send({ email: 'moncefhssan@carevia-demo.local', password: process.env.CAREVIA_MONCEFHSSAN });
     tokens.admin = admin.body.accessToken;
 
     const reception = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
-      .send({ email: 'reception@carevia-demo.local', password: 'CareviaDemo123!' });
+      .send({ email: 'medaziz@carevia-demo.local', password: process.env.CAREVIA_MEDAZIZ });
     tokens.reception = reception.body.accessToken;
 
     const doctor = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
       .send({
-        email: 'amina.bensalah@carevia-demo.local',
-        password: 'CareviaDemo123!',
+        email: 'medalitrad@carevia-demo.local',
+        password: process.env.CAREVIA_MEDALITRAD,
       });
     tokens.doctor = doctor.body.accessToken;
   });
@@ -86,7 +86,7 @@ describe('RBAC matrix (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/appointments/book')
       .set('Authorization', `Bearer ${tokens.patient}`)
-      .send({ doctorId: 'doc_amina', serviceId: 'svc_general_consult', startsAt: 'not-a-date' })
+      .send({ doctorId: 'doc_medalitrad', serviceId: 'svc_general_consult', startsAt: 'not-a-date' })
       .expect(400); // passes RBAC, fails validation — RBAC alone must not 200 staff data
   });
 
@@ -102,7 +102,7 @@ describe('RBAC matrix (e2e)', () => {
 
   it('doctor: own appointments yes, patient records no', async () => {
     await expectStatus(
-      get('/api/appointments?doctorId=doc_amina', tokens.doctor),
+      get('/api/appointments?doctorId=doc_medalitrad', tokens.doctor),
       200,
     );
     await expectStatus(get('/api/patients', tokens.doctor), 403);

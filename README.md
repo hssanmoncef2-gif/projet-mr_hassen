@@ -23,7 +23,7 @@ scripts/start-db.sh       # starts the cluster
 
 # 2. backend
 cd backend && pnpm install && cp .env.example .env   # fill DB password from scripts/.pg-dev-password
-pnpm prisma:migrate && pnpm seed && pnpm start:dev   # API on :4000, docs at /docs
+pnpm prisma:generate && pnpm prisma:deploy && pnpm seed && pnpm start:dev   # API on :4000, docs at /docs
 
 # 3. frontend
 cd frontend && pnpm install && pnpm dev              # web on :3000
@@ -37,13 +37,18 @@ cd frontend && pnpm build && pnpm start              # :3000
 
 URLs: frontend http://localhost:3000 · API http://localhost:4000 · docs http://localhost:4000/docs
 
-## Demo accounts (synthetic data only)
-| Role | Email | Password | Login at |
-|---|---|---|---|
-| Admin | admin@carevia-demo.local | CareviaDemo123! | /staff/login |
-| Reception | reception@carevia-demo.local | CareviaDemo123! | /staff/login |
-| Doctor | amina.bensalah@carevia-demo.local | CareviaDemo123! | /staff/login |
-| Patient | patient@carevia-demo.local | CareviaDemo123! | /login |
+## Demo accounts
+
+Use a fresh database. Set the seven distinct passwords listed in `backend/.env.example` in your private environment before running `pnpm seed`. Repeat runs preserve the existing demo. The seed creates the next Monday–Saturday schedule, four historical visits, a request and a waitlist entry.
+
+| Role | Email | Login |
+|---|---|---|
+| Admin | moncefhssan@carevia-demo.local | /staff/login |
+| Reception | medaziz@carevia-demo.local | /staff/login |
+| Doctor | medalitrad@carevia-demo.local | /staff/login |
+| Patients | ines, sami, yasmine, nabil @carevia-demo.local | /login |
+
+Staff can record arrivals from the detail card of a confirmed appointment. See the [deployment guide](docs/deployment.md) for the hosted configuration and restore steps.
 
 ## Email
 - No `SMTP_HOST` configured → **dev-capture mode**: emails are stored in the
@@ -63,7 +68,7 @@ frontend/public/images/doctors/doctor-1.jpg
 frontend/public/images/doctors/doctor-2.jpg
 frontend/public/images/services/general-medicine.jpg
 frontend/public/images/services/dentistry.jpg
-frontend/public/logos/logo.svg
+frontend/public/logos/carevia.png
 ```
 Clinic name, logo URL, contact details and landing content are
 admin-configurable from the dashboard (/admin → Clinique / Contenu vitrine)
@@ -77,8 +82,7 @@ cd frontend && pnpm test:e2e                      # Playwright browser suite (ne
 ```
 Playwright runs guest booking, patient login, language toggle, staff login,
 404 and mobile-viewport smoke against the local servers. Browser tests
-create synthetic bookings in `carevia_dev`; re-run `pnpm seed` only if you
-want the demo dataset restored (seed is idempotent).
+create synthetic bookings in the database used by the API. Use an isolated test database for these runs. Set the same demo password variables for Playwright. For backend integration tests, point DATABASE_URL at a fresh carevia_test database, run pnpm prisma:deploy and pnpm seed:test, then run pnpm test:e2e.
 
 ## Repo layout
 ```

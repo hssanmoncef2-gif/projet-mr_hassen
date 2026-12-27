@@ -236,6 +236,10 @@
     "viewAll": "View all"
   },
   "calendar": {
+    "checkIn": "Check in",
+    "checkedIn": "Checked in",
+    "weekTotal": "this week",
+    "openDay": "Open day",
     "today": "Today",
     "previous": "Previous",
     "next": "Next",
@@ -308,6 +312,10 @@
     "password": "Initial password"
   },
   "admin": {
+    "website": "Website",
+    "city": "City",
+    "tagline": "Tagline",
+    "intro": "Introduction",
     "clinic": "Clinic & rules",
     "landing": "Landing content",
     "doctorsTab": "Doctors",

@@ -340,6 +340,30 @@ export class AppointmentsService {
 
   // ------------------------------------------------------- staff operations
 
+  async checkIn(id: string, actorId: string, doctorId?: string) {
+    const checkedInAt = new Date();
+    return this.prisma.$transaction(async (tx) => {
+      const match = { id, ...(doctorId ? { doctorId } : {}) };
+      const { count } = await tx.appointment.updateMany({
+        where: { ...match, status: 'CONFIRMED', checkedInAt: null },
+        data: { checkedInAt },
+      });
+      if (!count) {
+        const current = await tx.appointment.findFirst({
+          where: match, select: { checkedInAt: true, status: true },
+        });
+        if (!current) throw new NotFoundException('Appointment not found');
+        if (current.status !== 'CONFIRMED') throw new ConflictException('Only confirmed appointments can be checked in');
+        return { checkedInAt: current.checkedInAt };
+      }
+      await tx.auditLog.create({ data: {
+        actorId, action: 'appointment.checked_in', entityType: 'Appointment',
+        entityId: id, appointmentId: id, details: { checkedInAt: checkedInAt.toISOString() },
+      } });
+      return { checkedInAt };
+    });
+  }
+
   async changeStatus(
     id: string,
     actorId: string,
@@ -477,6 +501,7 @@ export class AppointmentsService {
       where: { id },
       data: {
         startsAt: newStartsAt,
+        checkedInAt: null,
         endsAt,
         doctorId,
         serviceId,

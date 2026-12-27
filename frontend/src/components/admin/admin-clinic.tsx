@@ -2,6 +2,16 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import {
+  Building2,
+  Bell,
+  Clock3,
+  SlidersHorizontal,
+  Check,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { Preference, RuleField } from "./clinic-fields";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -66,6 +76,8 @@ export function AdminClinic() {
   const [settings, setSettings] = useState<ClinicSettings | null>(null);
   const [hours, setHours] = useState<OpeningHour[]>([]);
   const [busy, setBusy] = useState(false);
+  const [section, setSection] = useState("settings");
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,7 +89,9 @@ export function AdminClinic() {
           [...(s.openingHours ?? [])].sort((a, b) => a.dayOfWeek - b.dayOfWeek),
         );
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setError(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -85,7 +99,9 @@ export function AdminClinic() {
 
   if (!settings) {
     return (
-      <p className="text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
+      <p className="text-sm text-[var(--muted-foreground)]">
+        {error ? tCommon("error") : tCommon("loading")}
+      </p>
     );
   }
 
@@ -149,162 +165,290 @@ export function AdminClinic() {
   }
 
   const dayNames = tCommon.raw("dayNames") as string[];
+  const sections = [
+    ["settings", Building2],
+    ["bookingRules", SlidersHorizontal],
+    ["notificationSettings", Bell],
+    ["openingHours", Clock3],
+  ] as const;
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={saveSettings} className="surface-card space-y-5 rounded-3xl p-6">
-        <h2 className="font-display text-xl font-bold tracking-tight">{t("settings")}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-name">{tCommon("appName")}</Label>
-            <Input id="cl-name" value={settings.clinicName} onChange={(e) => set({ clinicName: e.target.value })} required />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-phone">{tCommon("phone")}</Label>
-            <Input id="cl-phone" value={settings.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-email">{tCommon("email")}</Label>
-            <Input id="cl-email" type="email" value={settings.email ?? ""} onChange={(e) => set({ email: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-website">Website</Label>
-            <Input id="cl-website" value={settings.website ?? ""} onChange={(e) => set({ website: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-address">{tCommon("address")}</Label>
-            <Input id="cl-address" value={settings.address ?? ""} onChange={(e) => set({ address: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-city">Ville / City</Label>
-            <Input id="cl-city" value={settings.city ?? ""} onChange={(e) => set({ city: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-tag-fr">Tagline FR</Label>
-            <Input id="cl-tag-fr" value={settings.taglineFr ?? ""} onChange={(e) => set({ taglineFr: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-tag-en">Tagline EN</Label>
-            <Input id="cl-tag-en" value={settings.taglineEn ?? ""} onChange={(e) => set({ taglineEn: e.target.value })} />
-          </div>
+    <div className="clinic-editor">
+      <section className="workspace-banner clinic-banner">
+        <h2>{settings.clinicName}</h2>
+        <div className="clinic-meta">
+          {settings.city && (
+            <span>
+              <MapPin size={16} />
+              {settings.city}
+            </span>
+          )}
+          {settings.phone && (
+            <span>
+              <Phone size={16} />
+              {settings.phone}
+            </span>
+          )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-intro-fr">Intro FR</Label>
-            <Textarea id="cl-intro-fr" rows={3} value={settings.introFr ?? ""} onChange={(e) => set({ introFr: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-intro-en">Intro EN</Label>
-            <Textarea id="cl-intro-en" rows={3} value={settings.introEn ?? ""} onChange={(e) => set({ introEn: e.target.value })} />
-          </div>
-        </div>
-
-        <h3 className="pt-2 text-sm font-semibold">{t("bookingRules")}</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-cool">{t("cooldownMinutes")}</Label>
-            <Input id="cl-cool" type="number" min={0} max={120} value={settings.cooldownMinutes} onChange={(e) => set({ cooldownMinutes: Number(e.target.value) })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-cancel">{t("cancellationDeadlineHours")}</Label>
-            <Input id="cl-cancel" type="number" min={0} max={336} value={settings.cancellationDeadlineHours} onChange={(e) => set({ cancellationDeadlineHours: Number(e.target.value) })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-resch">{t("rescheduleDeadlineHours")}</Label>
-            <Input id="cl-resch" type="number" min={0} max={336} value={settings.rescheduleDeadlineHours} onChange={(e) => set({ rescheduleDeadlineHours: Number(e.target.value) })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-wl">{t("waitlistClaimExpiryMinutes")}</Label>
-            <Input id="cl-wl" type="number" min={5} max={1440} value={settings.waitlistClaimExpiryMinutes} onChange={(e) => set({ waitlistClaimExpiryMinutes: Number(e.target.value) })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-adv">{t("maxAdvanceBookingDays")}</Label>
-            <Input id="cl-adv" type="number" min={1} max={365} value={settings.maxAdvanceBookingDays} onChange={(e) => set({ maxAdvanceBookingDays: Number(e.target.value) })} />
-          </div>
-          <div className="flex items-center gap-2 pt-6">
-            <Checkbox id="cl-guest" checked={settings.allowGuestBooking} onCheckedChange={(v) => set({ allowGuestBooking: v === true })} />
-            <Label htmlFor="cl-guest" className="font-normal">{t("allowGuestBooking")}</Label>
-          </div>
-        </div>
-
-        <h3 className="pt-2 text-sm font-semibold">{t("notificationSettings")}</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {(
-            [
-              ["notifyOnConfirm", t("notifyOnConfirm")],
-              ["notifyOnChange", t("notifyOnChange")],
-              ["notifyOnCancel", t("notifyOnCancel")],
-              ["notifyReminders", t("notifyReminders")],
-            ] as const
-          ).map(([key, label]) => (
-            <div key={key} className="flex items-center gap-2">
-              <Checkbox
-                id={`cl-${key}`}
-                checked={settings[key]}
-                onCheckedChange={(v) => set({ [key]: v === true } as Partial<ClinicSettings>)}
-              />
-              <Label htmlFor={`cl-${key}`} className="font-normal">{label}</Label>
-            </div>
-          ))}
-          <div className="space-y-1.5">
-            <Label htmlFor="cl-remind">{t("reminderLeadHours")}</Label>
-            <Input id="cl-remind" type="number" min={1} max={168} value={settings.reminderLeadHours} onChange={(e) => set({ reminderLeadHours: Number(e.target.value) })} />
-          </div>
-        </div>
-
-        <Button type="submit" disabled={busy}>{tCommon("save")}</Button>
-      </form>
-
-      <section className="surface-card space-y-3 rounded-3xl p-6">
-        <h2 className="font-display text-xl font-bold tracking-tight">{t("openingHours")}</h2>
-        <ul className="space-y-2">
-          {hours.map((h, i) => (
-            <li key={h.dayOfWeek} className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="w-24 font-medium">{dayNames[h.dayOfWeek]}</span>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id={`oh-${h.dayOfWeek}`}
-                  checked={h.isOpen}
-                  onCheckedChange={(v) => {
-                    const next = [...hours];
-                    next[i] = { ...h, isOpen: v === true };
-                    setHours(next);
-                  }}
-                />
-                <Label htmlFor={`oh-${h.dayOfWeek}`} className="font-normal">
-                  {h.isOpen ? t("open") : t("closed")}
-                </Label>
-              </div>
-              {h.isOpen && (
-                <>
-                  <Input
-                    type="time"
-                    className="w-32"
-                    value={minuteToTime(h.openMinute)}
-                    onChange={(e) => {
-                      const next = [...hours];
-                      next[i] = { ...h, openMinute: timeToMinute(e.target.value) };
-                      setHours(next);
-                    }}
-                  />
-                  <span className="text-[var(--muted-foreground)]">→</span>
-                  <Input
-                    type="time"
-                    className="w-32"
-                    value={minuteToTime(h.closeMinute)}
-                    onChange={(e) => {
-                      const next = [...hours];
-                      next[i] = { ...h, closeMinute: timeToMinute(e.target.value) };
-                      setHours(next);
-                    }}
-                  />
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-        <Button disabled={busy} onClick={saveHours}>{tCommon("save")}</Button>
       </section>
+      <div className="clinic-body">
+        <nav aria-label={t("clinic")}>
+          {sections.map(([key, Icon]) => (
+            <button
+              key={key}
+              aria-pressed={section === key}
+              onClick={() => setSection(key)}
+            >
+              <Icon size={19} />
+              {t(key)}
+            </button>
+          ))}
+        </nav>
+        <div className="clinic-panel">
+          <h2 key={section}>{t(section)}</h2>
+          <form onSubmit={saveSettings} hidden={section === "openingHours"}>
+            <div hidden={section !== "settings"} className="clinic-fields">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-name">{tCommon("appName")}</Label>
+                  <Input
+                    id="cl-name"
+                    value={settings.clinicName}
+                    onChange={(e) => set({ clinicName: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-phone">{tCommon("phone")}</Label>
+                  <Input
+                    id="cl-phone"
+                    value={settings.phone ?? ""}
+                    onChange={(e) => set({ phone: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-email">{tCommon("email")}</Label>
+                  <Input
+                    id="cl-email"
+                    type="email"
+                    value={settings.email ?? ""}
+                    onChange={(e) => set({ email: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-website">{t("website")}</Label>
+                  <Input
+                    id="cl-website"
+                    value={settings.website ?? ""}
+                    onChange={(e) => set({ website: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-address">{tCommon("address")}</Label>
+                  <Input
+                    id="cl-address"
+                    value={settings.address ?? ""}
+                    onChange={(e) => set({ address: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-city">{t("city")}</Label>
+                  <Input
+                    id="cl-city"
+                    value={settings.city ?? ""}
+                    onChange={(e) => set({ city: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-tag-fr">{t("tagline")} · FR</Label>
+                  <Input
+                    id="cl-tag-fr"
+                    value={settings.taglineFr ?? ""}
+                    onChange={(e) => set({ taglineFr: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-tag-en">{t("tagline")} · EN</Label>
+                  <Input
+                    id="cl-tag-en"
+                    value={settings.taglineEn ?? ""}
+                    onChange={(e) => set({ taglineEn: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-intro-fr">{t("intro")} · FR</Label>
+                  <Textarea
+                    id="cl-intro-fr"
+                    rows={3}
+                    value={settings.introFr ?? ""}
+                    onChange={(e) => set({ introFr: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cl-intro-en">{t("intro")} · EN</Label>
+                  <Textarea
+                    id="cl-intro-en"
+                    rows={3}
+                    value={settings.introEn ?? ""}
+                    onChange={(e) => set({ introEn: e.target.value })}
+                  />
+                </div>
+              </div>
+            </div>
+            <div hidden={section !== "bookingRules"} className="clinic-fields">
+              <RuleField
+                id="cl-cool"
+                label={t("cooldownMinutes")}
+                min={0}
+                max={120}
+                value={settings.cooldownMinutes}
+                onChange={(value) => set({ cooldownMinutes: value })}
+              />
+              <RuleField
+                id="cl-cancel"
+                label={t("cancellationDeadlineHours")}
+                min={0}
+                max={336}
+                value={settings.cancellationDeadlineHours}
+                onChange={(value) => set({ cancellationDeadlineHours: value })}
+              />
+              <RuleField
+                id="cl-resch"
+                label={t("rescheduleDeadlineHours")}
+                min={0}
+                max={336}
+                value={settings.rescheduleDeadlineHours}
+                onChange={(value) => set({ rescheduleDeadlineHours: value })}
+              />
+              <RuleField
+                id="cl-wl"
+                label={t("waitlistClaimExpiryMinutes")}
+                min={5}
+                max={1440}
+                value={settings.waitlistClaimExpiryMinutes}
+                onChange={(value) => set({ waitlistClaimExpiryMinutes: value })}
+              />
+              <RuleField
+                id="cl-adv"
+                label={t("maxAdvanceBookingDays")}
+                min={1}
+                max={365}
+                value={settings.maxAdvanceBookingDays}
+                onChange={(value) => set({ maxAdvanceBookingDays: value })}
+              />
+              <Preference
+                id="cl-guest"
+                label={t("allowGuestBooking")}
+                checked={settings.allowGuestBooking}
+                onChange={(allowGuestBooking) => set({ allowGuestBooking })}
+              />
+            </div>
+
+            <div
+              hidden={section !== "notificationSettings"}
+              className="clinic-fields"
+            >
+              {(
+                [
+                  ["notifyOnConfirm", t("notifyOnConfirm")],
+                  ["notifyOnChange", t("notifyOnChange")],
+                  ["notifyOnCancel", t("notifyOnCancel")],
+                  ["notifyReminders", t("notifyReminders")],
+                ] as const
+              ).map(([key, label]) => (
+                <Preference
+                  key={key}
+                  id={`cl-${key}`}
+                  label={label}
+                  checked={settings[key]}
+                  onChange={(value) => set({ [key]: value })}
+                />
+              ))}
+              <RuleField
+                id="cl-remind"
+                label={t("reminderLeadHours")}
+                min={1}
+                max={168}
+                value={settings.reminderLeadHours}
+                onChange={(value) => set({ reminderLeadHours: value })}
+              />
+            </div>
+
+            <Button type="submit" disabled={busy}>
+              <Check />
+              {tCommon("save")}
+            </Button>
+          </form>
+
+          <section hidden={section !== "openingHours"} className="clinic-hours">
+            <ul className="space-y-2">
+              {hours.map((h, i) => (
+                <li
+                  key={h.dayOfWeek}
+                  className="flex flex-wrap items-center gap-3 text-sm"
+                >
+                  <span className="w-24 font-medium">
+                    {dayNames[h.dayOfWeek]}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`oh-${h.dayOfWeek}`}
+                      checked={h.isOpen}
+                      onCheckedChange={(v) => {
+                        const next = [...hours];
+                        next[i] = { ...h, isOpen: v === true };
+                        setHours(next);
+                      }}
+                    />
+                    <Label
+                      htmlFor={`oh-${h.dayOfWeek}`}
+                      className="font-normal"
+                    >
+                      {h.isOpen ? t("open") : t("closed")}
+                    </Label>
+                  </div>
+                  {h.isOpen && (
+                    <>
+                      <Input
+                        type="time"
+                        className="w-32"
+                        value={minuteToTime(h.openMinute)}
+                        onChange={(e) => {
+                          const next = [...hours];
+                          next[i] = {
+                            ...h,
+                            openMinute: timeToMinute(e.target.value),
+                          };
+                          setHours(next);
+                        }}
+                      />
+                      <span className="text-[var(--muted-foreground)]">→</span>
+                      <Input
+                        type="time"
+                        className="w-32"
+                        value={minuteToTime(h.closeMinute)}
+                        onChange={(e) => {
+                          const next = [...hours];
+                          next[i] = {
+                            ...h,
+                            closeMinute: timeToMinute(e.target.value),
+                          };
+                          setHours(next);
+                        }}
+                      />
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <Button disabled={busy} onClick={saveHours}>
+              {tCommon("save")}
+            </Button>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: carevia-api
+    runtime: node
+    rootDir: backend
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm prisma:generate && pnpm build
+    startCommand: pnpm prisma:deploy && pnpm start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carevia-db
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+databases:
+  - name: carevia-db
+    databaseName: carevia
+    user: carevia
+    ipAllowList: []
