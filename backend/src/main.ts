@@ -3,6 +3,7 @@ import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { PrismaService } from './prisma/prisma.service.js';
+import { hash } from 'argon2';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -41,6 +42,24 @@ async function bootstrap() {
       }).catch(() => undefined);
     }
     console.log('Renamed the doctor to Med Ali Trad.');
+  }
+  if (process.env.RESET_STAFF_PASSWORDS_ON_START === '1') {
+    const prisma = app.get(PrismaService);
+    const passwords = [
+      ['moncefhssan', '13579Moncef'],
+      ['medalitrad', '13579MedAliTrad'],
+      ['medaziz', '13579Medaziz'],
+      ['mariemjmal', '13579MariemJmal'],
+      ['maramthabet', '13579MaramThabet'],
+      ['nourhouda', '13579NourHouda'],
+    ] as const;
+    for (const [username, password] of passwords) {
+      await prisma.user.updateMany({
+        where: { OR: [{ email: `${username}@carevia.com` }, { email: `${username}@carevia.local` }, { email: `${username}@carevia-demo.local` }] },
+        data: { passwordHash: await hash(password), email: `${username}@carevia.com` },
+      });
+    }
+    console.log('Reset staff passwords and normalized staff emails.');
   }
 
   app.useGlobalPipes(new StandardSchemaValidationPipe());
