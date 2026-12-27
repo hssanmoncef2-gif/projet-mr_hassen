@@ -20,7 +20,7 @@ const now = new Date();
 const staff = [
   {id: "user_moncefhssan", email: "moncefhssan@carevia.local", firstName: "Moncefhssan", lastName: "", roleId: "role_admin", doctorId: null, key: "MONCEFHSSAN"},
   {id: "user_medaziz", email: "medaziz@carevia.local", firstName: "Medaziz", lastName: "", roleId: "role_reception", doctorId: null, key: "MEDAZIZ"},
-  {id: "user_medalitrad", email: "medalitrad@carevia.local", firstName: "Medalitrad", lastName: "", roleId: "role_doctor", doctorId: "doc_medalitrad", key: "MEDALITRAD"},
+  {id: "user_medalitrad", email: "medalitrad@carevia.com", firstName: "Med Ali", lastName: "Trad", roleId: "role_doctor", doctorId: "doc_medalitrad", key: "MEDALITRAD"},
   {id: "user_maramrabet", email: "maramrabet@carevia.local", firstName: "Maram", lastName: "Rabet", roleId: "role_doctor", doctorId: "doc_maramrabet", key: "MARAMRABET"},
   {id: "user_nourhouda", email: "nourhouda@carevia.local", firstName: "Nour Houda", lastName: "", roleId: "role_doctor", doctorId: "doc_nourhouda", key: "NOURHOUDA"},
   {id: "user_maryemjmal", email: "maryemjmal@carevia.local", firstName: "Maryem", lastName: "Jmal", roleId: "role_doctor", doctorId: "doc_maryemjmal", key: "MARYEMJMAL"},
@@ -223,7 +223,7 @@ async function main() {
   // ------------------------------------------------------------------ doctors
   const doctorId = "doc_medalitrad";
   const doctorProfiles = [
-    ["doc_medalitrad", "Medalitrad", "", "medalitrad@carevia.local"],
+    ["doc_medalitrad", "Med Ali", "Trad", "medalitrad@carevia.com"],
     ["doc_maramrabet", "Maram", "Rabet", "maramrabet@carevia.local"],
     ["doc_nourhouda", "Nour Houda", "", "nourhouda@carevia.local"],
     ["doc_maryemjmal", "Maryem", "Jmal", "maryemjmal@carevia.local"],

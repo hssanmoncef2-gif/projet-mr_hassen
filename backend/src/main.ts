@@ -18,6 +18,30 @@ async function bootstrap() {
     });
     console.log('Cleared all patient accounts and patient activity.');
   }
+  if (process.env.RENAME_MEDALITRAD_ON_START === '1') {
+    const prisma = app.get(PrismaService);
+    await prisma.doctor.updateMany({
+      where: { OR: [{ id: 'doc_medalitrad' }, { email: 'medalitrad@carevia.com' }] },
+      data: { firstName: 'Med Ali', lastName: 'Trad' },
+    });
+    await prisma.user.updateMany({
+      where: { email: 'medalitrad@carevia.com' },
+      data: { firstName: 'Med Ali', lastName: 'Trad' },
+    });
+    const specialties = [
+      ['doc_medalitrad', 'spec_general'],
+      ['doc_maramthabet', 'spec_dentistry'],
+      ['doc_nourhouda', 'spec_pediatrics'],
+      ['doc_maryemjmal', 'spec_cardiology'],
+    ] as const;
+    for (const [doctorId, specialtyId] of specialties) {
+      await prisma.doctor.update({
+        where: { id: doctorId },
+        data: { specialties: { connect: { id: specialtyId } } },
+      }).catch(() => undefined);
+    }
+    console.log('Renamed the doctor to Med Ali Trad.');
+  }
 
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.setGlobalPrefix('api', { exclude: ['health', 'docs'] });
