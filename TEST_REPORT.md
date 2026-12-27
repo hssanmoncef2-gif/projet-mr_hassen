@@ -156,7 +156,7 @@ designed); E2E suites in Phase 6 will raise limits via test config.
 unknown route → 404. Server log: 0 MISSING_MESSAGE / INVALID_MESSAGE after
 namespace + `t.raw` fixes. FR content verified in HTML.
 
-### Auth flows vs backend :4000 (synthetic data only)
+### Auth flows vs backend :4000 (operational fixture data only)
 | Flow | Result |
 |---|---|
 | POST /api/auth/patient/register | ✅ 201 + accessToken |
@@ -235,7 +235,7 @@ Total: 9/9 (`pnpm test:e2e` in `frontend/`).
 Cleanup note: 5 synthetic test-artifact appointments (smoke/e2e bookings
 created during development, all `@carevia-e2e.local` /
 `@carevia-verify.local` / smoke refs) were deleted from `carevia_dev`
-because they blocked the seeded slots; seeded demo data intact (5
+because they blocked the seeded slots; seeded clinic data intact (5
 appointments restored by seed).
 
 MailService `MAIL_FROM` env var aligned with `.env.example` (SMTP_FROM

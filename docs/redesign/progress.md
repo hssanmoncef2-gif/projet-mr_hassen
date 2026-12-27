@@ -55,7 +55,7 @@
 
 ## Known remaining issues
 - timeGrid today-column wash not visible (theme variable applies to dayGrid cells only); now-indicator + Today button carry the cue.
-- Sparse panels (requests/waitlist) look empty with few demo records — data-dependent, empty states present.
+- Sparse panels (requests/waitlist) look empty with few clinic records — data-dependent, empty states present.
 - Patient dashboard is functional but plainer than staff screens; future pass could add a next-appointment hero card.
 - Service name can truncate on the two-line chip meta line at 1440px columns; full
   value always present via title attribute and the detail dialog.

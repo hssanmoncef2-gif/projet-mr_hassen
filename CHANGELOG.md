@@ -158,7 +158,7 @@
   `/reset-password`, `/lookup`, `/staff/login`, placeholders: 200;
   unknown route: 404; zero MISSING_MESSAGE/INVALID_MESSAGE in server log;
   FR content renders (day names, CTA)
-- Auth flows vs real backend (synthetic data, curl): register 201 +
+- Auth flows vs real backend (operational fixture data, curl): register 201 +
   accessToken, `/me` 200, refresh via httpOnly cookie 200, logout 200
   (refresh family revoked; access JWT valid until TTL by design),
   forgot-password 202 `{ok:true}` (anti-enumeration) + email captured in
@@ -260,9 +260,9 @@
   release slots). Verified: overlap rejected, back-to-back allowed, different
   doctors parallel OK, cancellation frees slot
 - Idempotent synthetic seed (`pnpm seed`): 4 doctors, 4 specialties, 6 services,
-  3 system roles, 4 staff + 2 patient accounts, 5 demo appointments (incl. guest
+  3 system roles, 4 staff + 2 patient accounts, 5 clinic appointments (incl. guest
   booking + cooldown-respecting pair), booking request, waitlist entry,
-  testimonials, FAQ, clinic settings + opening hours. Demo password documented.
+  testimonials, FAQ, clinic settings + opening hours. Clinic password documented.
 
 ### Auth (tasks 2.4 + guards of 2.5)
 - `@nestjs/jwt` access tokens (15 min) + opaque rotating refresh tokens in

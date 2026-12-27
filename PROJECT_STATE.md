@@ -10,7 +10,7 @@ Carevia — healthcare appointment platform (FR/EN). Monorepo, pnpm workspaces, 
 |---|---|---|
 | `backend/` | NestJS 12, Prisma 7, PostgreSQL, JWT auth, Vitest | :4000, Swagger `/docs` |
 | `frontend/` | Next.js 16.5.1 (App Router, src/), Tailwind 4.3, next-intl 4, FullCalendar 7 (free core), shadcn/ui, Sonner | :3000, `messages/en.json` + `fr.json` |
-| DB | PG 18 user cluster 127.0.0.1:5433 (`scripts/start-db.sh`), `carevia_dev` / `carevia_test` | synthetic demo data + seed |
+| DB | PG 18 user cluster 127.0.0.1:5433 (`scripts/start-db.sh`), `carevia_dev` / `carevia_test` | synthetic clinic data + seed |
 
 Design system: **v4 "Ink & Brass"** (tokens in `frontend/src/app/globals.css`,
 2026-12-15 late session) — porcelain canvas, petrol ink + brass, Fraunces

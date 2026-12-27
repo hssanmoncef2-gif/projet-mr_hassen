@@ -15,7 +15,7 @@ deployment — **requires explicit user approval before any deploy**.
 4. Verify migrations + seed are idempotent (`prisma migrate deploy`/`db
    seed` against carevia_dev without data loss).
 5. Confirm no secrets committed: `.env*` gitignored, no credentials in repo
-   (grep sweep), demo passwords are synthetic and documented.
+   (grep sweep), clinic passwords are synthetic and documented.
 6. Update README (replace-image guide, env vars, run instructions) and
    TEST_REPORT.
 7. Commit + present concise completion report.

@@ -91,7 +91,7 @@ cancel, lookup), `/api/booking-requests/*`, `/api/patients/*`, `/api/doctors/*`
 3. `status-badge.tsx` communicates status by color + text (text present ✓) but
    no icon/shape differentiation; calendar chips are color-only on the grid →
    add duration-conditional status word + title attribute.
-4. Demo passwords are synthetic and documented in README; `.env*` gitignored.
+4. Clinic passwords are synthetic and documented in README; `.env*` gitignored.
 5. Reminder cron is single-process; not a redesign concern.
 6. i18n: some UI strings hardcoded in French/English inside components
    (e.g. doctor names prefix "Dr."); keep behavior, move new labels into

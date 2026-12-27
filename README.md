@@ -37,16 +37,16 @@ cd frontend && pnpm build && pnpm start              # :3000
 
 URLs: frontend http://localhost:3000 · API http://localhost:4000 · docs http://localhost:4000/docs
 
-## Demo accounts
+## Clinic accounts
 
-Use a fresh database. Set the seven distinct passwords listed in `backend/.env.example` in your private environment before running `pnpm seed`. Repeat runs preserve the existing demo. The seed creates the next Monday–Saturday schedule, four historical visits, a request and a waitlist entry.
+Use a fresh database. Set the seven distinct passwords listed in `backend/.env.example` in your private environment before running `pnpm seed`. Repeat runs preserve the existing clinic. The seed creates the next Monday–Saturday schedule, four historical visits, a request and a waitlist entry.
 
 | Role | Email | Login |
 |---|---|---|
-| Admin | moncefhssan@carevia-demo.local | /staff/login |
-| Reception | medaziz@carevia-demo.local | /staff/login |
-| Doctor | medalitrad@carevia-demo.local | /staff/login |
-| Patients | ines, sami, yasmine, nabil @carevia-demo.local | /login |
+| Admin | moncefhssan@carevia.local | /staff/login |
+| Reception | medaziz@carevia.local | /staff/login |
+| Doctor | medalitrad@carevia.local | /staff/login |
+| Patients | ines, sami, yasmine, nabil @carevia.local | /login |
 
 Staff can record arrivals from the detail card of a confirmed appointment. See the [deployment guide](docs/deployment.md) for the hosted configuration and restore steps.
 
@@ -82,7 +82,7 @@ cd frontend && pnpm test:e2e                      # Playwright browser suite (ne
 ```
 Playwright runs guest booking, patient login, language toggle, staff login,
 404 and mobile-viewport smoke against the local servers. Browser tests
-create synthetic bookings in the database used by the API. Use an isolated test database for these runs. Set the same demo password variables for Playwright. For backend integration tests, point DATABASE_URL at a fresh carevia_test database, run pnpm prisma:deploy and pnpm seed:test, then run pnpm test:e2e.
+create synthetic bookings in the database used by the API. Use an isolated test database for these runs. Set the same clinic password variables for Playwright. For backend integration tests, point DATABASE_URL at a fresh carevia_test database, run pnpm prisma:deploy and pnpm seed:test, then run pnpm test:e2e.
 
 ## Repo layout
 ```
@@ -97,7 +97,7 @@ scripts/    db setup helpers (contain no committed secrets)
 
 ## Security notes
 - Never commit `.env` files or `scripts/.pg-dev-password`.
-- Synthetic demo data only; no real patient data.
+- Synthetic clinic data only; no real patient data.
 - No payments, invoices, or medical records — by design.
 - Authorization enforced on the backend (RBAC guards + exclusion
   constraints); the frontend mirror is UX only.

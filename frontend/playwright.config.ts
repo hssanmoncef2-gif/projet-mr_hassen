@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Browser e2e (spec §4/§25 Phase 6). Runs against the local production
  * servers: frontend :3000 (`pnpm start`), backend :4000, PG :5433.
- * Synthetic demo data only.
+ * Synthetic clinic data only.
  */
 export default defineConfig({
   testDir: "./e2e",

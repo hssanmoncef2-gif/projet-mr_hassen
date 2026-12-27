@@ -47,4 +47,4 @@ Design system: v4 "Ink & Brass" (tokens in `src/app/globals.css`).
 - `src/components/ui/*` — shadcn primitives (button, dialog, select, table, …)
 - `src/lib/*` — API client, auth client, content helpers
 - `src/i18n/*` + `messages/en.json`, `messages/fr.json` — FR/EN copy
-- `public/logos`, `public/images` — brand and demo imagery
+- `public/logos`, `public/images` — brand and clinic imagery

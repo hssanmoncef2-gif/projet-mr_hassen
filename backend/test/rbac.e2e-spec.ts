@@ -7,7 +7,7 @@ import { AppModule } from './../src/app.module.js';
 /**
  * RBAC matrix e2e (spec §6: "Enforce authorization on the backend").
  * Verifies that role/permission boundaries hold over HTTP for every
- * seeded role, using the synthetic demo accounts.
+ * seeded role, using the synthetic clinic accounts.
  */
 describe('RBAC matrix (e2e)', () => {
   let app: INestApplication;
@@ -26,23 +26,23 @@ describe('RBAC matrix (e2e)', () => {
 
     const patient = await request(app.getHttpServer())
       .post('/api/auth/patient/login')
-      .send({ email: 'ines@carevia-demo.local', password: process.env.CAREVIA_PATIENT1 });
+      .send({ email: 'ines@carevia.local', password: process.env.CAREVIA_PATIENT1 });
     tokens.patient = patient.body.accessToken;
 
     const admin = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
-      .send({ email: 'moncefhssan@carevia-demo.local', password: process.env.CAREVIA_MONCEFHSSAN });
+      .send({ email: 'moncefhssan@carevia.local', password: process.env.CAREVIA_MONCEFHSSAN });
     tokens.admin = admin.body.accessToken;
 
     const reception = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
-      .send({ email: 'medaziz@carevia-demo.local', password: process.env.CAREVIA_MEDAZIZ });
+      .send({ email: 'medaziz@carevia.local', password: process.env.CAREVIA_MEDAZIZ });
     tokens.reception = reception.body.accessToken;
 
     const doctor = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
       .send({
-        email: 'medalitrad@carevia-demo.local',
+        email: 'medalitrad@carevia.local',
         password: process.env.CAREVIA_MEDALITRAD,
       });
     tokens.doctor = doctor.body.accessToken;

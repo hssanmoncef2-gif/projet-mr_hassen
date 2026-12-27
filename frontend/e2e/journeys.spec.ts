@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 /**
  * Key journeys (spec §26): patient login → dashboard, language toggle,
  * staff login → overview, 404 page, notification bell presence.
- * Uses the seeded synthetic demo accounts.
+ * Uses the seeded synthetic clinic accounts.
  */
 
 test("patient signs in and sees the dashboard", async ({ page }) => {
   await page.goto("/login");
-  await page.locator("#login-email").fill("ines@carevia-demo.local");
+  await page.locator("#login-email").fill("ines@carevia.local");
   await page.locator("#login-password").fill(process.env.CAREVIA_PATIENT1!);
   await page.locator("#login-password").press("Enter");
 
@@ -47,7 +47,7 @@ test("language toggle switches FR → EN", async ({ page }) => {
 
 test("staff signs in and reaches the overview", async ({ page }) => {
   await page.goto("/staff/login");
-  await page.locator("#staff-email").fill("moncefhssan@carevia-demo.local");
+  await page.locator("#staff-email").fill("moncefhssan@carevia.local");
   await page.locator("#staff-password").fill(process.env.CAREVIA_MONCEFHSSAN!);
   await page.locator("#staff-password").press("Enter");
 

@@ -4,10 +4,10 @@ Staff portal: https://carevia-web.onrender.com/staff/login
 Patient portal: https://carevia-web.onrender.com/login
 
 Administrateur
-moncefhssan@carevia-demo.local / 13579Moncefhssan
+moncefhssan@carevia.local / 13579Moncefhssan
 
 Réception
-medaziz@carevia-demo.local / 13579Medaziz
+medaziz@carevia.local / 13579Medaziz
 
 Médecins
 medalitrad@carevia.local / 13579Medalitrad
@@ -16,10 +16,10 @@ nourhouda@carevia.local / 13579NourHouda
 maryemjmal@carevia.local / 13579MaryemJmal
 
 Patients 1-4
-ines@carevia-demo.local / 13579Ines
-sami@carevia-demo.local / 13579Sami
-yasmine@carevia-demo.local / 13579Yasmine
-nabil@carevia-demo.local / 13579Nabil
+ines@carevia.local / 13579Ines
+sami@carevia.local / 13579Sami
+yasmine@carevia.local / 13579Yasmine
+nabil@carevia.local / 13579Nabil
 
 Patients 5-50
 The remaining accounts use the generated email format

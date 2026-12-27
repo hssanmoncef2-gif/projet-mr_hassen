@@ -2,7 +2,7 @@ import { addMinutes } from "../src/appointments/time.utils.js";
 
 import type { Prisma } from "../src/generated/prisma/client.js";
 
-export function demoWeek(now: Date) {
+export function clinicWeek(now: Date) {
   const results: Prisma.AppointmentUncheckedCreateInput[] = [];
   const doctorId = "doc_medalitrad";
   const patients = ["user_patient1", "user_patient2", "user_patient3", "user_patient4"];
@@ -59,7 +59,7 @@ export function demoWeek(now: Date) {
       const isCancelled = day === 2 && slot === 3;
 
       results.push({
-        reference: `demo-future-${refCounter++}`,
+        reference: `clinic-future-${refCounter++}`,
         doctorId,
         serviceId: svc.serviceId,
         patientId: patient,
@@ -86,7 +86,7 @@ export function demoWeek(now: Date) {
       const endsAt = addMinutes(startsAt, svc.duration);
 
       results.push({
-        reference: `demo-future-${refCounter++}`,
+        reference: `clinic-future-${refCounter++}`,
         doctorId,
         serviceId: svc.serviceId,
         patientId: patient,
@@ -113,7 +113,7 @@ export function demoWeek(now: Date) {
     const checkedInAt = (i < 2) ? addMinutes(startsAt, -5) : null;
 
     results.push({
-      reference: `demo-past-${refCounter++}`,
+      reference: `clinic-past-${refCounter++}`,
       doctorId,
       serviceId: svc.serviceId,
       patientId: patient,

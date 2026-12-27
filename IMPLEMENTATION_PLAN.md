@@ -4,7 +4,7 @@
 > Spec: master build instructions (Carevia). Progress files at repo root.
 
 ## Global constraints
-- No paid services/dependencies. Synthetic data only. No secrets in git.
+- No paid services/dependencies. operational fixture data only. No secrets in git.
 - All scheduling rules enforced server-side + DB-level.
 - FR default language, EN supported everywhere (UI, emails, notifications).
 - Backend authorization on every staff/patient route (guards, not just UI).
@@ -28,7 +28,7 @@
 |---|------|-----------|--------|
 | 2.1 | Prisma schema: User, StaffRole/Permission, Doctor, Specialty, Service, DoctorServiceDuration, WeeklySchedule, ScheduleException (break/holiday/block), Appointment, BookingRequest (no-slot), WaitlistEntry, Notification, AuditLog, ClinicSettings, LandingContent, Testimonial, FAQ | — | `prisma migrate dev` on carevia_dev |
 | 2.2 | Raw SQL migration: unique index `(doctorId, startsAt)` + exclusion/overlap guards as needed | 2.1 | psql `\d` check |
-| 2.3 | Synthetic seed script (clinic, 4 doctors, 3 specialties, 6 services, schedules, admin+staff+patient accounts, demo appointments) — idempotent | 2.1 | seed runs twice cleanly |
+| 2.3 | Synthetic seed script (clinic, 4 doctors, 3 specialties, 6 services, schedules, admin+staff+patient accounts, clinic appointments) — idempotent | 2.1 | seed runs twice cleanly |
 | 2.4 | Auth module: patient register/login, staff login, JWT + httpOnly refresh, argon2id, rate limit, password reset (token hashed, expiring, email) | 2.1 | unit+integration tests |
 | 2.5 | RBAC guards: `@Roles`, `@Permissions`, custom staff roles CRUD (admin) | 2.4 | tests: patient can't hit staff routes |
 | 2.6 | CRUD modules: doctors, specialties, services, schedules, patients (staff-managed), clinic settings, landing content | 2.1 | integration tests |

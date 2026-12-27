@@ -5,10 +5,10 @@ import { chromium } from "@playwright/test";
 const [role, route, out, w = "1440", h = "900", dark] = process.argv.slice(2);
 const base = "http://localhost:3000";
 const creds = {
-  reception: ["reception@carevia-demo.local", "/staff"],
-  admin: ["admin@carevia-demo.local", "/admin"],
-  doctor: ["amina.bensalah@carevia-demo.local", "/doctor"],
-  patient: ["patient@carevia-demo.local", "/appointments"],
+  reception: ["reception@carevia.local", "/staff"],
+  admin: ["admin@carevia.local", "/admin"],
+  doctor: ["amina.bensalah@carevia.local", "/doctor"],
+  patient: ["patient@carevia.local", "/appointments"],
 };
 
 const browser = await chromium.launch();
@@ -32,7 +32,7 @@ if (role === "public") {
   await page.waitForSelector('input[type="email"]');
   await page.waitForTimeout(1200);
   await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').fill("CareviaDemo123!");
+  await page.locator('input[type="password"]').fill("CareviaClinic123!");
   await page.locator('input[type="password"]').press("Enter");
   await page.waitForFunction(() => localStorage.getItem("carevia_at") !== null, {
     timeout: 30000,

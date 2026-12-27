@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * Journey 1 (spec §26): guest books an appointment without an account and
  * receives a booking reference. Walks the real wizard UI against the real
- * backend (synthetic data only).
+ * backend (operational fixture data only).
  */
 test("guest books through the wizard and gets a reference", async ({ page }) => {
   await page.goto("/book");

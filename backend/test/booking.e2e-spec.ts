@@ -81,7 +81,7 @@ describe('Booking engine (e2e)', () => {
       startsAt,
       guest: {
         fullName: 'Race Test Guest',
-        email: 'race-test@carevia-demo.local',
+        email: 'race-test@carevia.local',
         phone: '+216 55 000 001',
       },
     });
@@ -93,12 +93,12 @@ describe('Booking engine (e2e)', () => {
     // Lookup by reference + email works; wrong email does not.
     const found = await appointments.lookupByReference(
       result.reference,
-      'race-test@carevia-demo.local',
+      'race-test@carevia.local',
     );
     expect(found.found).toBe(true);
     const wrong = await appointments.lookupByReference(
       result.reference,
-      'someone.else@carevia-demo.local',
+      'someone.else@carevia.local',
     );
     expect(wrong.found).toBe(false);
   });
@@ -123,7 +123,7 @@ describe('Booking engine (e2e)', () => {
       startsAt,
       guest: {
         fullName: 'Overlap One',
-        email: 'overlap1@carevia-demo.local',
+        email: 'overlap1@carevia.local',
         phone: '+216 55 000 002',
       },
     });
@@ -135,7 +135,7 @@ describe('Booking engine (e2e)', () => {
         startsAt,
         guest: {
           fullName: 'Overlap Two',
-          email: 'overlap2@carevia-demo.local',
+          email: 'overlap2@carevia.local',
           phone: '+216 55 000 003',
         },
       }),
@@ -150,7 +150,7 @@ describe('Booking engine (e2e)', () => {
       startsAt: first,
       guest: {
         fullName: 'Cooldown One',
-        email: 'cooldown1@carevia-demo.local',
+        email: 'cooldown1@carevia.local',
         phone: '+216 55 000 004',
       },
     });
@@ -163,7 +163,7 @@ describe('Booking engine (e2e)', () => {
         startsAt: addMinutes(first, 30),
         guest: {
           fullName: 'Cooldown Two',
-          email: 'cooldown2@carevia-demo.local',
+          email: 'cooldown2@carevia.local',
           phone: '+216 55 000 005',
         },
       }),
@@ -176,7 +176,7 @@ describe('Booking engine (e2e)', () => {
       startsAt: addMinutes(first, 60),
       guest: {
         fullName: 'Cooldown Three',
-        email: 'cooldown3@carevia-demo.local',
+        email: 'cooldown3@carevia.local',
         phone: '+216 55 000 006',
       },
     });
@@ -191,7 +191,7 @@ describe('Booking engine (e2e)', () => {
       startsAt,
       guest: {
         fullName: 'Parallel Doctor',
-        email: 'parallel@carevia-demo.local',
+        email: 'parallel@carevia.local',
         phone: '+216 55 000 007',
       },
     });
@@ -210,7 +210,7 @@ describe('Booking engine (e2e)', () => {
           startsAt,
           guest: {
             fullName: `Racer ${i}`,
-            email: `racer${i}@carevia-demo.local`,
+            email: `racer${i}@carevia.local`,
             phone: '+216 55 000 010',
           },
         })
@@ -303,7 +303,7 @@ describe('Booking engine (e2e)', () => {
         startsAt: addMinutes(new Date(), -60),
         guest: {
           fullName: 'Past Guest',
-          email: 'past@carevia-demo.local',
+          email: 'past@carevia.local',
           phone: '+216 55 000 008',
         },
       }),
@@ -321,7 +321,7 @@ describe('Booking engine (e2e)', () => {
         serviceId: AUTO_SERVICE,
         startsAt: startsAt.toISOString(),
         guestFullName: 'HTTP Guest',
-        guestEmail: 'http-guest@carevia-demo.local',
+        guestEmail: 'http-guest@carevia.local',
         guestPhone: '+216 55 000 009',
       })
       .expect(201);

@@ -95,7 +95,7 @@ It writes the app key and secret into `.env` and makes every `nest start` script
 
 Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live clinic](https://www.observe-clinic.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
 
 ## Resources
 

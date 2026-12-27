@@ -10,7 +10,7 @@ import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hash } from "argon2";
-import { demoWeek } from "./demo-week.js";
+import { clinicWeek } from "./clinic-week.js";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -18,18 +18,18 @@ const prisma = new PrismaClient({
 
 const now = new Date();
 const staff = [
-  {id: "user_moncefhssan", email: "moncefhssan@carevia-demo.local", firstName: "Moncefhssan", lastName: "", roleId: "role_admin", doctorId: null, key: "MONCEFHSSAN"},
-  {id: "user_medaziz", email: "medaziz@carevia-demo.local", firstName: "Medaziz", lastName: "", roleId: "role_reception", doctorId: null, key: "MEDAZIZ"},
-  {id: "user_medalitrad", email: "medalitrad@carevia-demo.local", firstName: "Medalitrad", lastName: "", roleId: "role_doctor", doctorId: "doc_medalitrad", key: "MEDALITRAD"},
+  {id: "user_moncefhssan", email: "moncefhssan@carevia.local", firstName: "Moncefhssan", lastName: "", roleId: "role_admin", doctorId: null, key: "MONCEFHSSAN"},
+  {id: "user_medaziz", email: "medaziz@carevia.local", firstName: "Medaziz", lastName: "", roleId: "role_reception", doctorId: null, key: "MEDAZIZ"},
+  {id: "user_medalitrad", email: "medalitrad@carevia.local", firstName: "Medalitrad", lastName: "", roleId: "role_doctor", doctorId: "doc_medalitrad", key: "MEDALITRAD"},
   {id: "user_maramrabet", email: "maramrabet@carevia.local", firstName: "Maram", lastName: "Rabet", roleId: "role_doctor", doctorId: "doc_maramrabet", key: "MARAMRABET"},
   {id: "user_nourhouda", email: "nourhouda@carevia.local", firstName: "Nour Houda", lastName: "", roleId: "role_doctor", doctorId: "doc_nourhouda", key: "NOURHOUDA"},
   {id: "user_maryemjmal", email: "maryemjmal@carevia.local", firstName: "Maryem", lastName: "Jmal", roleId: "role_doctor", doctorId: "doc_maryemjmal", key: "MARYEMJMAL"},
 ];
 const corePatients = [
-  {id: "user_patient1", email: "ines@carevia-demo.local", firstName: "Inès", lastName: "Mansouri", key: "PATIENT1"},
-  {id: "user_patient2", email: "sami@carevia-demo.local", firstName: "Sami", lastName: "Gharbi", key: "PATIENT2"},
-  {id: "user_patient3", email: "yasmine@carevia-demo.local", firstName: "Yasmine", lastName: "Khelifi", key: "PATIENT3"},
-  {id: "user_patient4", email: "nabil@carevia-demo.local", firstName: "Nabil", lastName: "Bouzid", key: "PATIENT4"},
+  {id: "user_patient1", email: "ines@carevia.local", firstName: "Inès", lastName: "Mansouri", key: "PATIENT1"},
+  {id: "user_patient2", email: "sami@carevia.local", firstName: "Sami", lastName: "Gharbi", key: "PATIENT2"},
+  {id: "user_patient3", email: "yasmine@carevia.local", firstName: "Yasmine", lastName: "Khelifi", key: "PATIENT3"},
+  {id: "user_patient4", email: "nabil@carevia.local", firstName: "Nabil", lastName: "Bouzid", key: "PATIENT4"},
 ];
 const extraNames = ["Amina Trabelsi", "Ahmed Ben Salem", "Sarra Kallel", "Youssef Mejri", "Hana Gharbi", "Walid Jaziri", "Meriem Saidi", "Fares Haddad", "Rania Ayari", "Omar Tlili", "Amel Chaabane", "Karim Dridi", "Nour Ben Amor", "Malek Hamdi", "Sonia Mzabi", "Hichem Belhassen", "Asma Ferchichi", "Bilel Khemiri", "Dorra Ben Romdhane", "Anis Jelassi", "Lina Karray", "Seif Ben Youssef", "Leila Mabrouk", "Tarek Sassi", "Nadia Ktari", "Mehdi Bouazizi", "Wafa Zribi", "Rayen Ben Ali", "Imen Saad", "Sofiene Mansour", "Ines Cherif", "Moez Lahmar", "Sabrine Kammoun", "Hamza Feki", "Mariem Ben Salem", "Ayoub Riahi", "Chaima Guesmi", "Zied Baccouche", "Houda Sfar", "Adem Jelidi", "Nesrine Mami", "Fadhel Jlassi", "Rim Ben Amor", "Wassim Kefi", "Mouna Jaziri", "Samiha Triki"];
 const patients = [...corePatients, ...extraNames.map((fullName, index) => {
@@ -46,7 +46,7 @@ async function main() {
     console.log("Carevia already initialized. Existing accounts and appointments preserved.");
       return;
     }
-    throw new Error("Use an empty database for the demo.");
+    throw new Error("Use an empty database for the clinic.");
   }
   const passwords = new Map<string, string>();
   for (const account of [...staff, ...patients]) {
@@ -77,7 +77,7 @@ async function main() {
       address: "14 Avenue Habib Bourguiba",
       city: "Tunis",
       phone: "+216 71 123 456",
-      email: "contact@carevia-demo.local",
+      email: "contact@carevia.local",
       website: "https://carevia.example",
     },
     update: {},
@@ -327,7 +327,7 @@ async function main() {
     }});
     return;
   }
-  const visits = demoWeek(now);
+  const visits = clinicWeek(now);
   for (const visit of visits) {
     const appointment = await prisma.appointment.create({data: visit});
     if (visit.checkedInAt) {
@@ -472,7 +472,7 @@ async function main() {
   }
 
   }, {timeout: 30000});
-  console.log("Demo initialized with three staff, four patients and one week of appointments.");
+  console.log("Clinic initialized with three staff, four patients and one week of appointments.");
 }
 
 main()

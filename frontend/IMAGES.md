@@ -8,8 +8,8 @@ is picked up automatically; no code change needed.
 | File | Used for | Replace with | Size |
 |---|---|---|---|
 | `public/images/hero/clinic-hero.jpg` | Landing page hero banner | A real photo of your clinic, reception area, or team — something warm and welcoming, not a stock "doctor pointing at tablet" shot | 1600×900 (16:9), JPG |
-| `public/images/doctors/doctor-1.jpg` | "Demo Doctor" on the team / landing section | A real headshot of that doctor, or a neutral placeholder if the demo doctor stays demo data | 600×600, square, JPG |
-| `public/images/doctors/doctor-2.jpg` | "Demo Therapist" on the team / landing section | Same as above | 600×600, square, JPG |
+| `public/images/doctors/doctor-1.jpg` | "Clinic Doctor" on the team / landing section | A real headshot of that doctor, or a neutral placeholder if the clinic doctor stays clinic data | 600×600, square, JPG |
+| `public/images/doctors/doctor-2.jpg` | "Clinic Therapist" on the team / landing section | Same as above | 600×600, square, JPG |
 | `public/images/services/cardiology.jpg` | Cardiology row in the services list | A relevant photo (equipment, consultation, icon-style graphic) | 800×600, JPG |
 | `public/images/services/dentistry.jpg` | Dentistry row in the services list | Same idea | 800×600, JPG |
 | `public/images/services/general-medicine.jpg` | General medicine row | Same idea | 800×600, JPG |

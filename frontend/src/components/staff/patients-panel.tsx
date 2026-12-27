@@ -18,7 +18,7 @@ import { authHeaders } from "@/lib/auth-client";
 
 /**
  * Patient management (spec §15/§17): search, detail with recent
- * appointments, contact editing, patient creation. Synthetic data only.
+ * appointments, contact editing, patient creation. operational fixture data only.
  */
 
 interface PatientRow {

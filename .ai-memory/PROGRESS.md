@@ -28,7 +28,7 @@ verification → Phase 8 prep (deploy needs user approval).
 
 2026-12-15 (final): Phase 7 DONE — final verification green (backend 27+22,
 frontend build/lint + 9 Playwright), seed idempotent, migrations up to
-date, secrets sweep clean, README rewritten (quick start, prod mode, demo
+date, secrets sweep clean, README rewritten (quick start, prod mode, clinic
 accounts, images, tests, email modes, deployment pointer). Test-artifact
 appointments cleaned from dev DB. Phase 8 prep done; actual deployment
 awaits explicit user approval. Project complete pending deploy approval.

@@ -38,7 +38,7 @@ describe('Waitlist & requests (e2e)', () => {
 
     const login = await request(app.getHttpServer())
       .post('/api/auth/staff/login')
-      .send({ email: 'moncefhssan@carevia-demo.local', password: process.env.CAREVIA_MONCEFHSSAN })
+      .send({ email: 'moncefhssan@carevia.local', password: process.env.CAREVIA_MONCEFHSSAN })
       .expect(200);
     adminToken = login.body.accessToken;
   });
@@ -93,14 +93,14 @@ describe('Waitlist & requests (e2e)', () => {
     // 1. Patient joins the waitlist (flexible doctor/service)
     const joined = await waitlist.join({
       guestFullName: 'Waitlist Guest',
-      guestEmail: 'wl-guest@carevia-demo.local',
+      guestEmail: 'wl-guest@carevia.local',
       preferredDates: [],
     });
     createdWaitlist.push(joined.id);
 
     // 2. Someone books a slot, then staff cancels it
     const startsAt = futureWeekdayDate(1, 5, 8);
-    const booking = await bookConfirmed(startsAt, 'wl-before@carevia-demo.local');
+    const booking = await bookConfirmed(startsAt, 'wl-before@carevia.local');
     const appt = await prisma.appointment.findUniqueOrThrow({
       where: { reference: booking.reference },
     });
@@ -142,7 +142,7 @@ describe('Waitlist & requests (e2e)', () => {
     createdWaitlist.push(joined.id);
 
     const startsAt = futureWeekdayDate(2, 6, 8);
-    const booking = await bookConfirmed(startsAt, 'wl-race@carevia-demo.local');
+    const booking = await bookConfirmed(startsAt, 'wl-race@carevia.local');
     const appt = await prisma.appointment.findUniqueOrThrow({
       where: { reference: booking.reference },
     });
@@ -170,11 +170,11 @@ describe('Waitlist & requests (e2e)', () => {
   });
 
   it('expires an overdue claim safely', async () => {
-    const joined = await waitlist.join({ guestEmail: 'wl-expire@carevia-demo.local', guestFullName: 'Expire Guest' });
+    const joined = await waitlist.join({ guestEmail: 'wl-expire@carevia.local', guestFullName: 'Expire Guest' });
     createdWaitlist.push(joined.id);
 
     const startsAt = futureWeekdayDate(3, 7, 8);
-    const booking = await bookConfirmed(startsAt, 'wl-expire-book@carevia-demo.local');
+    const booking = await bookConfirmed(startsAt, 'wl-expire-book@carevia.local');
     const appt = await prisma.appointment.findUniqueOrThrow({
       where: { reference: booking.reference },
     });
@@ -216,7 +216,7 @@ describe('Waitlist & requests (e2e)', () => {
         preferredDates: [futureWeekdayDate(4, 9, 0).toISOString().slice(0, 10)],
         preferredTimes: ['09:00'],
         guestFullName: 'Request Guest',
-        guestEmail: 'req-guest@carevia-demo.local',
+        guestEmail: 'req-guest@carevia.local',
       })
       .expect(201);
     createdRequests.push(created.body.id);
@@ -242,7 +242,7 @@ describe('Waitlist & requests (e2e)', () => {
     // Guest lookup by email works
     const lookup = await request(app.getHttpServer())
       .post('/api/booking-requests/lookup')
-      .send({ email: 'req-guest@carevia-demo.local' })
+      .send({ email: 'req-guest@carevia.local' })
       .expect(200);
     expect(lookup.body.requests.length).toBeGreaterThan(0);
   });

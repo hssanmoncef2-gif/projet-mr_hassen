@@ -1,6 +1,6 @@
 /**
  * Server-side content helpers for public pages (Phase 4).
- * All data comes from the Carevia API — no hardcoded demo content in the UI.
+ * All data comes from the Carevia API — no hardcoded clinic content in the UI.
  */
 
 const API_BASE =
