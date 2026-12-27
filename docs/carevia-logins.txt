@@ -1,28 +1,23 @@
-Carevia access details
+Carevia login list
 
 Staff portal: https://carevia-web.onrender.com/staff/login
 Patient portal: https://carevia-web.onrender.com/login
 
-Administrateur
-moncefhssan@carevia.local / 13579Moncefhssan
+Administrator
+mrhassen@carevia.com / M-f41mRcnCCxlihU
 
-Réception
-medaziz@carevia.local / 13579Medaziz
+Staff
+moncefhssan@carevia.com / QUAdBj1ezFo-chxC
+medalitrad@carevia.com / p-2uFes_JSk5RVTv
+medaziz@carevia.com / osZpS1mLAowK6NFl
 
-Médecins
-medalitrad@carevia.local / 13579Medalitrad
-maramrabet@carevia.local / 13579MaramRabet
-nourhouda@carevia.local / 13579NourHouda
-maryemjmal@carevia.local / 13579MaryemJmal
+Doctors
+mariemjmal@carevia.com / toqeNiQ7hLfxtFq_
+maramthabet@carevia.com / iIEN94TuxzoRtuFm
+nourhouda@carevia.com / 1uWrp39JVt4g8M8N
 
-Patients 1-4
-ines@carevia.local / 13579Ines
-sami@carevia.local / 13579Sami
-yasmine@carevia.local / 13579Yasmine
-nabil@carevia.local / 13579Nabil
+Patients
+No patient accounts currently exist. Patients create accounts at:
+https://carevia-web.onrender.com/register
 
-Patients 5-50
-The remaining accounts use the generated email format
-<firstname><number>@carevia.local and password 13579<FirstName>.
-The complete generated list is available after running the seed against
-the target database.
+The registration form accepts a username and creates username@carevia.com.
