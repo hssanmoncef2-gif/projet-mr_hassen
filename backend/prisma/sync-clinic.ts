@@ -27,6 +27,40 @@ async function main() {
   }
   const appointments = await prisma.appointment.findMany({ where: { status: { in: ["PENDING", "CONFIRMED"] } }, orderBy: { startsAt: "asc" } });
   for (let i = 0; i < appointments.length; i++) await prisma.appointment.update({ where: { id: appointments[i].id }, data: { doctorId: doctors[i % doctors.length][0] } });
-  console.log(`Synced ${doctors.length} doctors, ${names.length + 4} patients and ${appointments.length} active appointments.`);
+  const patientIds = (await prisma.user.findMany({ where: { type: "PATIENT" }, select: { id: true }, orderBy: { id: "asc" } })).map((p) => p.id);
+  const doctorServices = [
+    ["doc_medalitrad", "svc_general_consult", "general"],
+    ["doc_maramrabet", "svc_dental_checkup", "dental"],
+    ["doc_nourhouda", "svc_pediatric", "pediatric"],
+    ["doc_maryemjmal", "svc_cardio", "cardio"],
+  ] as const;
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  let created = 0;
+  for (let day = 0; day < 7; day++) {
+    const date = new Date(today);
+    date.setUTCDate(today.getUTCDate() + day);
+    const weekday = date.getUTCDay();
+    if (weekday === 0) continue;
+    const slots = weekday === 6 ? 5 : 8;
+    for (let doctorIndex = 0; doctorIndex < doctorServices.length; doctorIndex++) {
+      const [doctorId, serviceId, specialty] = doctorServices[doctorIndex];
+      for (let slot = 0; slot < Math.min(10, slots); slot++) {
+        const startsAt = new Date(date);
+        const startMinute = (weekday === 6 ? 9 * 60 : 8 * 60) + slot * 45;
+        startsAt.setUTCMinutes(startMinute);
+        const endsAt = new Date(startsAt.getTime() + 30 * 60 * 1000);
+        const reference = `care-${date.toISOString().slice(0, 10)}-${doctorIndex + 1}-${slot + 1}`;
+        // One distinct patient per simultaneous slot across the clinic.
+        const patientId = patientIds[(day * 32 + doctorIndex * 8 + slot) % patientIds.length];
+        const existing = await prisma.appointment.findUnique({ where: { reference } });
+        if (!existing) {
+          await prisma.appointment.create({ data: { reference, doctorId, serviceId, patientId, startsAt, endsAt, status: day === 0 && slot < 2 ? "CONFIRMED" : "CONFIRMED", checkedInAt: null, cancellationReason: null } });
+          created++;
+        }
+      }
+    }
+  }
+  console.log(`Synced ${doctors.length} doctors, ${names.length + 4} patients, ${appointments.length + created} active appointments (${created} new).`);
 }
 main().finally(() => prisma.$disconnect());
