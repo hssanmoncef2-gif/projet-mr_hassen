@@ -21,13 +21,22 @@ const staff = [
   {id: "user_moncefhssan", email: "moncefhssan@carevia-demo.local", firstName: "Moncefhssan", lastName: "", roleId: "role_admin", doctorId: null, key: "MONCEFHSSAN"},
   {id: "user_medaziz", email: "medaziz@carevia-demo.local", firstName: "Medaziz", lastName: "", roleId: "role_reception", doctorId: null, key: "MEDAZIZ"},
   {id: "user_medalitrad", email: "medalitrad@carevia-demo.local", firstName: "Medalitrad", lastName: "", roleId: "role_doctor", doctorId: "doc_medalitrad", key: "MEDALITRAD"},
+  {id: "user_maramrabet", email: "maramrabet@carevia.local", firstName: "Maram", lastName: "Rabet", roleId: "role_doctor", doctorId: "doc_maramrabet", key: "MARAMRABET"},
+  {id: "user_nourhouda", email: "nourhouda@carevia.local", firstName: "Nour Houda", lastName: "", roleId: "role_doctor", doctorId: "doc_nourhouda", key: "NOURHOUDA"},
+  {id: "user_maryemjmal", email: "maryemjmal@carevia.local", firstName: "Maryem", lastName: "Jmal", roleId: "role_doctor", doctorId: "doc_maryemjmal", key: "MARYEMJMAL"},
 ];
-const patients = [
+const corePatients = [
   {id: "user_patient1", email: "ines@carevia-demo.local", firstName: "Inès", lastName: "Mansouri", key: "PATIENT1"},
   {id: "user_patient2", email: "sami@carevia-demo.local", firstName: "Sami", lastName: "Gharbi", key: "PATIENT2"},
   {id: "user_patient3", email: "yasmine@carevia-demo.local", firstName: "Yasmine", lastName: "Khelifi", key: "PATIENT3"},
   {id: "user_patient4", email: "nabil@carevia-demo.local", firstName: "Nabil", lastName: "Bouzid", key: "PATIENT4"},
 ];
+const extraNames = ["Amina Trabelsi", "Ahmed Ben Salem", "Sarra Kallel", "Youssef Mejri", "Hana Gharbi", "Walid Jaziri", "Meriem Saidi", "Fares Haddad", "Rania Ayari", "Omar Tlili", "Amel Chaabane", "Karim Dridi", "Nour Ben Amor", "Malek Hamdi", "Sonia Mzabi", "Hichem Belhassen", "Asma Ferchichi", "Bilel Khemiri", "Dorra Ben Romdhane", "Anis Jelassi", "Lina Karray", "Seif Ben Youssef", "Leila Mabrouk", "Tarek Sassi", "Nadia Ktari", "Mehdi Bouazizi", "Wafa Zribi", "Rayen Ben Ali", "Imen Saad", "Sofiene Mansour", "Ines Cherif", "Moez Lahmar", "Sabrine Kammoun", "Hamza Feki", "Mariem Ben Salem", "Ayoub Riahi", "Chaima Guesmi", "Zied Baccouche", "Houda Sfar", "Adem Jelidi", "Nesrine Mami", "Fadhel Jlassi", "Rim Ben Amor", "Wassim Kefi", "Mouna Jaziri", "Samiha Triki"];
+const patients = [...corePatients, ...extraNames.map((fullName, index) => {
+  const [firstName, ...last] = fullName.split(" ");
+  const n = String(index + 5).padStart(2, "0");
+  return { id: `user_patient${index + 5}`, email: `${firstName.toLowerCase()}${index + 5}@carevia.local`, firstName, lastName: last.join(" "), key: `PATIENT${index + 5}` };
+})];
 
 async function main() {
   const existing = await prisma.user.count();
@@ -41,7 +50,7 @@ async function main() {
   }
   const passwords = new Map<string, string>();
   for (const account of [...staff, ...patients]) {
-    const password = process.env["CAREVIA_" + account.key];
+    const password = process.env["CAREVIA_" + account.key] ?? `13579${account.firstName.replaceAll(" ", "")}`;
     if (!password || password.length < 10 || password.length > 128) throw new Error("Missing or invalid password for " + account.key);
     passwords.set(account.key, await hash(password));
   }
@@ -213,18 +222,25 @@ async function main() {
 
   // ------------------------------------------------------------------ doctors
   const doctorId = "doc_medalitrad";
-  await prisma.doctor.create({data: {
-    id: doctorId, firstName: "Medalitrad", lastName: "",
-    email: "medalitrad@carevia-demo.local",
-    specialties: { connect: specialties.map(({id}) => ({id})) },
-  }});
-  for (const [dayOfWeek, open, startMinute, endMinute] of openingHours) {
-    if (!open || startMinute === null || endMinute === null) continue;
-    await prisma.weeklySchedule.create({data: {
-      doctorId, dayOfWeek, startMinute, endMinute,
-      breakStartMinute: dayOfWeek === 6 ? null : 750,
-      breakEndMinute: dayOfWeek === 6 ? null : 810,
+  const doctorProfiles = [
+    ["doc_medalitrad", "Medalitrad", "", "medalitrad@carevia.local"],
+    ["doc_maramrabet", "Maram", "Rabet", "maramrabet@carevia.local"],
+    ["doc_nourhouda", "Nour Houda", "", "nourhouda@carevia.local"],
+    ["doc_maryemjmal", "Maryem", "Jmal", "maryemjmal@carevia.local"],
+  ] as const;
+  for (const [id, firstName, lastName, email] of doctorProfiles) {
+    await prisma.doctor.create({data: {
+      id, firstName, lastName, email,
+      specialties: { connect: specialties.map(({id}) => ({id})) },
     }});
+    for (const [dayOfWeek, open, startMinute, endMinute] of openingHours) {
+      if (!open || startMinute === null || endMinute === null) continue;
+      await prisma.weeklySchedule.create({data: {
+        doctorId: id, dayOfWeek, startMinute, endMinute,
+        breakStartMinute: dayOfWeek === 6 ? null : 750,
+        breakEndMinute: dayOfWeek === 6 ? null : 810,
+      }});
+    }
   }
 
   // ----------------------------------------------------------- roles + users
