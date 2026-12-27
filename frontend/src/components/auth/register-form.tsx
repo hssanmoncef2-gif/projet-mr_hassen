@@ -50,7 +50,7 @@ export function RegisterForm() {
           body: JSON.stringify({
             firstName: form.firstName,
             lastName: form.lastName,
-            email: form.email,
+            email: form.email.toLowerCase() + "@carevia.com",
             ...(form.phone ? { phone: form.phone } : {}),
             ...(form.dateOfBirth ? { dateOfBirth: form.dateOfBirth } : {}),
             password: form.password,
@@ -63,7 +63,7 @@ export function RegisterForm() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 409
-          ? tAuth("invalidCredentials")
+          ? tAuth("usernameTaken")
           : tAuth("somethingWrong"),
       );
     } finally {
@@ -80,7 +80,7 @@ export function RegisterForm() {
   }> = [
     { key: "firstName", label: tCommon("firstName"), type: "text", autoComplete: "given-name" },
     { key: "lastName", label: tCommon("lastName"), type: "text", autoComplete: "family-name" },
-    { key: "email", label: tCommon("email"), type: "email", autoComplete: "email" },
+    { key: "email", label: tAuth("username"), type: "text", autoComplete: "username" },
     { key: "phone", label: `${tCommon("phone")} (${tCommon("optional")})`, type: "tel", autoComplete: "tel", optional: true },
     { key: "dateOfBirth", label: `${tBooking("dateOfBirth")} (${tCommon("optional")})`, type: "date", optional: true },
     { key: "password", label: tCommon("password"), type: "password", autoComplete: "new-password" },
@@ -92,14 +92,15 @@ export function RegisterForm() {
       {fields.map((f) => (
         <div key={f.key} className="space-y-1.5">
           <Label htmlFor={`reg-${f.key}`}>{f.label}</Label>
-          <Input
+          <div className="flex items-center gap-2"><Input
             id={`reg-${f.key}`}
             type={f.type}
             value={form[f.key]}
             onChange={(e) => set(f.key)(e.target.value)}
             autoComplete={f.autoComplete}
             required={!f.optional}
-          />
+            pattern={f.key === "email" ? "[A-Za-z0-9][A-Za-z0-9_]{0,31}" : undefined}
+          />{f.key === "email" && <span>@carevia.com</span>}</div>
         </div>
       ))}
       {error && (

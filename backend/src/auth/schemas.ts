@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const passwordSchema = z.string().min(10).max(128);
 
 export const patientRegisterSchema = z.object({
-  email: z.email(),
+  email: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9_]{0,31}@carevia\.com$/),
   password: passwordSchema,
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().min(1).max(80),

@@ -97,6 +97,8 @@
     "analytics": "Statistiques"
   },
   "auth": {
+    "username": "Choisissez un identifiant",
+    "usernameTaken": "Cet identifiant est déjà pris. Choisissez-en un autre.",
     "sideStatement": "Des soins clairs, orchestrés.",
     "sideNote": "Réservations, rappels et suivis dans un seul endroit calme — pour les patients comme pour l'équipe.",
     "patientLogin": "Connexion patient",

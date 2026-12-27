@@ -97,6 +97,8 @@
     "analytics": "Analytics"
   },
   "auth": {
+    "username": "Choose a username",
+    "usernameTaken": "That username is taken. Choose another one.",
     "sideStatement": "Clear, orchestrated care.",
     "sideNote": "Bookings, reminders and follow-ups in one calm place — for patients and clinic staff alike.",
     "patientLogin": "Patient sign in",
