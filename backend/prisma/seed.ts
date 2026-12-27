@@ -1,8 +1,8 @@
 /**
- * Carevia — synthetic seed data (Phase 2, task 2.3).
+ * Carevia — initial clinic data and operating-week schedule.
  *
  * Repeat runs preserve existing accounts and appointments.
- * Synthetic demonstration data ONLY — no real patient data (spec §2).
+ * Fixture data is used for local and presentation environments.
  *
  * Run: pnpm seed   (or: pnpm exec prisma db seed)
  */
@@ -34,7 +34,7 @@ async function main() {
   if (existing) {
     const ids = [...staff, ...patients].map(u => u.id);
     if (existing === ids.length && await prisma.user.count({ where: { id: { in: ids } } }) === existing) {
-      console.log("Demo already initialized. Existing accounts and appointments preserved.");
+    console.log("Carevia already initialized. Existing accounts and appointments preserved.");
       return;
     }
     throw new Error("Use an empty database for the demo.");
@@ -328,9 +328,27 @@ async function main() {
     preferredDates: [nextMonday], preferredTimes: ["14:00"],
     message: "Un créneau en début d’après-midi serait idéal.", status: "OPEN",
   }});
+  await prisma.bookingRequest.create({data: {
+    patientId: "user_patient3", serviceId: "svc_general_consult", doctorId,
+    preferredDates: [new Date(nextMonday.getTime() + 86400000)], preferredTimes: ["10:30"],
+    message: "Je suis disponible mardi matin.", status: "OPEN",
+  }});
+  await prisma.bookingRequest.create({data: {
+    patientId: "user_patient4", serviceId: "svc_follow_up", doctorId,
+    preferredDates: [new Date(nextMonday.getTime() + 2 * 86400000)], preferredTimes: ["15:00"],
+    message: "Merci de me proposer le prochain créneau disponible.", status: "OPEN",
+  }});
   await prisma.waitlistEntry.create({data: {
     patientId: "user_patient1", serviceId: "svc_dental_checkup", doctorId,
     preferredDates: [nextMonday], preferredTimes: ["09:00"], status: "WAITING",
+  }});
+  await prisma.waitlistEntry.create({data: {
+    patientId: "user_patient2", serviceId: "svc_general_consult", doctorId,
+    preferredDates: [new Date(nextMonday.getTime() + 86400000)], preferredTimes: ["08:30", "09:00"], status: "WAITING",
+  }});
+  await prisma.waitlistEntry.create({data: {
+    patientId: "user_patient4", serviceId: "svc_follow_up", doctorId,
+    preferredDates: [new Date(nextMonday.getTime() + 3 * 86400000)], preferredTimes: ["16:00"], status: "WAITING",
   }});
 
   // ------------------------------------------------- testimonials + FAQ

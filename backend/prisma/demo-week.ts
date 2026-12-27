@@ -125,5 +125,28 @@ export function demoWeek(now: Date) {
     });
   }
 
+  // Keep a full working week of completed visits visible in the staff agenda.
+  // Each weekday has arrivals recorded so the check-in flow feels operational.
+  for (let offset = 1; offset <= 4; offset++) {
+    const date = new Date(pastDay);
+    date.setUTCDate(pastDay.getUTCDate() - offset);
+    if (date.getUTCDay() === 0 || date.getUTCDay() === 6) continue;
+    for (let slot = 0; slot < 2; slot++) {
+      const startsAt = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 9 + slot * 2, 0, 0));
+      const endsAt = addMinutes(startsAt, 30);
+      results.push({
+        reference: `week-past-${offset}-${slot + 1}`,
+        doctorId,
+        serviceId: slot === 0 ? "svc_general_consult" : "svc_follow_up",
+        patientId: patients[(offset + slot) % patients.length],
+        startsAt,
+        endsAt,
+        status: "COMPLETED",
+        checkedInAt: addMinutes(startsAt, -8),
+        cancellationReason: null,
+      });
+    }
+  }
+
   return results;
 }
