@@ -207,6 +207,17 @@ function Board({
     );
   }
 
+  function dayEventStyle(a: ApiAppointment) {
+    const start = new Date(a.startsAt);
+    const end = new Date(a.endsAt);
+    const startMinutes = start.getUTCHours() * 60 + start.getUTCMinutes();
+    const endMinutes = end.getUTCHours() * 60 + end.getUTCMinutes();
+    return {
+      left: `${((startMinutes - 360) / 60) * 100}%`,
+      width: `${Math.max(8, ((endMinutes - startMinutes) / 60) * 100)}%`,
+    };
+  }
+
   return (
     <>
       <div className="board-tools">
@@ -358,17 +369,20 @@ function Board({
                       ))}
                 </div>
                 {view === "day" ? (
-                  <div className="board-timeline">
-                    <div>
-                      {hours.map((h) => (
-                        <time key={h}>{String(h).padStart(2, "0")}:00</time>
-                      ))}
+                  <div className="day-grid">
+                    <div className="day-grid-heading">
+                      <strong>{common("doctors")}</strong>
+                      {hours.map((h) => <time key={h}>{String(h).padStart(2, "0")}:00</time>)}
                     </div>
                     {columns.map((d) => (
-                      <div key={d.id}>
-                        {filtered
-                          .filter((a) => a.doctor.id === d.id)
-                          .map((a) => event(a, true))}
+                      <div key={d.id} className="day-grid-row">
+                        <strong>Dr. {d.firstName} {d.lastName}</strong>
+                        <div className="day-grid-track">
+                          {hours.map((h) => <i key={h} />)}
+                          {filtered.filter((a) => a.doctor.id === d.id).map((a) => (
+                            <div key={a.id} className="day-grid-event" style={dayEventStyle(a)}>{event(a, true)}</div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>

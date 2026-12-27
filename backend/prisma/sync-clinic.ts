@@ -37,7 +37,9 @@ async function main() {
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   let created = 0;
-  for (let day = 0; day < 7; day++) {
+  // Fill a fixed rolling presentation window: 30 days back through 60 days ahead.
+  // This keeps the agenda useful when reviewers move between months.
+  for (let day = -30; day <= 60; day++) {
     const date = new Date(today);
     date.setUTCDate(today.getUTCDate() + day);
     const weekday = date.getUTCDay();
@@ -52,10 +54,12 @@ async function main() {
         const endsAt = new Date(startsAt.getTime() + 30 * 60 * 1000);
         const reference = `care-${date.toISOString().slice(0, 10)}-${doctorIndex + 1}-${slot + 1}`;
         // One distinct patient per simultaneous slot across the clinic.
-        const patientId = patientIds[(day * 32 + doctorIndex * 8 + slot) % patientIds.length];
+        const patientIndex = ((day * 32 + doctorIndex * 8 + slot) % patientIds.length + patientIds.length) % patientIds.length;
+        const patientId = patientIds[patientIndex];
         const existing = await prisma.appointment.findUnique({ where: { reference } });
         if (!existing) {
-          await prisma.appointment.create({ data: { reference, doctorId, serviceId, patientId, startsAt, endsAt, status: day === 0 && slot < 2 ? "CONFIRMED" : "CONFIRMED", checkedInAt: null, cancellationReason: null } });
+          const past = startsAt < new Date();
+          await prisma.appointment.create({ data: { reference, doctorId, serviceId, patientId, startsAt, endsAt, status: past ? "COMPLETED" : "CONFIRMED", checkedInAt: past ? new Date(startsAt.getTime() - 8 * 60 * 1000) : null, cancellationReason: null } });
           created++;
         }
       }

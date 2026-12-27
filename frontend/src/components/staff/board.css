@@ -259,6 +259,17 @@
 .board-heading > div {
   border-left: 1px solid var(--border);
 }
+.day-grid { min-width: 980px; }
+.day-grid-heading, .day-grid-row { display: grid; grid-template-columns: 126px repeat(16, minmax(62px, 1fr)); }
+.day-grid-heading { position: sticky; top: 0; z-index: 4; background: var(--card); border-bottom: 1px solid var(--border); }
+.day-grid-heading > *, .day-grid-row > strong { padding: 12px 8px; border-left: 1px solid var(--border); font-size: 12px; }
+.day-grid-heading time { text-align: center; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.day-grid-row { min-height: 92px; border-bottom: 1px solid var(--border); }
+.day-grid-row > strong { display: flex; align-items: center; background: color-mix(in srgb, var(--primary-soft) 45%, var(--card)); }
+.day-grid-track { grid-column: 2 / -1; position: relative; display: grid; grid-template-columns: repeat(16, minmax(62px, 1fr)); }
+.day-grid-track i { border-left: 1px solid var(--border); min-height: 92px; }
+.day-grid-event { position: absolute; top: 8px; bottom: 8px; z-index: 2; min-width: 58px; }
+.day-grid-event .board-event { height: 100%; margin: 0; padding: 7px; }
 .board-timeline {
   height: 1536px;
   background: repeating-linear-gradient(
