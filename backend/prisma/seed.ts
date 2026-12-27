@@ -42,7 +42,7 @@ async function main() {
   const passwords = new Map<string, string>();
   for (const account of [...staff, ...patients]) {
     const password = process.env["CAREVIA_" + account.key];
-    if (!password || password.length < 12 || password.length > 128) throw new Error("Missing or invalid password for " + account.key);
+    if (!password || password.length < 10 || password.length > 128) throw new Error("Missing or invalid password for " + account.key);
     passwords.set(account.key, await hash(password));
   }
   const fixtures = process.argv.includes("--fixtures");
