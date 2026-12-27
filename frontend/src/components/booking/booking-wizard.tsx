@@ -404,12 +404,12 @@ export function BookingWizard({
               >
                 {d.photoUrl && !d.photoUrl.startsWith("/images/doctors/") ? (
                   <Image src={d.photoUrl} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
-                ) : <span className="doctor-avatar" aria-hidden data-initials={d.firstName[0] + d.lastName[0]} />}
-                <span>
-                  <span className="block font-medium">
+                ) : <span className="doctor-avatar" aria-hidden data-initials={(d.firstName?.[0] ?? "") + (d.lastName?.[0] ?? "")} />}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
                     Dr. {d.firstName} {d.lastName}
                   </span>
-                  <span className="mt-0.5 block text-xs text-[var(--muted-foreground)]">
+                  <span className="mt-0.5 block break-words text-xs leading-4 text-[var(--muted-foreground)]">
                     {d.specialties.map((sp) => pick(sp, locale, "name")).join(", ")}
                   </span>
                 </span>
