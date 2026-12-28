@@ -902,3 +902,50 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 @media (max-width: 360px) {
   .clinic-header > div > div > div { justify-content: flex-start; }
 }
+
+.mobile-site-menu > button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--accent);
+}
+#clinic-mobile-menu {
+  position: fixed;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom));
+  width: min(28rem, calc(100% - 24px));
+  margin-inline: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+}
+#clinic-mobile-menu::backdrop { background: rgb(8 20 48 / 42%); }
+#clinic-mobile-menu nav { display: grid; }
+#clinic-mobile-menu a { padding: 13px 16px; font-size: 16px; }
+#clinic-mobile-menu a:first-child {
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (max-width: 600px) {
+  .clinic-header > div > div { padding-block: 4px; }
+  .clinic-header > div > div > a { min-width: 0; flex: 1 1 36px; }
+  .clinic-header > div > div > a span { overflow: hidden; text-overflow: ellipsis; }
+  .clinic-header > div > div > div { flex: 0 1 auto; flex-wrap: wrap; }
+  .clinic-header [role="group"] button { min-height: 38px; }
+  #clinic-mobile-menu a { min-height: 44px; }
+  main :is(input:not([type="checkbox"],[type="radio"]), select, textarea) { font-size: 16px; }
+  .booking-flow :is(button:not(.lift), input, select) { min-height: 44px; }
+  .booking-progress li[aria-current="step"] > span:nth-child(2) { display: inline; }
+  .booking-progress li { min-width: 0; }
+  .booking-progress li > span:nth-child(3) { width: auto; min-width: 0; }
+  .booking-progress li[aria-current="step"] { flex: 0 1 auto; }
+  .booking-progress li[aria-current="step"] > span:nth-child(2) { max-width: 8em; }
+  .booking-progress li > span:first-child { flex-shrink: 0; }
+  .board-tools :is(button, select, input), .board-switch button { min-height: 44px; }
+  .board-list { overscroll-behavior: auto; }
+  .cv-section[id] { scroll-margin-top: 76px; }
+}

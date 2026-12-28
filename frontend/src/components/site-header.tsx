@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { MobileSiteMenu } from "./mobile-site-menu";
 
 /**
  * Public site header: brand, section anchors, language/theme toggles,
@@ -53,6 +54,13 @@ export async function SiteHeader({
             <LanguageToggle />
             <ThemeToggle />
             <AccountLink />
+            <MobileSiteMenu links={[
+              { href: "/book", label: t("common.bookNow") },
+              { href: "/#services", label: t("common.services") },
+              { href: "/#doctors", label: t("common.doctors") },
+              { href: "/#hours", label: t("common.openingHours") },
+              { href: "/#faq", label: t("landing.faqTitle") },
+            ]} />
             <Link
               href="/book"
               className="header-cta btn-primary whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold"
