@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, apiFetch } from "@/lib/api";
-import { useAuth } from "@/lib/auth-client";
+import { authHeaders, useAuth } from "@/lib/auth-client";
 import { doctorMatchesService, initialBooking, normalizeSearch } from "@/lib/booking";
 import { pick, type Doctor, type Service } from "@/lib/content";
 
@@ -199,6 +199,7 @@ export function BookingWizard({
       const res = user
         ? await apiFetch<BookingResult>("/api/appointments/book", {
             method: "POST",
+            headers: authHeaders(),
             body: JSON.stringify({
               doctorId,
               serviceId,
