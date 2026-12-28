@@ -16,7 +16,7 @@ const roster = [
   ["medaziz", "Medaziz", "reception"],
   ["mariemjmal", "Mariem Jmal", "doctor", "spec_cardiology"],
   ["maramthabet", "Maram Thabet", "doctor", "spec_dentistry"],
-  ["nourhouda", "Nour Houda", "doctor", "spec_general"],
+  ["nourhouda", "Nour Houda", "doctor", "spec_pediatrics"],
 ];
 const accounts = await Promise.all(roster.map(async ([name, display, role, specialty]) => {
   const password = randomBytes(12).toString("base64url");

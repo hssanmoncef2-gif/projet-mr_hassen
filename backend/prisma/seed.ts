@@ -223,15 +223,15 @@ async function main() {
   // ------------------------------------------------------------------ doctors
   const doctorId = "doc_medalitrad";
   const doctorProfiles = [
-    ["doc_medalitrad", "Med Ali", "Trad", "medalitrad@carevia.com"],
-    ["doc_maramrabet", "Maram", "Rabet", "maramrabet@carevia.local"],
-    ["doc_nourhouda", "Nour Houda", "", "nourhouda@carevia.local"],
-    ["doc_maryemjmal", "Maryem", "Jmal", "maryemjmal@carevia.local"],
+    ["doc_medalitrad", "Med Ali", "Trad", "medalitrad@carevia.com", "spec_general"],
+    ["doc_maramrabet", "Maram", "Rabet", "maramrabet@carevia.local", "spec_dentistry"],
+    ["doc_nourhouda", "Nour Houda", "", "nourhouda@carevia.local", "spec_pediatrics"],
+    ["doc_maryemjmal", "Maryem", "Jmal", "maryemjmal@carevia.local", "spec_cardiology"],
   ] as const;
-  for (const [id, firstName, lastName, email] of doctorProfiles) {
+  for (const [id, firstName, lastName, email, specialtyId] of doctorProfiles) {
     await prisma.doctor.create({data: {
       id, firstName, lastName, email,
-      specialties: { connect: specialties.map(({id}) => ({id})) },
+      specialties: { connect: { id: specialtyId } },
     }});
     for (const [dayOfWeek, open, startMinute, endMinute] of openingHours) {
       if (!open || startMinute === null || endMinute === null) continue;
