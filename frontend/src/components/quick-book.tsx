@@ -20,9 +20,6 @@ export function QuickBook({
   const [service, setService] = useState("");
   const [doctor, setDoctor] = useState("");
   const selectedService = services.find((item) => item.id === service);
-  const eligibleDoctors = selectedService
-    ? doctors.filter((item) => doctorMatchesService(item, selectedService))
-    : [];
 
   return (
     <form
@@ -64,9 +61,16 @@ export function QuickBook({
         </span>
         <span>
           {t("calendar.filterDoctor")}
-          <select value={doctor} onChange={(e) => setDoctor(e.target.value)}>
+          <select value={doctor} onChange={(e) => {
+            const selectedDoctor = doctors.find((item) => item.id === e.target.value);
+            if (selectedDoctor && selectedService && !doctorMatchesService(selectedDoctor, selectedService)) {
+              const matchingService = services.find((item) => doctorMatchesService(selectedDoctor, item));
+              if (matchingService) setService(matchingService.id);
+            }
+            setDoctor(e.target.value);
+          }}>
             <option value="">{t("calendar.allDoctors")}</option>
-            {eligibleDoctors.map((d) => (
+            {doctors.map((d) => (
               <option key={d.id} value={d.id}>
                 Dr. {d.firstName} {d.lastName}
               </option>

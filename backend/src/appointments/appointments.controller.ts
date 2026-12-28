@@ -238,10 +238,12 @@ export class AppointmentsController {
     return this.appointments.changeStatus(id, user.id, body.status, body.reason);
   }
 
+  // ------------------------------------------------- staff rescheduling
+
   @RequirePermissions('APPOINTMENTS_MANAGE')
   @Patch(':id/reschedule')
-  @ApiOperation({ summary: 'Staff reschedule / doctor reassignment' })
-  async staffReschedule(
+  @ApiOperation({ summary: 'Staff reschedules an appointment' })
+  async reschedule(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body({ schema: rescheduleSchema }) body: RescheduleDto,
@@ -251,40 +253,6 @@ export class AppointmentsController {
       { id: user.id, isStaff: true },
       body.startsAt,
       { doctorId: body.doctorId, serviceId: body.serviceId },
-    );
-  }
-
-  // ------------------------------------------------- shared (patient/staff)
-
-  @Patch(':id/reschedule')
-  @ApiOperation({ summary: 'Reschedule (patient: own appointment)' })
-  async reschedule(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body({ schema: rescheduleSchema }) body: RescheduleDto,
-  ) {
-    if (user.permissions.includes('APPOINTMENTS_MANAGE')) {
-      return this.appointments.reschedule(
-        id,
-        { id: user.id, isStaff: true },
-        body.startsAt,
-        { doctorId: body.doctorId, serviceId: body.serviceId },
-      );
-    }
-    // Patients may only reschedule their own appointments, time only.
-    const appointment = await this.prisma.appointment.findUnique({
-      where: { id },
-      select: { patientId: true },
-    });
-    if (!appointment) throw new NotFoundException('Appointment not found');
-    if (appointment.patientId !== user.id) {
-      throw new ForbiddenException('This is not your appointment');
-    }
-    return this.appointments.reschedule(
-      id,
-      { id: user.id, isStaff: false },
-      body.startsAt,
-      {},
     );
   }
 

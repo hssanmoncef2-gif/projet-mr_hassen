@@ -269,13 +269,14 @@ export function StaffShell({ children }: { children: ReactNode }) {
             <LanguageToggle />
             <ThemeToggle />
             <Button
-              size="icon-sm"
+              size="sm"
               variant="ghost"
               onClick={onLogout}
               title={tCommon("logout")}
               aria-label={tCommon("logout")}
             >
-              <LogOut />
+              <LogOut size={16} />
+              <span>{tCommon("logout")}</span>
             </Button>
           </div>
         </header>

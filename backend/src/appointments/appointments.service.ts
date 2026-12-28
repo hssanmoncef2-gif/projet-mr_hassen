@@ -444,7 +444,7 @@ export class AppointmentsService {
 
   async reschedule(
     id: string,
-    actor: { id: string; isStaff: boolean },
+    actor: { id: string; isStaff: boolean; allowAfterDeadline?: boolean },
     newStartsAt: Date,
     options: { doctorId?: string; serviceId?: string } = {},
   ) {
@@ -459,7 +459,7 @@ export class AppointmentsService {
     }
 
     await this.refreshDeadlines();
-    if (!actor.isStaff) {
+    if (!actor.isStaff && !actor.allowAfterDeadline) {
       // Patient deadline rule (spec §12).
       const hoursBefore =
         (appointment.startsAt.getTime() - Date.now()) / 3_600_000;
@@ -509,6 +509,13 @@ export class AppointmentsService {
         // requires approval; a CONFIRMED one stays confirmed.
       },
     });
+
+    if (actor.isStaff) {
+      await this.prisma.bookingRequest.updateMany({
+        where: { appointmentId: id, status: { in: ['OPEN', 'OFFERED'] } },
+        data: { status: 'CLOSED', proposedStartsAt: null },
+      });
+    }
 
     await this.audit.log({
       actorId: actor.id,

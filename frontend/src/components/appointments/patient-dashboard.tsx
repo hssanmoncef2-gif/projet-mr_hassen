@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -48,6 +49,9 @@ interface WaitlistEntry {
 interface BookingRequest {
   id: string;
   status: string;
+  appointment?: { reference: string; startsAt: string } | null;
+  proposedStartsAt?: string | null;
+  staffNote?: string | null;
   preferredDates: string[];
   preferredTimes: string[];
   service?: { nameFr: string; nameEn: string } | null;
@@ -131,6 +135,11 @@ export function PatientDashboard() {
   const [reschDate, setReschDate] = useState("");
   const [slotFetch, setSlotFetch] = useState<{ key: string; state: "ready" | "error"; day?: DayAvailability } | null>(null);
   const [pickedSlot, setPickedSlot] = useState<string | null>(null);
+  const [reschMessage, setReschMessage] = useState("");
+  const [counterFor, setCounterFor] = useState<string | null>(null);
+  const [counterDate, setCounterDate] = useState("");
+  const [counterTime, setCounterTime] = useState("");
+  const [counterMessage, setCounterMessage] = useState("");
 
   // Waitlist / request forms
   const [wlService, setWlService] = useState("");
@@ -248,20 +257,69 @@ export function PatientDashboard() {
   }
 
   async function onReschedule() {
-    if (!active || !pickedSlot) return;
+    if (!active || !reschDate) return;
     setBusy(true);
     setBanner(null);
     try {
-      await apiFetch(`/api/appointments/${active.id}/reschedule`, {
-        method: "PATCH",
+      await apiFetch("/api/booking-requests/mine/reschedule", {
+        method: "POST",
         headers: { ...authHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify({ startsAt: pickedSlot }),
+        body: JSON.stringify({
+          appointmentId: active.id,
+          preferredDates: [reschDate],
+          preferredTimes: pickedSlot ? [fmtTime(pickedSlot)] : [],
+          ...(reschMessage.trim() ? { message: reschMessage.trim() } : {}),
+        }),
       });
-      setBanner({ kind: "ok", text: t("rescheduledSuccess") });
+      setBanner({ kind: "ok", text: t("rescheduleRequestSent") });
       setActive(null);
       setReschDate("");
+      setReschMessage("");
       setPickedSlot(null);
       setSlotFetch(null);
+      await reload();
+    } catch (err) {
+      setBanner({ kind: "err", text: serverMessage(err, tCommon("error")) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function respondToProposal(id: string, action: "accept" | "decline") {
+    setBusy(true);
+    setBanner(null);
+    try {
+      await apiFetch(`/api/booking-requests/mine/${id}/${action}-reschedule`, {
+        method: "POST", headers: authHeaders(),
+      });
+      setBanner({ kind: "ok", text: t(action === "accept" ? "proposalAccepted" : "proposalDeclined") });
+      await reload();
+    } catch (err) {
+      setBanner({ kind: "err", text: serverMessage(err, tCommon("error")) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onCounter(e: FormEvent, id: string) {
+    e.preventDefault();
+    if (!counterDate) return;
+    setBusy(true);
+    setBanner(null);
+    try {
+      await apiFetch(`/api/booking-requests/mine/${id}/counter-reschedule`, {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({
+          preferredDates: [counterDate],
+          preferredTimes: counterTime ? [counterTime] : [],
+          ...(counterMessage.trim() ? { message: counterMessage.trim() } : {}),
+        }),
+      });
+      setCounterFor(null);
+      setCounterDate("");
+      setCounterTime("");
+      setCounterMessage("");
+      setBanner({ kind: "ok", text: t("counterSent") });
       await reload();
     } catch (err) {
       setBanner({ kind: "err", text: serverMessage(err, tCommon("error")) });
@@ -462,6 +520,7 @@ export function PatientDashboard() {
                         setReschDate("");
                         setPickedSlot(null);
                         setSlotFetch(null);
+                        setReschMessage("");
                       }}
                     >
                       {t("reschedule")}
@@ -536,9 +595,15 @@ export function PatientDashboard() {
                         </div>
                       )
                     )}
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`resch-message-${a.id}`}>{t("rescheduleMessage")}</Label>
+                      <Textarea id={`resch-message-${a.id}`} value={reschMessage}
+                        onChange={(e) => setReschMessage(e.target.value)} maxLength={1000} />
+                    </div>
+                    <p className="text-xs text-[var(--muted-foreground)]">{t("reschedulePendingHint")}</p>
                     <div className="flex gap-2">
-                      <Button size="sm" disabled={!pickedSlot || busy} onClick={onReschedule}>
-                        {tB("submit")}
+                      <Button size="sm" disabled={!reschDate || busy} onClick={onReschedule}>
+                        {t("sendRescheduleRequest")}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => setActive(null)}>
                         {tCommon("back")}
@@ -620,16 +685,46 @@ export function PatientDashboard() {
             {data!.requests.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3 text-sm"
+                className="rounded-2xl border border-[var(--border)] p-3 text-sm"
               >
-                <span>
-                  {r.service ? (locale === "en" ? r.service.nameEn : r.service.nameFr) : "—"}
-                  {r.doctor ? ` · Dr. ${r.doctor.firstName} ${r.doctor.lastName}` : ""}
-                  {r.preferredDates.length > 0
-                    ? ` · ${r.preferredDates.map((d) => String(d).slice(0, 10)).join(", ")}`
-                    : ""}
-                </span>
-                <StatusBadge status={r.status} />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {r.appointment ? `${t("rescheduleRequestFor")} ${r.appointment.reference} · ` : ""}
+                    {r.service ? (locale === "en" ? r.service.nameEn : r.service.nameFr) : "—"}
+                    {r.doctor ? ` · Dr. ${r.doctor.firstName} ${r.doctor.lastName}` : ""}
+                    {r.preferredDates.length > 0
+                      ? ` · ${r.preferredDates.map((d) => String(d).slice(0, 10)).join(", ")}`
+                      : ""}
+                  </span>
+                  <StatusBadge status={r.status} />
+                </div>
+                {r.staffNote && <p className="mt-2 text-[var(--muted-foreground)]">{r.staffNote}</p>}
+                {r.appointment && r.status === "OFFERED" && r.proposedStartsAt && (
+                  <div className="mt-3 space-y-3 rounded-xl bg-[var(--accent)] p-3">
+                    <p className="font-medium">{t("staffProposedTime")}: {fmtDate(r.proposedStartsAt, locale)} · {fmtTime(r.proposedStartsAt)}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" disabled={busy} onClick={() => respondToProposal(r.id, "accept")}>{t("acceptProposal")}</Button>
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => respondToProposal(r.id, "decline")}>{t("declineProposal")}</Button>
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => {
+                        setCounterFor(counterFor === r.id ? null : r.id);
+                        setCounterDate(""); setCounterTime(""); setCounterMessage("");
+                      }}>{t("suggestAnotherTime")}</Button>
+                    </div>
+                    {counterFor === r.id && (
+                      <form onSubmit={(event) => onCounter(event, r.id)} className="space-y-2">
+                        <div className="flex flex-wrap gap-2">
+                          <Input aria-label={tB("chooseDate")} type="date" required min={new Date().toISOString().slice(0, 10)}
+                            value={counterDate} onChange={(e) => setCounterDate(e.target.value)} className="max-w-48" />
+                          <Input aria-label={t("preferredTimes")} type="time" value={counterTime}
+                            onChange={(e) => setCounterTime(e.target.value)} className="max-w-36" />
+                        </div>
+                        <Input aria-label={t("rescheduleMessage")} value={counterMessage}
+                          onChange={(e) => setCounterMessage(e.target.value)} maxLength={1000} />
+                        <Button size="sm" type="submit" disabled={busy || !counterDate}>{t("sendCounterProposal")}</Button>
+                      </form>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

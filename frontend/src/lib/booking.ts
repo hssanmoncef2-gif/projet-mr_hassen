@@ -6,10 +6,14 @@ export function initialBooking(
   serviceId: string | null,
   doctorId: string | null,
 ) {
-  const service = services.find((s) => s.id === serviceId);
+  const requestedService = services.find((s) => s.id === serviceId);
+  const requestedDoctor = doctors.find((d) => d.id === doctorId);
+  const service = requestedService && requestedDoctor && !doctorMatchesService(requestedDoctor, requestedService)
+    ? services.find((item) => doctorMatchesService(requestedDoctor, item)) ?? requestedService
+    : requestedService;
   const validService = service?.id ?? null;
-  const validDoctor =
-    doctorId && service && doctors.some((d) => d.id === doctorId && doctorMatchesService(d, service)) ? doctorId : null;
+  const validDoctor = requestedDoctor && service && doctorMatchesService(requestedDoctor, service)
+    ? requestedDoctor.id : null;
 
   if (validService && validDoctor)
     return {
