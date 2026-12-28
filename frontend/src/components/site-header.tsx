@@ -56,6 +56,7 @@ export async function SiteHeader({
             <AccountLink />
             <MobileSiteMenu links={[
               { href: "/book", label: t("common.bookNow") },
+              { href: "/login", label: t("auth.patientLogin") },
               { href: "/#services", label: t("common.services") },
               { href: "/#doctors", label: t("common.doctors") },
               { href: "/#hours", label: t("common.openingHours") },

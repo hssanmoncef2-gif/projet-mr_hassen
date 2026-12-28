@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown, Stethoscope, UserRound } from "lucide-react";
 import { pick, type Doctor, type Service } from "@/lib/content";
+import { doctorMatchesService } from "@/lib/booking";
 
 export function QuickBook({
   services,
@@ -18,6 +19,10 @@ export function QuickBook({
   const router = useRouter();
   const [service, setService] = useState("");
   const [doctor, setDoctor] = useState("");
+  const selectedService = services.find((item) => item.id === service);
+  const eligibleDoctors = selectedService
+    ? doctors.filter((item) => doctorMatchesService(item, selectedService))
+    : [];
 
   return (
     <form
@@ -61,7 +66,7 @@ export function QuickBook({
           {t("calendar.filterDoctor")}
           <select value={doctor} onChange={(e) => setDoctor(e.target.value)}>
             <option value="">{t("calendar.allDoctors")}</option>
-            {doctors.map((d) => (
+            {eligibleDoctors.map((d) => (
               <option key={d.id} value={d.id}>
                 Dr. {d.firstName} {d.lastName}
               </option>

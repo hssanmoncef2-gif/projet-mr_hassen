@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-client";
-import { initialBooking, normalizeSearch } from "@/lib/booking";
+import { doctorMatchesService, initialBooking, normalizeSearch } from "@/lib/booking";
 import { pick, type Doctor, type Service } from "@/lib/content";
 
 /**
@@ -125,7 +125,8 @@ export function BookingWizard({
   const [result, setResult] = useState<BookingResult | null>(null);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
-  const doctor = doctors.find((d) => d.id === doctorId) ?? null;
+  const eligibleDoctors = service ? doctors.filter((d) => doctorMatchesService(d, service)) : [];
+  const doctor = eligibleDoctors.find((d) => d.id === doctorId) ?? null;
 
   // Load availability whenever doctor + service + date change. reloadKey
   // forces a refetch after a failed submit (slot taken race).
@@ -358,6 +359,8 @@ export function BookingWizard({
                 type="button"
                 onClick={() => {
                   setServiceId(s.id);
+                  setDoctorId(null);
+                  setDate("");
                   setSelectedSlot(null);
                   goNext("service");
                 }}
@@ -387,7 +390,7 @@ export function BookingWizard({
         <div key={step}>
           <h2 className="font-display text-xl font-bold tracking-tight">{t("chooseDoctor")}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {doctors.map((d) => (
+            {eligibleDoctors.map((d) => (
               <button
                 key={d.id}
                 type="button"

@@ -46,6 +46,7 @@ async function bootstrap() {
   if (process.env.RESET_STAFF_PASSWORDS_ON_START === '1') {
     const prisma = app.get(PrismaService);
     const passwords = [
+      ['mrhassen', '13579MrHassen'],
       ['moncefhssan', '13579Moncef'],
       ['medalitrad', '13579MedAliTrad'],
       ['medaziz', '13579Medaziz'],
@@ -54,11 +55,36 @@ async function bootstrap() {
       ['nourhouda', '13579NourHouda'],
     ] as const;
     for (const [username, password] of passwords) {
+      if (username === 'mrhassen') {
+        const admin = await prisma.user.upsert({
+          where: { email: 'mrhassen@carevia.com' },
+          create: {
+            type: 'STAFF', email: 'mrhassen@carevia.com',
+            firstName: 'Mr', lastName: 'Hassen', passwordHash: await hash(password),
+            staffProfile: { create: { roleId: 'role_admin' } },
+          },
+          update: { passwordHash: await hash(password), isActive: true },
+        });
+        await prisma.staffProfile.upsert({
+          where: { userId: admin.id },
+          create: { userId: admin.id, roleId: 'role_admin' },
+          update: { roleId: 'role_admin' },
+        });
+        continue;
+      }
       await prisma.user.updateMany({
-        where: { OR: [{ email: `${username}@carevia.com` }, { email: `${username}@carevia.local` }, { email: `${username}@carevia-demo.local` }] },
-        data: { passwordHash: await hash(password), email: `${username}@carevia.com` },
+        where: { OR: [
+          { email: `${username}@carevia.com` },
+          { email: `${username}@carevia.local` },
+          { email: `${username}@carevia-demo.local` },
+          { id: username === 'mariemjmal' ? 'user_maryemjmal' : username === 'maramthabet' ? 'user_maramrabet' : `user_${username}` },
+        ] },
+        data: { passwordHash: await hash(password), email: `${username}@carevia.com`, isActive: true },
       });
     }
+    await prisma.staffProfile.updateMany({
+      where: { userId: 'user_moncefhssan' }, data: { roleId: 'role_reception' },
+    });
     console.log('Reset staff passwords and normalized staff emails.');
   }
 

@@ -6,10 +6,10 @@ export function initialBooking(
   serviceId: string | null,
   doctorId: string | null,
 ) {
-  const validService =
-    serviceId && services.some((s) => s.id === serviceId) ? serviceId : null;
+  const service = services.find((s) => s.id === serviceId);
+  const validService = service?.id ?? null;
   const validDoctor =
-    doctorId && doctors.some((d) => d.id === doctorId) ? doctorId : null;
+    doctorId && service && doctors.some((d) => d.id === doctorId && doctorMatchesService(d, service)) ? doctorId : null;
 
   if (validService && validDoctor)
     return {
@@ -20,6 +20,10 @@ export function initialBooking(
   if (!validService)
     return { serviceId: null, doctorId: validDoctor, step: "service" as const };
   return { serviceId: validService, doctorId: null, step: "doctor" as const };
+}
+
+export function doctorMatchesService(doctor: Doctor, service: Service): boolean {
+  return doctor.specialties.some((specialty) => specialty.id === service.specialty.id);
 }
 
 export function normalizeSearch(text: string): string {

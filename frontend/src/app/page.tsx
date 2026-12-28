@@ -94,6 +94,10 @@ export default async function LandingPage() {
                 {t("common.bookNow")}
                 <ArrowUpRight size={18} />
               </Link>
+              <Link href="/login" className="cv-text-link">
+                {t("auth.patientLogin")}
+                <ArrowUpRight size={17} />
+              </Link>
               <Link href="/lookup" className="cv-text-link">
                 {t("auth.checkStatus")}
                 <ArrowUpRight size={17} />
