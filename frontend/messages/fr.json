@@ -252,6 +252,14 @@
     "viewAll": "Tout voir"
   },
   "calendar": {
+    "dayOff": "Jour de repos",
+    "markDayOff": "Marquer ce jour comme repos",
+    "dayOffMarked": "Ce médecin ne travaille pas ce jour-là.",
+    "removeDayOff": "Retirer le jour de repos",
+    "dayOffSaved": "Jour de repos enregistré.",
+    "dayOffRemoved": "Jour de repos retiré.",
+    "dayOffConflict": "Déplacez d'abord les rendez-vous de ce jour.",
+    "dayOffError": "Impossible de modifier ce jour.",
     "checkIn": "Enregistrer l’arrivée",
     "checkedIn": "Patient arrivé",
     "weekTotal": "cette semaine",

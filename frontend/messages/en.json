@@ -252,6 +252,14 @@
     "viewAll": "View all"
   },
   "calendar": {
+    "dayOff": "Day off",
+    "markDayOff": "Mark this day off",
+    "dayOffMarked": "This doctor is not working on this day.",
+    "removeDayOff": "Remove day off",
+    "dayOffSaved": "Day off saved.",
+    "dayOffRemoved": "Day off removed.",
+    "dayOffConflict": "Move this day's appointments first.",
+    "dayOffError": "Could not change this day.",
     "checkIn": "Check in",
     "checkedIn": "Checked in",
     "weekTotal": "this week",

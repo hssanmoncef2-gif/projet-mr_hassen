@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth-client";
 import type { Doctor } from "@/lib/content";
 import { StatusBadge } from "@/components/status-badge";
 import { StaffCalendar } from "./staff-calendar";
+import { DoctorDaysOff } from "./doctor-days-off";
 import {
   AppointmentDetailCard,
   calClass,
@@ -56,6 +57,7 @@ function CalendarView({ doctors }: { doctors: Doctor[] }) {
 
   return (
     <div className="schedule">
+      <DoctorDaysOff doctors={visible} date={date} lockedId={lockedId} />
       <div className="board-switch" role="group" aria-label={t("title")}>
         {views.map((key) => (
           <button
