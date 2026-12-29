@@ -166,7 +166,6 @@ export function StaffCalendar({
           end: a.endsAt,
           className: calClass(a.status),
           extendedProps: {
-            doctorId: a.doctor.id,
             ...detail,
           },
         };
@@ -212,6 +211,8 @@ export function StaffCalendar({
     setSelectedId(arg.event.id);
     setSelected({
       id: arg.event.id,
+      doctorId: String(p.doctorId ?? ""),
+      serviceId: String(p.serviceId ?? ""),
       reference: String(p.reference ?? ""),
       status: String(p.status ?? ""),
       startsAt: arg.event.start?.toISOString() ?? "",

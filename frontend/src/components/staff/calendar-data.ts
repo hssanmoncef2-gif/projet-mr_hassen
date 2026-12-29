@@ -23,6 +23,8 @@ export function toDetail(a: ApiAppointment, locale: string): DetailAppointment {
 
   return {
     id: a.id,
+    doctorId: a.doctor.id,
+    serviceId: a.service.id,
     reference: a.reference,
     status: a.status,
     checkedInAt: a.checkedInAt,

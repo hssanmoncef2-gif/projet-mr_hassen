@@ -22,6 +22,8 @@ import { authHeaders } from "@/lib/auth-client";
 
 export interface DetailAppointment {
   id: string;
+  doctorId: string;
+  serviceId: string;
   reference: string;
   status: string;
   checkedInAt?: string | null;
@@ -109,7 +111,29 @@ export function AppointmentDetailCard({
   const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState("");
   const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [showReschedule, setShowReschedule] = useState(false);
+  const [newDate, setNewDate] = useState("");
+  const [slots, setSlots] = useState<Array<{ startsAt: string; available: boolean }>>([]);
+  const [slotState, setSlotState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [newSlot, setNewSlot] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showReschedule || !newDate || !appointment) return;
+    let cancelled = false;
+    const doctorId = appointment.doctorId;
+    const serviceId = appointment.serviceId;
+    setSlotState("loading");
+    setNewSlot("");
+    apiFetch<{ slots: Array<{ startsAt: string; available: boolean }> }>(
+      `/api/availability?doctorId=${encodeURIComponent(doctorId)}&serviceId=${encodeURIComponent(serviceId)}&date=${encodeURIComponent(newDate)}`,
+    ).then((result) => {
+      if (!cancelled) { setSlots(result.slots); setSlotState("ready"); }
+    }).catch(() => {
+      if (!cancelled) setSlotState("error");
+    });
+    return () => { cancelled = true; };
+  }, [appointment, newDate, showReschedule]);
 
   // Dismiss on outside click or Escape, like a popover.
   useEffect(() => {
@@ -153,6 +177,25 @@ export function AppointmentDetailCard({
       onChanged();
     } catch {
       toast.error(t("actionFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reschedule() {
+    if (!appointment || !newSlot) return;
+    setBusy(true);
+    try {
+      await apiFetch(`/api/appointments/${appointment.id}/reschedule`, {
+        method: "PATCH",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ startsAt: newSlot }),
+      });
+      toast.success(t("rescheduled"));
+      onOpenChange(false);
+      onChanged();
+    } catch {
+      toast.error(t("rescheduleError"));
     } finally {
       setBusy(false);
     }
@@ -241,6 +284,32 @@ export function AppointmentDetailCard({
         <p className="flex items-center gap-2 px-4 pb-4 text-sm font-medium text-[var(--success)]">
           <UserCheck size={17} />{t("checkedIn")} · {fmtDate(appointment.checkedInAt, locale)} {fmtTime(appointment.checkedInAt)}
         </p>
+      )}
+      {(appointment.status === "PENDING" || appointment.status === "CONFIRMED") && (
+        <div className="space-y-3 border-t border-[var(--border)] p-4">
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => setShowReschedule((value) => !value)}>
+            {t("changeAppointment")}
+          </Button>
+          {showReschedule && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label htmlFor={`new-date-${appointment.id}`}>{t("newDate")}</Label>
+                <Input id={`new-date-${appointment.id}`} type="date" min={new Date().toISOString().slice(0, 10)} value={newDate} onChange={(event) => setNewDate(event.target.value)} />
+              </div>
+              {slotState === "loading" && <p className="text-sm">{tCommon("loading")}</p>}
+              {slotState === "error" && <p className="text-sm text-[var(--destructive)]">{tCommon("error")}</p>}
+              {slotState === "ready" && (
+                <div className="flex flex-wrap gap-2">
+                  {slots.filter((slot) => slot.available).length === 0 ? <p className="text-sm">{t("noAvailableTimes")}</p> :
+                    slots.filter((slot) => slot.available).map((slot) => (
+                      <Button key={slot.startsAt} size="sm" variant={newSlot === slot.startsAt ? "default" : "outline"} onClick={() => setNewSlot(slot.startsAt)}>{fmtTime(slot.startsAt)}</Button>
+                    ))}
+                </div>
+              )}
+              <Button size="sm" disabled={busy || !newSlot} onClick={() => void reschedule()}>{t("confirmChange")}</Button>
+            </div>
+          )}
+        </div>
       )}
       {/* Status actions */}
       {visible.length > 0 && (
