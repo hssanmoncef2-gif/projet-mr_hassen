@@ -232,17 +232,18 @@
     "infoSubtitle": "Everything you need to know, all in one place."
   },
   "staff": {
-    "overview": "Overview",
+    "overview": "Home",
     "welcome": "Welcome, {name}",
     "roleLabel": "Role",
     "calendar": "Calendar",
-    "approvals": "Approvals",
-    "requests": "Requests",
+    "mySchedule": "My schedule",
+    "approvals": "To confirm",
+    "requests": "Patient requests",
     "waitlist": "Waitlist",
     "patients": "Patients",
-    "audit": "Audit log",
+    "audit": "History",
     "analytics": "Analytics",
-    "admin": "Administration",
+    "admin": "Manage",
     "signInRequired": "Sign in to the staff area.",
     "overviewText": "Pick a workspace below according to your permissions.",
     "todayTitle": "Today",
@@ -310,6 +311,7 @@
     "proposedDate": "Proposed date",
     "proposedTime": "Proposed time",
     "proposeReschedule": "Propose a new time",
+    "approveRequestedTime": "Offer the requested time",
     "sendProposal": "Send proposal",
     "rescheduleOfferSent": "Proposal sent to the patient.",
     "fulfilled": "Fulfill",
@@ -318,6 +320,9 @@
     "noteOptional": "Note (optional)",
     "waitlistEmpty": "Waitlist is empty.",
     "requestsEmpty": "No requests.",
+    "activeRequests": "Active",
+    "allRequests": "All",
+    "activeRequestsEmpty": "No active requests.",
     "removeEntry": "Remove",
     "recentAppointments": "Recent appointments",
     "patientCreated": "Patient created.",
@@ -440,6 +445,7 @@
     "noShow": "Appointment missed",
     "reminder": "Appointment reminder",
     "waitlistSlot": "Slot available (waitlist)",
-    "requestUpdate": "Your request was updated"
+    "requestUpdate": "Your request was updated",
+    "newRequest": "New patient request"
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import "./workspace.css";
@@ -33,7 +33,8 @@ import {
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useAuth } from "@/lib/auth-client";
+import { authHeaders, useAuth } from "@/lib/auth-client";
+import { apiFetch } from "@/lib/api";
 
 /**
  * Role-aware staff layout (spec §6): sidebar navigation filtered by the
@@ -113,7 +114,45 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [requestCount, setRequestCount] = useState(0);
   const reduced = useReducedMotion();
+
+  const doctorId = user?.staff?.doctorId;
+  const canViewApprovals = !loading && user?.type === "STAFF" && hasPermission("APPOINTMENTS_MANAGE");
+  const canViewRequests = !loading && user?.type === "STAFF" && hasPermission("REQUESTS_MANAGE");
+
+  useEffect(() => {
+    if (!canViewApprovals && !canViewRequests) return;
+    let cancelled = false;
+    const refreshCounts = async () => {
+      if (document.visibilityState !== "visible") return;
+      const queries: Promise<void>[] = [];
+      if (canViewApprovals) {
+        const doctorFilter = doctorId ? `&doctorId=${encodeURIComponent(doctorId)}` : "";
+        queries.push(apiFetch<{ total: number }>(
+          `/api/appointments?status=PENDING&pageSize=1${doctorFilter}`,
+          { headers: authHeaders() },
+        ).then((result) => { if (!cancelled) setPendingCount(result.total); }));
+      }
+      if (canViewRequests) {
+        queries.push(apiFetch<unknown[]>("/api/booking-requests?status=OPEN", {
+          headers: authHeaders(),
+        }).then((result) => { if (!cancelled) setRequestCount(result.length); }));
+      }
+      await Promise.allSettled(queries);
+    };
+    void refreshCounts();
+    const timer = window.setInterval(refreshCounts, 30_000);
+    window.addEventListener("focus", refreshCounts);
+    document.addEventListener("visibilitychange", refreshCounts);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshCounts);
+      document.removeEventListener("visibilitychange", refreshCounts);
+    };
+  }, [canViewApprovals, canViewRequests, doctorId]);
 
   if (loading) {
     return (
@@ -168,6 +207,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
     item.href === "/staff"
       ? pathname === "/staff"
       : pathname.startsWith(item.href);
+  const itemLabel = (item: NavItem) =>
+    item.labelKey === "calendar" && doctorId ? t("mySchedule") : t(item.labelKey);
+  const badgeFor = (item: NavItem) =>
+    item.labelKey === "approvals" ? pendingCount : item.labelKey === "requests" ? requestCount : 0;
 
   async function onLogout() {
     await logout();
@@ -186,6 +229,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
           {visible.map((item) => {
             const active = isActive(item);
             const Icon = NAV_ICONS[item.labelKey];
+            const count = badgeFor(item);
             return (
               <Link
                 key={item.href}
@@ -193,7 +237,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
               >
                 <Icon aria-hidden />
-                <span>{t(item.labelKey)}</span>
+                <span>{itemLabel(item)}</span>
+                {count > 0 && <span className="nav-badge">{count > 99 ? "99+" : count}</span>}
                 {active && <ChevronRight aria-hidden className="rail-arrow" />}
               </Link>
             );
@@ -248,7 +293,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
                         <Icon className="size-[18px] shrink-0" aria-hidden />
                       );
                     })()}
-                    {t(item.labelKey)}
+                    {itemLabel(item)}
+                    {badgeFor(item) > 0 && <span className="nav-badge">{badgeFor(item) > 99 ? "99+" : badgeFor(item)}</span>}
                   </SheetClose>
                 ))}
               </nav>
@@ -262,7 +308,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
           </Sheet>
           <div className="workspace-location hidden md:flex">
             {tNav("staffLogin")} <ChevronRight size={14} />
-            <strong>{t(visible.find(isActive)?.labelKey ?? "overview")}</strong>
+            <strong>{visible.find(isActive) ? itemLabel(visible.find(isActive)!) : t("overview")}</strong>
           </div>
           <div className="flex items-center gap-2">
             <NotificationsBell />

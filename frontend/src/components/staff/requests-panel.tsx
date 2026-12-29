@@ -38,6 +38,8 @@ export function RequestsPanel() {
   const tBooking = useTranslations("booking");
   const locale = useLocale();
   const [requests, setRequests] = useState<QueueRequest[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -47,21 +49,29 @@ export function RequestsPanel() {
   const [offerNote, setOfferNote] = useState("");
   const [offerSlots, setOfferSlots] = useState<{ startsAt: string; available: boolean }[] | null>(null);
 
-  const reload = useCallback(
-    () =>
-      apiFetch<QueueRequest[]>("/api/booking-requests", {
+  const reload = useCallback(async () => {
+    try {
+      const rows = await apiFetch<QueueRequest[]>("/api/booking-requests", {
         headers: authHeaders(),
-      }).then(setRequests),
-    [],
-  );
+      });
+      setRequests(rows);
+      setLoadError(false);
+    } catch (error) {
+      setLoadError(true);
+      throw error;
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    reload().catch(() => {
-      if (!cancelled) setRequests([]);
-    });
+    const refresh = () => {
+      if (document.visibilityState === "visible") reload().catch(() => undefined);
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
     return () => {
-      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
     };
   }, [reload]);
 
@@ -98,15 +108,15 @@ export function RequestsPanel() {
     }
   }
 
-  async function offerReschedule(id: string) {
-    if (!offerDate || !offerTime) return;
+  async function offerReschedule(id: string, date = offerDate, time = offerTime, note = offerNote) {
+    if (!date || !time) return;
     setBusyId(id);
     try {
       await apiFetch(`/api/booking-requests/${id}/offer-reschedule`, {
         method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
-          startsAt: `${offerDate}T${offerTime}:00.000Z`,
-          ...(offerNote.trim() ? { staffNote: offerNote.trim() } : {}),
+          startsAt: `${date}T${time}:00.000Z`,
+          ...(note.trim() ? { staffNote: note.trim() } : {}),
         }),
       });
       toast.success(tOps("rescheduleOfferSent"));
@@ -122,16 +132,40 @@ export function RequestsPanel() {
     }
   }
 
+  const activeRequests = requests?.filter((request) => request.status === "OPEN" || request.status === "OFFERED") ?? [];
+  const shownRequests = showAll
+    ? [...(requests ?? [])].sort((a, b) => {
+        const rank = (status: string) => status === "OPEN" ? 0 : status === "OFFERED" ? 1 : 2;
+        return rank(a.status) - rank(b.status);
+      })
+    : activeRequests;
+
   return (
     <section className="surface-card rounded-3xl p-6">
       <h2 className="font-display text-xl font-bold tracking-tight">{tStaff("requests")}</h2>
-      {requests === null ? (
+      {requests && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button size="sm" variant={showAll ? "outline" : "default"} aria-pressed={!showAll}
+            onClick={() => setShowAll(false)}>{tOps("activeRequests")} ({activeRequests.length})</Button>
+          <Button size="sm" variant={showAll ? "default" : "outline"} aria-pressed={showAll}
+            onClick={() => setShowAll(true)}>{tOps("allRequests")} ({requests.length})</Button>
+        </div>
+      )}
+      {loadError && (
+        <div role="alert" className="mt-3 flex items-center gap-3 text-sm text-[var(--destructive)]">
+          <span>{tCommon("error")}</span>
+          <Button size="sm" variant="outline" onClick={() => reload().catch(() => undefined)}>
+            {tCommon("retry")}
+          </Button>
+        </div>
+      )}
+      {requests === null && !loadError ? (
         <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
-      ) : requests.length === 0 ? (
-        <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tOps("requestsEmpty")}</p>
-      ) : (
+      ) : shownRequests.length === 0 && !loadError ? (
+        <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tOps(showAll ? "requestsEmpty" : "activeRequestsEmpty")}</p>
+      ) : shownRequests.length > 0 ? (
         <ul className="mt-4 space-y-3">
-          {requests.map((r) => (
+          {shownRequests.map((r) => (
             <li key={r.id} className="rounded-2xl border border-[var(--border)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm">
@@ -168,15 +202,23 @@ export function RequestsPanel() {
                 <div className="mt-3 space-y-2">
                   <div className="flex flex-wrap gap-2">
                     {r.appointment ? (
-                      <Button size="sm" variant="outline" disabled={busyId === r.id}
-                        onClick={() => {
-                          setOfferFor(offerFor === r.id ? null : r.id);
-                          setOfferDate(r.preferredDates[0]?.slice(0, 10) ?? "");
-                          setOfferTime(r.preferredTimes[0] ?? "09:00");
-                          setOfferSlots(null);
-                        }}>
-                        {tOps("proposeReschedule")}
-                      </Button>
+                      <>
+                        {r.status === "OPEN" && r.preferredDates[0] && r.preferredTimes[0] && (
+                          <Button size="sm" disabled={busyId === r.id}
+                            onClick={() => offerReschedule(r.id, r.preferredDates[0].slice(0, 10), r.preferredTimes[0], "")}>
+                            {tOps("approveRequestedTime")}
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline" disabled={busyId === r.id}
+                          onClick={() => {
+                            setOfferFor(offerFor === r.id ? null : r.id);
+                            setOfferDate(r.preferredDates[0]?.slice(0, 10) ?? "");
+                            setOfferTime(r.preferredTimes[0] ?? "09:00");
+                            setOfferSlots(null);
+                          }}>
+                          {tOps("proposeReschedule")}
+                        </Button>
+                      </>
                     ) : (
                       <>
                         <Button size="sm" variant="outline" disabled={busyId === r.id}
@@ -244,7 +286,7 @@ export function RequestsPanel() {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
     </section>
   );
 }

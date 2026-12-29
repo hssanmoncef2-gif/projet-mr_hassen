@@ -64,6 +64,24 @@
   margin-left: auto;
   opacity: 0.8;
 }
+.nav-badge {
+  display: inline-flex;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #ef6b5b;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.staff-rail .nav-badge + .rail-arrow {
+  margin-left: 0;
+}
 .rail-user {
   border-top: 1px solid #ffffff24;
   padding: 20px 8px 0;

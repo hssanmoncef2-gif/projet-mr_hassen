@@ -78,6 +78,26 @@ export class BookingRequestsController {
     }
   }
 
+  private async notifyStaffOfReschedule(requestId: string, appointmentId: string, reference: string) {
+    const recipients = await this.prisma.user.findMany({
+      where: {
+        type: 'STAFF',
+        isActive: true,
+        staffProfile: {
+          role: { permissions: { some: { permission: 'REQUESTS_MANAGE' } } },
+        },
+      },
+      select: { id: true },
+    });
+    await Promise.allSettled(recipients.map((staff) => this.notifications.notify({
+      userId: staff.id,
+      type: 'booking_request.new',
+      appointmentId,
+      data: { requestId, reference },
+      email: null,
+    })));
+  }
+
   @Public()
   @Throttle(STRICT)
   @Post()
@@ -139,7 +159,7 @@ export class BookingRequestsController {
   ) {
     const appointment = await this.prisma.appointment.findUnique({
       where: { id: body.appointmentId },
-      select: { id: true, patientId: true, status: true, startsAt: true, doctorId: true, serviceId: true },
+      select: { id: true, reference: true, patientId: true, status: true, startsAt: true, doctorId: true, serviceId: true },
     });
     if (!appointment || appointment.patientId !== user.id) {
       throw new NotFoundException('Appointment not found');
@@ -166,6 +186,7 @@ export class BookingRequestsController {
           message: body.message ?? null,
         },
       });
+      await this.notifyStaffOfReschedule(request.id, appointment.id, appointment.reference).catch(() => undefined);
       return { id: request.id, status: request.status };
     } catch (error) {
       mapPrismaError(error);
@@ -327,6 +348,16 @@ export class BookingRequestsController {
       },
     });
     if (!changed.count) throw new ConflictException('No active proposal to change');
+    const request = await this.prisma.bookingRequest.findUnique({
+      where: { id },
+      select: {
+        appointmentId: true,
+        appointment: { select: { reference: true } },
+      },
+    });
+    if (request?.appointmentId && request.appointment) {
+      await this.notifyStaffOfReschedule(id, request.appointmentId, request.appointment.reference).catch(() => undefined);
+    }
     return { id, status: 'OPEN' };
   }
 

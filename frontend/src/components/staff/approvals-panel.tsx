@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/status-badge";
 import { ApiError, apiFetch } from "@/lib/api";
-import { authHeaders } from "@/lib/auth-client";
+import { authHeaders, useAuth } from "@/lib/auth-client";
 import type { Doctor, Service } from "@/lib/content";
 
 /**
@@ -81,13 +81,17 @@ export function ApprovalsPanel({
   const tCommon = useTranslations("common");
   const tB = useTranslations("booking");
   const locale: "fr" | "en" = useLocale() === "en" ? "en" : "fr";
+  const { user } = useAuth();
+  const doctorId = user?.staff?.doctorId;
 
   const [pending, setPending] = useState<PendingAppointment[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
   // walk-in form state
+  const [showWalkIn, setShowWalkIn] = useState(false);
   const [mode, setMode] = useState<"patient" | "guest">("patient");
   const [patients, setPatients] = useState<PatientOption[]>([]);
   const [patientId, setPatientId] = useState("");
@@ -101,29 +105,43 @@ export function ApprovalsPanel({
   const [slotFetch, setSlotFetch] = useState<{ key: string; state: "ready" | "error"; slots?: Slot[] } | null>(null);
   const [walkBusy, setWalkBusy] = useState(false);
 
-  const reload = useCallback(() => {
-    return apiFetch<{ items: PendingAppointment[] }>(
-      "/api/appointments?status=PENDING&pageSize=100",
-      { headers: authHeaders() },
-    ).then((res) => setPending(res.items));
-  }, []);
+  const reload = useCallback(async () => {
+    try {
+      const doctorFilter = doctorId ? `&doctorId=${encodeURIComponent(doctorId)}` : "";
+      const res = await apiFetch<{ items: PendingAppointment[] }>(
+        `/api/appointments?status=PENDING&pageSize=100${doctorFilter}`,
+        { headers: authHeaders() },
+      );
+      setPending(res.items);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
+  }, [doctorId]);
 
   useEffect(() => {
-    let cancelled = false;
-    reload().catch(() => {
-      if (!cancelled) setPending([]);
-    });
-    apiFetch<{ items: PatientOption[] }>("/api/patients?pageSize=200", {
-      headers: authHeaders(),
-    })
-      .then((res) => {
-        if (!cancelled) setPatients(res.items);
-      })
-      .catch(() => undefined);
+    void reload();
+    const refresh = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
-      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [reload]);
+
+  useEffect(() => {
+    if (doctorId || !showWalkIn) return;
+    let cancelled = false;
+    apiFetch<{ items: PatientOption[] }>("/api/patients?pageSize=200", {
+      headers: authHeaders(),
+    }).then((res) => { if (!cancelled) setPatients(res.items); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [doctorId, showWalkIn]);
 
   // walk-in availability fetch
   const wKey = wDoctor && wService && wDate ? `${wDoctor}|${wService}|${wDate}` : null;
@@ -202,11 +220,17 @@ export function ApprovalsPanel({
       {/* ------------------------------------------------- pending queue */}
       <section className="surface-card rounded-3xl p-6">
         <h2 className="font-display text-xl font-bold tracking-tight">{tStaff("approvals")}</h2>
-        {pending === null ? (
+        {loadError && (
+          <div role="alert" className="mt-3 flex items-center gap-3 text-sm text-[var(--destructive)]">
+            <span>{tCommon("error")}</span>
+            <Button size="sm" variant="outline" onClick={() => void reload()}>{tCommon("retry")}</Button>
+          </div>
+        )}
+        {!loadError && pending === null ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tCommon("loading")}</p>
-        ) : pending.length === 0 ? (
+        ) : !loadError && pending?.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{tOps("noPending")}</p>
-        ) : (
+        ) : !loadError && pending ? (
           <ul className="mt-4 space-y-3">
             {pending.map((a) => (
               <li key={a.id} className="rounded-2xl border border-[var(--border)] p-4">
@@ -274,14 +298,15 @@ export function ApprovalsPanel({
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </section>
 
       {/* ------------------------------------------------------- walk-in */}
-      <section className="surface-card rounded-3xl p-6">
-        <h2 className="font-display text-xl font-bold tracking-tight">{tOps("walkIn")}</h2>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">{tOps("walkInHint")}</p>
-        <form onSubmit={onWalkIn} className="mt-4 space-y-4">
+      {!doctorId && <section className="surface-card rounded-3xl p-6">
+        <Button variant="outline" aria-expanded={showWalkIn} onClick={() => setShowWalkIn(!showWalkIn)}>
+          {tOps("walkIn")}
+        </Button>
+        {showWalkIn && <form onSubmit={onWalkIn} className="mt-4 space-y-4">
           <div className="flex gap-2">
             {(
               [
@@ -422,8 +447,8 @@ export function ApprovalsPanel({
           >
             {tOps("walkIn")}
           </Button>
-        </form>
-      </section>
+        </form>}
+      </section>}
     </div>
   );
 }

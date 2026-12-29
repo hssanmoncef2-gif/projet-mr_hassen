@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { authHeaders, useAuth } from "@/lib/auth-client";
 
@@ -31,6 +32,7 @@ const TYPE_KEYS: Record<string, string> = {
   "appointment.reminder": "reminder",
   "waitlist.slot_available": "waitlistSlot",
   "booking_request.update": "requestUpdate",
+  "booking_request.new": "newRequest",
 };
 
 function timeAgo(iso: string): string {
@@ -46,6 +48,7 @@ function timeAgo(iso: string): string {
 export function NotificationsBell() {
   const t = useTranslations("notifications");
   const { user } = useAuth();
+  const router = useRouter();
   const [items, setItems] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
@@ -71,6 +74,21 @@ export function NotificationsBell() {
     };
   }, [user, reload]);
 
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") reload().catch(() => undefined);
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [user, reload]);
+
   if (!user) return null;
 
   async function toggleOpen() {
@@ -93,6 +111,14 @@ export function NotificationsBell() {
       headers: authHeaders(),
     }).catch(() => undefined);
     await reload().catch(() => undefined);
+  }
+
+  async function openNotification(notification: Notification) {
+    if (!notification.readAt) await markRead(notification.id);
+    if (notification.type === "booking_request.new" && user?.type === "STAFF") {
+      setOpen(false);
+      router.push("/staff/requests");
+    }
   }
 
   return (
@@ -145,7 +171,7 @@ export function NotificationsBell() {
                   <li key={n.id}>
                     <button
                       type="button"
-                      onClick={() => !n.readAt && markRead(n.id)}
+                      onClick={() => openNotification(n)}
                       className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--muted)] ${
                         n.readAt ? "opacity-60" : ""
                       }`}
