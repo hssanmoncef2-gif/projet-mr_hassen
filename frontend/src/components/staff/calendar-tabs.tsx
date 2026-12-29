@@ -21,7 +21,6 @@ import {
   shiftDay,
   weekDays,
   toDetail,
-  slotPosition,
   timeLabel,
   type ApiAppointment,
 } from "./calendar-data";
@@ -167,20 +166,12 @@ function Board({
       statusText(STATUS_I18N[a.status]),
       a.checkedInAt ? t("checkedIn") : null,
     ].filter(Boolean).join(" · ");
-    const pos = slotPosition(a);
-    const timed = compact && view === "day";
-    if (timed && pos.height <= 0) return null;
     return (
       <button
         key={a.id}
         title={label}
         aria-label={label}
-        className={
-          calClass(a.status) + " board-event" + (timed ? " timed" : "")
-        }
-        style={
-          timed ? { top: pos.top + "%", height: pos.height + "%" } : undefined
-        }
+        className={calClass(a.status) + " board-event"}
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           const rect = e.currentTarget.getBoundingClientRect();
           setSelected({
@@ -193,7 +184,7 @@ function Board({
           <strong>{info.patientName}</strong>
           <time>{timeLabel(a.startsAt)}</time>
         </span>
-        {(!timed || pos.height >= 3) && <small>{info.serviceName}</small>}
+        <small>{info.serviceName}</small>
         {!compact && (
           <>
             <small>
@@ -213,8 +204,8 @@ function Board({
     const startMinutes = start.getUTCHours() * 60 + start.getUTCMinutes();
     const endMinutes = end.getUTCHours() * 60 + end.getUTCMinutes();
     return {
-      left: `${((startMinutes - 360) / 60) * 100}%`,
-      width: `${Math.max(8, ((endMinutes - startMinutes) / 60) * 100)}%`,
+      left: `${(Math.max(360, startMinutes) - 360) / 960 * 100}%`,
+      width: `${Math.max(0, Math.min(1320, endMinutes) - Math.max(360, startMinutes)) / 960 * 100}%`,
     };
   }
 
