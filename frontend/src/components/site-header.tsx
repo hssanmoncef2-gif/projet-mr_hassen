@@ -22,8 +22,8 @@ export async function SiteHeader({
     "rounded-full px-3 py-2 text-sm transition-colors hover:bg-[var(--accent)] hover:text-[var(--primary)]";
   return (
     <header className="clinic-header sticky top-0 z-40">
-      <div className="mx-auto max-w-[1280px]">
-        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 sm:px-6">
+      <div className="mx-auto max-w-[1600px]">
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <Brand />
             <span className="font-display whitespace-nowrap text-xl font-bold tracking-tight">
@@ -32,7 +32,7 @@ export async function SiteHeader({
           </Link>
 
           <nav
-            className="hidden shrink-0 items-center gap-1 font-medium whitespace-nowrap text-[var(--muted-foreground)] xl:flex"
+            className="hidden shrink-0 items-center gap-1 font-medium whitespace-nowrap text-[var(--muted-foreground)] 2xl:flex"
             aria-label={t("common.appName")}
           >
             <Link href="/#services" className={navLink}>
@@ -64,7 +64,7 @@ export async function SiteHeader({
             ]} />
             <Link
               href="/book"
-              className="header-cta btn-primary whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold"
+              className="header-cta btn-primary hidden whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold lg:inline-flex"
             >
               {t("common.bookNow")}
             </Link>

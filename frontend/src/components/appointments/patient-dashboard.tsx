@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CalendarPlus, CalendarDays, LogOut } from "lucide-react";
+import { CalendarPlus, CalendarDays } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,7 +113,7 @@ export function PatientDashboard() {
   const tAuth = useTranslations("auth");
   const tNav = useTranslations("nav");
   const locale: "fr" | "en" = useLocale() === "en" ? "en" : "fr";
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
 
   const [data, setData] = useState<{
     appointments: Appointment[];
@@ -440,12 +440,7 @@ export function PatientDashboard() {
 
   return (
     <div className="space-y-6 patient-workspace">
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold">{user.firstName} {user.lastName}</span>
-        <Button variant="ghost" size="sm" onClick={() => logout()}>
-          <LogOut />{tCommon("logout")}
-        </Button>
-      </div>
+      <p className="font-semibold">{user.firstName} {user.lastName !== user.firstName ? user.lastName : ""}</p>
       {banner && (
         <p
           role="status"
@@ -618,7 +613,7 @@ export function PatientDashboard() {
       </section>
 
       {/* ----------------------------------------------------------- past */}
-      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
+      {past.length > 0 && <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "70ms" } as React.CSSProperties}>
         <h2 className="font-display text-xl font-bold tracking-tight">{t("past")}</h2>
         {past.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -639,10 +634,10 @@ export function PatientDashboard() {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       {/* ------------------------------------------------------ waitlist */}
-      <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
+      {(data?.waitlist.length ?? 0) > 0 && <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "140ms" } as React.CSSProperties}>
         <h2 className="font-display text-xl font-bold tracking-tight">{t("myWaitlist")}</h2>
         {(data?.waitlist.length ?? 0) === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted-foreground)]">{t("empty")}</p>
@@ -673,7 +668,7 @@ export function PatientDashboard() {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       {/* ------------------------------------------------------- requests */}
       <section className="surface-card rise rounded-3xl p-6" style={{ "--d": "210ms" } as React.CSSProperties}>
@@ -693,7 +688,7 @@ export function PatientDashboard() {
                     {r.service ? (locale === "en" ? r.service.nameEn : r.service.nameFr) : "—"}
                     {r.doctor ? ` · Dr. ${r.doctor.firstName} ${r.doctor.lastName}` : ""}
                     {r.preferredDates.length > 0
-                      ? ` · ${r.preferredDates.map((d) => String(d).slice(0, 10)).join(", ")}`
+                      ? ` · ${r.preferredDates.map((d) => fmtDate(String(d), locale)).join(", ")}`
                       : ""}
                   </span>
                   <StatusBadge status={r.status} />
@@ -732,7 +727,9 @@ export function PatientDashboard() {
       </section>
 
       {/* ------------------------------------------- waitlist + request forms */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <details className="surface-card rounded-3xl p-6">
+        <summary className="cursor-pointer font-display text-xl font-bold">{t("moreOptions")}</summary>
+      <div className="mt-5 grid gap-6 lg:grid-cols-2">
         <form onSubmit={onWaitlist} className="surface-card space-y-3 rounded-3xl p-6">
           <h2 className="font-display text-xl font-bold tracking-tight">{tB("joinWaitlist")}</h2>
           <div className="space-y-1.5">
@@ -788,7 +785,6 @@ export function PatientDashboard() {
 
         <form onSubmit={onRequest} className="surface-card space-y-3 rounded-3xl p-6">
           <h2 className="font-display text-xl font-bold tracking-tight">{tB("requestAppointment")}</h2>
-          <p className="text-sm text-[var(--muted-foreground)]">{tB("noSlots")}</p>
           <div className="space-y-1.5">
             <Label>{tB("chooseService")}</Label>
             <Select
@@ -821,6 +817,7 @@ export function PatientDashboard() {
           </Button>
         </form>
       </div>
+      </details>
     </div>
   );
 }
